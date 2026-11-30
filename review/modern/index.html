@@ -111,7 +111,7 @@ html{scroll-behavior:smooth}
 <div class="d-mono" style="color: #6B7385; margin-bottom: 20px">01 — Services</div>
 <h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #0B0F1A">다섯 개의 플랫폼,<br>하나의 팀</h2>
 </div>
-<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right">기획·개발·운영을 한 팀이 끝까지 책임지는,<br>날리지포인트의 대표 서비스입니다.</p>
+<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right; word-break: keep-all">기획·개발·운영을 한 팀이 끝까지 책임지는,<br>날리지포인트의 대표 서비스입니다.</p>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-top: 56px">
@@ -180,11 +180,11 @@ html{scroll-behavior:smooth}
 <div class="d-mono" style="color: #6B7385; margin-bottom: 20px">02 — Product</div>
 <h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #0B0F1A">날리지톡 COCO</h2>
 </div>
-<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right">WebRTC 기반 KnowledgeTalk® 영상플랫폼 라인업. 상담, 회의, 방송, 세미나까지 하나의 엔진으로.</p>
+<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right; word-break: keep-all">WebRTC 기반 KnowledgeTalk® 영상플랫폼 라인업.<br>상담, 회의, 방송, 세미나까지 하나의 엔진으로.</p>
 </div>
 <div class="d-mono" style="margin-top: 28px; color: #6B7385">설치 불필요 &nbsp;·&nbsp; 오디오 세이프 &nbsp;·&nbsp; 자체 라이브러리</div>
 <div style="display: grid; grid-template-columns: 380px 1fr; gap: 24px; margin-top: 40px; align-items: stretch">
-<div role="tablist" aria-label="날리지톡 COCO 제품" style="display: flex; flex-direction: column">
+<div role="tablist" aria-label="날리지톡 COCO 제품" style="display: flex; flex-direction: column; border-top: 1px solid #E6E8EC">
 <sc-for list="{{cocoTabs}}" as="c" hint-placeholder-count="4">
 <button type="button" role="tab" class="d-tab" data-coco="{{c.i}}" aria-selected="{{c.sel}}" style="{{c.style}}">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 6px; text-align: left"><span class="d-mono" style="{{c.catS}}">{{c.no}}</span><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.025em">{{c.name}}</span><span style="{{c.descS}}">{{c.desc}}</span></span>
@@ -221,7 +221,7 @@ html{scroll-behavior:smooth}
 <div class="d-mono" style="color: #6B7385; margin-bottom: 20px">03 — In numbers</div>
 <h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #0B0F1A">숫자로 보는<br>날리지포인트</h2>
 </div>
-<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right">2014년부터 KT의 개발 협력사로, 통신·영상·모빌리티 영역의 대고객 서비스를 만들어 왔습니다.</p>
+<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right; word-break: keep-all">2014년부터 KT의 개발 협력사로, 통신·영상·모빌리티<br>영역의 대고객 서비스를 만들어 왔습니다.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 64px; border-top: 1px solid #0B0F1A; border-bottom: 1px solid #E6E8EC">
 <sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
@@ -380,7 +380,7 @@ class Component extends DCLogic {
     const subStyle = 'grid-column:span 5;margin:0;font-size:20px;line-height:1.65;color:#4A5263;' + rise(0.6);
     const ctaStyle = 'grid-column:7 / span 6;display:flex;gap:12px;align-items:center;justify-content:flex-end;' + rise(0.75);
     const S0 = [
-      { code: 'Years', label: '사업 수행 경력(년)', v: 14 }, { code: 'Projects', label: '누적 프로젝트 수행', v: 384 },
+      { code: 'Years', label: '사업 수행 경력(년)', v: 16 }, { code: 'Projects', label: '누적 프로젝트 수행', v: 384 },
       { code: 'Crew', label: '날리지포인트크루', v: 81 }, { code: 'Clients', label: '주요 고객사', v: 18 }];
     const cp = this.state.cp, vMax = 384;
     const stats = S0.map((s, i) => { const dur = 700 + 1500 * Math.sqrt(s.v / vMax), pk = Math.min(1, cp * 2200 / dur), e = 1 - Math.pow(1 - pk, 3);
@@ -436,12 +436,12 @@ class Component extends DCLogic {
     const sc = this.state.sc, tr = 'all .45s cubic-bezier(.2,.8,.2,1)';
     const hdr = 'position:sticky;top:0;z-index:20;transition:' + tr + ';padding:' + (sc ? '8px 8px 0' : '0') + ';' + (sc ? '' : 'background:#F6F7F9;');
     const hdrIn = 'display:flex;align-items:center;gap:56px;height:' + (sc ? 64 : 72) + 'px;transition:' + tr + ';' +
-      (sc ? 'padding:0 28px;border-radius:16px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 32px rgba(11,15,26,.10),0 0 0 1px rgba(11,15,26,.06);'
+      (sc ? 'padding:0 28px;border-radius:16px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(32px) saturate(1.8);backdrop-filter:blur(32px) saturate(1.8);box-shadow:0 12px 40px rgba(11,15,26,.14),inset 0 0 0 1px rgba(255,255,255,.55);'
           : 'padding:0 max(40px, calc((100% - 1320px) / 2));border-radius:0;background:transparent;box-shadow:0 1px 0 #E6E8EC;');
     const W2 = false;
     const hdr2 = 'position:sticky;top:0;z-index:20;padding:8px 8px 0;transition:' + tr + ';';
     const hdrIn2 = 'display:flex;align-items:center;gap:56px;height:' + (sc ? 64 : 72) + 'px;border-radius:16px;transition:' + tr + ';' +
-      (sc ? 'padding:0 28px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 32px rgba(11,15,26,.18),0 0 0 1px rgba(255,255,255,.5),0 0 0 1px rgba(11,15,26,.06) inset;'
+      (sc ? 'padding:0 28px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(32px) saturate(1.8);backdrop-filter:blur(32px) saturate(1.8);box-shadow:0 12px 40px rgba(11,15,26,.14),inset 0 0 0 1px rgba(255,255,255,.55);'
           : 'padding:0 max(32px, calc((100% - 1320px) / 2));background:transparent;box-shadow:none;');
     const logoSrc = W2 ? '../assets/bcabc84f57c83b10bc8546c75cfe7a26.png' : '../assets/c470db06e874de8f847ecbe11722fb43.png';
     const navS = 'display:flex;gap:36px;flex:1;font-size:15px;font-weight:500;color:' + (W2 ? '#fff' : '#0B0F1A') + ';transition:color .3s;';
