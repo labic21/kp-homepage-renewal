@@ -228,7 +228,7 @@ html{scroll-behavior:smooth}
 <p style="margin: 28px 0 0; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.6)">2014년부터 KT의 개발 협력사로, 통신·영상·모빌리티<br>영역의 대고객 서비스를 만들어 왔습니다.</p>
 <div style="margin-top: auto; padding-top: 40px; display: flex; flex-direction: column">
 <sc-for list="{{awards}}" as="aw" hint-placeholder-count="3">
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: 15px; color: rgba(255,255,255,.8)"><span class="d-mono" style="color: #13B5EA">{{aw.no}}</span><span>{{aw.t}}</span></div>
+<div style="display: flex; gap: 16px; align-items: baseline; padding: 15px 0 14.4px; border-top: 1px solid rgba(255,255,255,.12); font-size: 15px; line-height: 1.25; color: rgba(255,255,255,.8)"><span class="d-mono" style="color: #13B5EA">{{aw.no}}</span><span>{{aw.t}}</span></div>
 </sc-for>
 </div>
 </div>
@@ -341,7 +341,7 @@ html{scroll-behavior:smooth}
 </div>
 </template></x-dc>
 
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6997}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7121}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { ready: false, cp: 0, sc: false, rq: 0, tab: 0, flt: 0 }; }
   componentDidMount() {
