@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>시안 E — 최종</title>
+<title>날리지포인트 홈페이지 — 시안 1 (Modern)</title>
 <script src="../dc-shim.js?v=20261127b"></script>
 </head>
 <body>
@@ -220,27 +220,31 @@ html{scroll-behavior:smooth}
 
 <section id="company" style="padding: 140px 8px 0">
 <div style="background: #0B0F1A; border-radius: 20px; color: #fff; overflow: hidden">
-<div style="max-width: 1320px; margin: 0 auto; padding: 120px 40px 112px">
-<div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end">
-<div style="grid-column: span 7">
+<div style="max-width: 1320px; margin: 0 auto; padding: 96px 40px 96px">
+<div style="display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px">
+<div style="grid-column: span 5; display: flex; flex-direction: column; padding-right: 24px">
 <div class="d-mono d-eb" style="color: #fff; margin-bottom: 24px"><span style="color: #13B5EA">03</span> — In numbers</div>
 <h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #fff">숫자로 보는<br>날리지포인트</h2>
-</div>
-<p style="grid-column: 8 / span 5; margin: 0; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.6); justify-self: end; text-align: left; white-space: nowrap">2014년부터 KT의 개발 협력사로, 통신·영상·모빌리티<br>영역의 대고객 서비스를 만들어 왔습니다.</p>
-</div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 56px; border-top: 1px solid rgba(255,255,255,.7); border-bottom: 1px solid rgba(255,255,255,.16)">
-<sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
-<div style="{{st.cell}}">
-<div class="d-mono" style="color: rgba(255,255,255,.5)">{{st.code}}</div>
-<div style="margin-top: 40px; font-size: 104px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: flex-start"><span style="position: relative; display: inline-block"><span style="visibility: hidden">{{st.full}}</span><span style="position: absolute; left: 0; top: 0; white-space: nowrap">{{st.nh}}<span style="display: inline-block; vertical-align: top; height: 1em; overflow: hidden; line-height: 1"><span style="{{st.rs}}">{{st.rt}}</span></span></span></span><span style="color: #13B5EA; font-weight: 200; font-size: .5em; margin: .06em 0 0 .08em">+</span></div>
-<div style="margin-top: 20px; font-size: 17px; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.78)">{{st.label}}</div>
-</div>
-</sc-for>
-</div>
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px">
+<p style="margin: 28px 0 0; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.6)">2014년부터 KT의 개발 협력사로, 통신·영상·모빌리티<br>영역의 대고객 서비스를 만들어 왔습니다.</p>
+<div style="margin-top: auto; padding-top: 40px; display: flex; flex-direction: column">
 <sc-for list="{{awards}}" as="aw" hint-placeholder-count="3">
-<div style="display: flex; gap: 16px; align-items: baseline; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.16); font-size: 15px; color: rgba(255,255,255,.85)"><span class="d-mono" style="color: rgba(255,255,255,.4)">{{aw.no}}</span><span>{{aw.t}}</span></div>
+<div style="display: flex; gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: 15px; color: rgba(255,255,255,.8)"><span class="d-mono" style="color: #13B5EA">{{aw.no}}</span><span>{{aw.t}}</span></div>
 </sc-for>
+</div>
+</div>
+<div style="grid-column: 6 / span 7; border-top: 1px solid rgba(255,255,255,.7)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 20px"><span class="d-mono" style="color: rgba(255,255,255,.5)">{{statH.code}}</span><span style="font-size: 17px; font-weight: 500; color: rgba(255,255,255,.85)">{{statH.label}} <span style="color: rgba(255,255,255,.45); font-weight: 400">· 2014–2026</span></span></div>
+<div style="margin-top: 12px; margin-bottom: -16px"><div style="font-size: 232px; font-weight: 500; letter-spacing: -0.055em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: flex-start"><span style="position: relative; display: inline-block"><span style="visibility: hidden">{{statH.full}}</span><span style="position: absolute; left: 0; top: 0; white-space: nowrap">{{statH.nh}}<span style="display: inline-block; vertical-align: top; height: 1em; overflow: hidden; line-height: 1"><span style="{{statH.rs}}">{{statH.rt}}</span></span></span></span><span style="color: #13B5EA; font-weight: 200; font-size: .32em; line-height: 1; margin: 0 0 0 .06em">+</span></div></div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; border-top: 1px solid rgba(255,255,255,.16)">
+<sc-for list="{{statS}}" as="st" hint-placeholder-count="3">
+<div style="{{st.row}}">
+<div class="d-mono" style="color: rgba(255,255,255,.5)">{{st.code}}</div>
+<div style="margin-top: 16px; margin-bottom: -4px"><div style="font-size: 64px; font-weight: 500; letter-spacing: -0.055em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: flex-start"><span style="position: relative; display: inline-block"><span style="visibility: hidden">{{st.full}}</span><span style="position: absolute; left: 0; top: 0; white-space: nowrap">{{st.nh}}<span style="display: inline-block; vertical-align: top; height: 1em; overflow: hidden; line-height: 1"><span style="{{st.rs}}">{{st.rt}}</span></span></span></span><span style="color: #13B5EA; font-weight: 200; font-size: .42em; line-height: 1; margin: 0 0 0 .06em">+</span></div></div>
+<div style="margin-top: 10px; font-size: 15px; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.75)">{{st.label}}</div>
+</div>
+</sc-for>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -337,7 +341,7 @@ html{scroll-behavior:smooth}
 </div>
 </template></x-dc>
 
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7272}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6997}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { ready: false, cp: 0, sc: false, rq: 0, tab: 0, flt: 0 }; }
   componentDidMount() {
@@ -450,6 +454,7 @@ class Component extends DCLogic {
     const cp = this.state.cp, vMax = 384;
     const stats = S0.map((s, i) => { const dur = 700 + 1500 * Math.sqrt(s.v / vMax), pk = Math.min(1, cp * 2200 / dur), e = 1 - Math.pow(1 - pk, 3);
       const n = String(Math.round(s.v * e)), dn = pk >= 1 && this.cuRan, d = s.v % 10; return { ...s, full: String(s.v), nh: n.slice(0, -1), rt: dn ? Array.from({ length: 20 }, (_, j) => String((d + 1 + j) % 10)).join('\n') : n.slice(-1), rs: 'display:block;white-space:pre-line;line-height:1;' + (dn ? 'animation:kpReel 1.25s cubic-bezier(.12,.8,.22,1.06) both' : ''), cell: 'padding:28px 28px 40px ' + (i ? '28px' : '0') + ';' + (i ? 'border-left:1px solid rgba(255,255,255,.16)' : '') }; });
+    const statH = stats[1], statS = [stats[0], stats[2], stats[3]].map((x, k) => ({ ...x, row: 'padding:24px 24px 0 ' + (k ? '24px' : '0') + ';' + (k ? 'border-left:1px solid rgba(255,255,255,.12)' : '')}));
     const awards = ['화상회의서비스 특허·상표 등록', 'KT / KT ds 개발 협력사 · 우수파트너상', '디지털이노베이션대상 3년 연속 수상'].map((t, k) => ({ t, no: '0' + (k + 1) }));
     const insAll = [
       { type: 2, cat: 'Insight', date: '2026.11.25', thumb: '../assets/999f24a8a51353e8f5e66fffb191eb42.jpg', pos: 'center', kw: '맞춤형 AI 교육', title: '개인 맞춤형 교육을 위한 생성형 AI의 역할' },
@@ -513,7 +518,7 @@ class Component extends DCLogic {
     const actS = 'display:flex;align-items:center;gap:26px;font-size:15px;font-weight:600;color:' + (W2 ? '#fff' : '#0B0F1A') + ';transition:color .3s;';
     const langS = 'color:' + (W2 ? 'rgba(255,255,255,.6)' : '#6B7385') + ';';
     const askS = 'display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:9px;transition:all .3s;' + (W2 ? 'background:#fff;color:#0B0F1A;' : 'background:#0B0F1A;color:#fff;');
-    return { insEmpty: insightsF.length === 0, cocoTabs, cz, flts, insightsF, hdr2, hdrIn2, logoSrc, navS, actS, langS, askS, r0, r1, r2, chipA: chip(0), chipB: chip(1), reelBox, reelVid, reelCap, reelShade, reelSec, dot: 'display:none;', hl, subStyle, ctaStyle, stats, awards, insights, coco, clients, partnerLogos, hdr, hdrIn };
+    return { insEmpty: insightsF.length === 0, cocoTabs, cz, flts, insightsF, hdr2, hdrIn2, logoSrc, navS, actS, langS, askS, r0, r1, r2, chipA: chip(0), chipB: chip(1), reelBox, reelVid, reelCap, reelShade, reelSec, dot: 'display:none;', hl, subStyle, ctaStyle, stats, statH, statS, awards, insights, coco, clients, partnerLogos, hdr, hdrIn };
   }
 }
 </script>
