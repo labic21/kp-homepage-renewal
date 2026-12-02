@@ -21,17 +21,17 @@ a{color:inherit;text-decoration:none}
 .d-link:hover{background-size:0 1px;background-position:100% calc(100% - 14px)}
 .d-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #E6E8EC;border-radius:12px;overflow:hidden;color:#0B0F1A;transition:border-color .3s}
 .d-card:hover{border-color:#B9BEC8}
-.d-card .d-ph{overflow:hidden}.d-card .d-ph img,.d-card .d-ui{transition:transform 1.2s cubic-bezier(.22,.61,.36,1)}
-.d-card:hover .d-ph img{transform:scale(1.03)}.d-card:hover .d-ui{transform:translateY(-8px)}
-.d-arrow{display:inline-block;transition:transform .3s}.d-card:hover .d-arrow{transform:translateX(4px)}
+.d-card .d-ph{overflow:hidden}.d-card .d-ph img,.d-card .d-ui{transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.d-card:hover .d-ph img{transform:scale(1.06)}.d-card:hover .d-ui{transform:translateY(-8px)}
+.d-arrow{display:inline-flex;align-items:center;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,color .25s}.d-arrow svg{display:block}.d-card:hover .d-arrow,.d-more:hover .d-arrow,.d-btn:hover .d-arrow,.d-sub:hover .d-arrow,.d-link:hover .d-arrow,.d-tab:hover .d-arrow{transform:translateX(4px)}.d-arrow.d-dl{transform:none!important}
 .d-ink{background:#0B0F1A;border-color:#0B0F1A;color:#fff}.d-ink:hover{border-color:#13B5EA}
-.d-in a img{transition:transform 1.2s cubic-bezier(.22,.61,.36,1)}.d-in a:hover img{transform:scale(1.05)}
+.d-in a img{transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}.d-in a:hover img{transform:scale(1.06)}
 .d-in .d-tt{background:linear-gradient(#0B0F1A,#0B0F1A) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.55,.08,.3,1)}.d-in a:hover .d-tt{background-size:100% 1px}
-.d-f{font:inherit;height:52px;padding:0;border:0;border-bottom:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:16px;outline:none;transition:border-color .3s}.d-f::placeholder{color:rgba(255,255,255,.38)}.d-f:focus{border-bottom-color:#13B5EA}
+.d-f{font:inherit;height:52px;padding:0;border:0;border-bottom:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:16px;outline:none;transition:border-color .3s}.d-chk{-webkit-appearance:none;appearance:none;flex:none;width:18px;height:18px;margin:0;border-radius:4px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);background:transparent no-repeat center/12px 12px;cursor:pointer;transition:background-color .2s,box-shadow .2s}.d-chk:checked{background-color:#13B5EA;box-shadow:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230B0F1A%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}.d-chk:focus-visible{outline:2px solid #13B5EA;outline-offset:2px}.d-f::placeholder{color:rgba(255,255,255,.38)}.d-f:focus{border-bottom-color:#13B5EA}
 textarea.d-f{height:auto;padding:14px 0}
 .d-sub{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;border:0;border-radius:8px;background:#13B5EA;color:#0B0F1A;font-size:16px;font-weight:700;cursor:pointer;transition:background .25s}.d-sub:hover{background:#fff}
 .d-co{display:flex;flex-direction:column;background:#fff;border:1px solid #E6E8EC;border-radius:12px;overflow:hidden;color:#0B0F1A;transition:border-color .3s}.d-co:hover{border-color:#B9BEC8}
-.d-co img{transition:transform 1.2s cubic-bezier(.22,.61,.36,1)}.d-co:hover img{transform:scale(1.03)}
+.d-co img{transition:transform .9s cubic-bezier(.2,.8,.2,1);will-change:transform}.d-co:hover img{transform:scale(1.06)}
 .d-lg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-top:1px solid #E6E8EC;border-left:1px solid #E6E8EC}
 .d-lg>div{height:84px;display:flex;align-items:center;justify-content:center;padding:0 14px;border-right:1px solid #E6E8EC;border-bottom:1px solid #E6E8EC;background:#F6F7F9;transition:background .3s}
 .d-lg>div:hover{background:#fff}
@@ -47,9 +47,9 @@ html{scroll-behavior:smooth}
 .d-hint{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:14px;font-weight:700;color:#0E8FBF}
 .d-tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:16px;width:100%;padding:22px 24px;border-radius:0;transition:background .3s,box-shadow .3s,color .3s}
 .d-tab:focus-visible{outline:2px solid #13B5EA;outline-offset:2px}
-.d-tab .d-mono,.d-tab>span:last-child{transition:color .25s,transform .25s}.d-tab:hover .d-mono{color:#13B5EA!important}.d-tab:hover>span:last-child{color:#0B0F1A!important;transform:translateX(3px)}
+.d-tab .d-mono{transition:color .25s}.d-eb{font-size:14px;font-weight:600;letter-spacing:.06em}.d-tab:hover .d-mono{color:#13B5EA!important}.d-tab:hover>.d-arrow{color:#0B0F1A!important}
 .d-flt{all:unset;cursor:pointer;height:40px;padding:0 2px;font-size:16px;font-weight:600;transition:background .25s,color .25s,box-shadow .25s}
-.d-ql{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-top:1px solid rgba(255,255,255,.22);color:#fff;transition:border-color .3s}.d-ql:hover{border-top-color:#13B5EA}.d-ql .d-arrow{opacity:.3;transition:transform .3s,opacity .3s}.d-ql:hover .d-arrow{opacity:1;transform:translateX(4px)}
+.d-ql{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-top:1px solid rgba(255,255,255,.22);color:#fff;transition:border-color .3s}.d-ql:hover{border-top-color:#13B5EA}.d-ql .d-arrow{opacity:.3;transition:transform .3s,opacity .3s}.d-ql:hover .d-arrow{opacity:1}
 @keyframes dWmOn{0%{opacity:.2;animation-timing-function:cubic-bezier(.4,.6,.6,1)}68%{opacity:1;animation-timing-function:linear}74%{opacity:1;animation-timing-function:cubic-bezier(.5,0,1,1)}92%{opacity:.9}100%{opacity:.9}}
 @keyframes dWmOff{from{opacity:.9}to{opacity:.2}}
 @keyframes dFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -63,7 +63,7 @@ html{scroll-behavior:smooth}
 
 <header style="{{hdr2}}">
 <div style="{{hdrIn2}}">
-<a href="#top"><img src="{{logoSrc}}" alt="Knowledge Point" style="height: 28px; display: block"></a>
+<a href="#top"><img src="{{logoSrc}}" alt="Knowledge Point" style="height: 32px; display: block"></a>
 <nav class="d-nav" style="{{navS}}">
 <a href="#services">서비스</a>
 <a href="#work">포트폴리오</a>
@@ -79,10 +79,10 @@ html{scroll-behavior:smooth}
 </div>
 </header>
 
-<section id="top" style="position: relative; z-index: 1; margin-top: -80px; padding: 8px 8px 0">
-<div style="position: relative; border-radius: 24px; overflow: hidden; background: #EEF1F6; min-height: clamp(760px, calc(100vh - 16px), 900px); padding-top: 72px; box-sizing: border-box">
+<section id="top" style="position: relative; z-index: 1; margin-top: -92px; padding: 8px 8px 0">
+<div style="position: relative; border-radius: 24px; overflow: hidden; background: #EEF1F6; min-height: clamp(760px, calc(100vh - 16px), 900px); padding-top: 84px; box-sizing: border-box">
 <div style="position: absolute; inset: 0; pointer-events: none">
-<video src="../assets/ebbbb80f7bf334893cd825fac1d4e89e.mp4" poster="../assets/88c5a351f9c12f580b7ace2ce0d0e3bf.jpg" autoplay muted loop playsinline style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video>
+<video src="../assets/ebbbb80f7bf334893cd825fac1d4e89e.mp4" poster="../assets/88c5a351f9c12f580b7ace2ce0d0e3bf.jpg" autoplay="" muted="" loop="" playsinline="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video>
 <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(246,247,249,.94) 0%, rgba(246,247,249,.82) 34%, rgba(246,247,249,.30) 62%, rgba(246,247,249,0) 82%)"></div>
 <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(246,247,249,.75) 0%, rgba(246,247,249,0) 24%, rgba(246,247,249,0) 75%, rgba(246,247,249,.45) 100%)"></div>
 </div>
@@ -99,8 +99,8 @@ html{scroll-behavior:smooth}
 <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end; margin: 64px 0 0; padding-bottom: 88px">
 <p style="{{subStyle}}">WebRTC 영상, RCS 메시징, 차량 OTA까지. 날리지포인트는 KT와 함께 12년간 대고객 서비스를 설계하고, 만들고, 운영해 왔습니다.</p>
 <div style="{{ctaStyle}}">
-<a class="d-btn" href="#services">서비스 살펴보기 <span>→</span></a>
-<a class="d-btn d-btn-o" href="#brochure">서비스 소개서 다운로드 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M12 4v11"/><path d="M7 10.5 12 15.5 17 10.5"/><path d="M4.5 19.5h15"/></svg></a>
+<a class="d-btn" href="#services">서비스 살펴보기 <span class="d-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg></span></a>
+<a class="d-btn d-btn-o" href="#brochure">서비스 소개서 다운로드 <span class="d-arrow d-dl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M12 4v11"></path><path d="M7 10.5 12 15.5 17 10.5"></path><path d="M4.5 19.5h15"></path></svg></span></a>
 </div>
 </div>
 </div>
@@ -111,10 +111,10 @@ html{scroll-behavior:smooth}
 <section id="services" style="max-width: 1320px; margin: 0 auto; padding: 140px 40px 0">
 <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end">
 <div style="grid-column: span 7">
-<div class="d-mono" style="color: #6B7385; margin-bottom: 20px">01 — Services</div>
+<div class="d-mono d-eb" style="color: #0B0F1A; margin-bottom: 24px"><span style="color: #13B5EA">01</span> — Services</div>
 <h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #0B0F1A">다섯 개의 플랫폼,<br>하나의 팀</h2>
 </div>
-<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right; word-break: keep-all">기획·개발·운영을 한 팀이 끝까지 책임지는,<br>날리지포인트의 대표 서비스입니다.</p>
+<p style="grid-column: 8 / span 5; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; justify-self: end; text-align: left; white-space: nowrap">기획·개발·운영을 한 팀이 끝까지 책임지는,<br>날리지포인트의 대표 서비스입니다.</p>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-top: 56px">
@@ -173,17 +173,17 @@ html{scroll-behavior:smooth}
 <a class="d-more" href="#portfolio">
 <span class="d-mono" style="color: #6B7385">Portfolio</span>
 <span style="font-size: 22px; font-weight: 700; letter-spacing: -0.03em">384개 프로젝트 전체 보기</span>
-<span class="d-arrow" style="margin-left: auto; font-size: 22px">→</span>
+<span class="d-arrow" style="margin-left: auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg></span>
 </a>
 </section>
 
 <section id="solution" style="max-width: 1320px; margin: 0 auto; padding: 140px 40px 0">
 <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end">
 <div style="grid-column: span 8">
-<div class="d-mono" style="color: #6B7385; margin-bottom: 20px">02 — Product</div>
+<div class="d-mono d-eb" style="color: #0B0F1A; margin-bottom: 24px"><span style="color: #13B5EA">02</span> — Product</div>
 <h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #0B0F1A">날리지톡 COCO</h2>
 </div>
-<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right; word-break: keep-all">WebRTC 기반 KnowledgeTalk® 영상플랫폼 라인업.<br>상담, 회의, 방송, 세미나까지 하나의 엔진으로.</p>
+<p style="grid-column: 8 / span 5; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; justify-self: end; text-align: left; white-space: nowrap">WebRTC 기반 KnowledgeTalk® 영상플랫폼 라인업.<br>상담, 회의, 방송, 세미나까지 하나의 엔진으로.</p>
 </div>
 <div class="d-mono" style="margin-top: 28px; color: #6B7385">설치 불필요 &nbsp;·&nbsp; 오디오 세이프 &nbsp;·&nbsp; 자체 라이브러리</div>
 <div style="display: grid; grid-template-columns: 380px 1fr; gap: 24px; margin-top: 40px; align-items: stretch">
@@ -191,7 +191,7 @@ html{scroll-behavior:smooth}
 <sc-for list="{{cocoTabs}}" as="c" hint-placeholder-count="4">
 <button type="button" role="tab" class="d-tab" data-coco="{{c.i}}" aria-selected="{{c.sel}}" style="{{c.style}}">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 6px; text-align: left"><span class="d-mono" style="{{c.catS}}">{{c.no}}</span><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.025em">{{c.name}}</span><span style="{{c.descS}}">{{c.desc}}</span></span>
-<span style="{{c.markS}}">{{c.mark}}</span>
+<span class="d-arrow" style="{{c.markS}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg></span>
 </button>
 </sc-for>
 </div>
@@ -206,7 +206,7 @@ html{scroll-behavior:smooth}
 <span class="d-mono" style="color: #13B5EA">{{cz.no}}</span>
 <span style="font-size: 30px; font-weight: 700; letter-spacing: -0.03em">{{cz.name}}</span>
 <span style="font-size: 15px; line-height: 1.6; color: #6B7385">{{cz.lead}}</span>
-<a href="#coco" style="margin-top: 14px; font-size: 15px; font-weight: 700; color: #0B0F1A">{{cz.name}} 자세히 보기 <span class="d-arrow">→</span></a>
+<a class="d-link" href="#coco" style="display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 14px; font-size: 15px; font-weight: 700; color: #0B0F1A">{{cz.name}} 자세히 보기 <span class="d-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg></span></a>
 </div>
 <div style="width: 360px; display: flex; flex-direction: column">
 <sc-for list="{{cz.feats}}" as="f" hint-placeholder-count="3">
@@ -218,31 +218,35 @@ html{scroll-behavior:smooth}
 </div>
 </section>
 
-<section id="company" style="max-width: 1320px; margin: 0 auto; padding: 140px 40px 140px">
+<section id="company" style="padding: 140px 8px 0">
+<div style="background: #0B0F1A; border-radius: 20px; color: #fff; overflow: hidden">
+<div style="max-width: 1320px; margin: 0 auto; padding: 120px 40px 112px">
 <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end">
 <div style="grid-column: span 7">
-<div class="d-mono" style="color: #6B7385; margin-bottom: 20px">03 — In numbers</div>
-<h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #0B0F1A">숫자로 보는<br>날리지포인트</h2>
+<div class="d-mono d-eb" style="color: #fff; margin-bottom: 24px"><span style="color: #13B5EA">03</span> — In numbers</div>
+<h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #fff">숫자로 보는<br>날리지포인트</h2>
 </div>
-<p style="grid-column: 9 / span 4; margin: 0; font-size: 17px; line-height: 1.7; color: #6B7385; text-align: right; word-break: keep-all">2014년부터 KT의 개발 협력사로, 통신·영상·모빌리티<br>영역의 대고객 서비스를 만들어 왔습니다.</p>
+<p style="grid-column: 8 / span 5; margin: 0; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.6); justify-self: end; text-align: left; white-space: nowrap">2014년부터 KT의 개발 협력사로, 통신·영상·모빌리티<br>영역의 대고객 서비스를 만들어 왔습니다.</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 64px; border-top: 1px solid #0B0F1A; border-bottom: 1px solid #E6E8EC">
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 64px; border-top: 1px solid rgba(255,255,255,.7); border-bottom: 1px solid rgba(255,255,255,.16)">
 <sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
 <div style="{{st.cell}}">
-<div class="d-mono" style="color: #6B7385">{{st.code}}</div>
-<div style="margin-top: 40px; font-size: 104px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; color: #0B0F1A; font-variant-numeric: tabular-nums; display: flex; align-items: flex-start"><span style="position: relative; display: inline-block"><span style="visibility: hidden">{{st.full}}</span><span style="position: absolute; left: 0; top: 0; white-space: nowrap">{{st.nh}}<span style="display: inline-block; vertical-align: top; height: 1em; overflow: hidden; line-height: 1"><span style="{{st.rs}}">{{st.rt}}</span></span></span></span><span style="color: #13B5EA; font-weight: 200; font-size: .5em; margin: .06em 0 0 .08em">+</span></div>
-<div style="margin-top: 20px; font-size: 17px; font-weight: 500; line-height: 1.5; color: #2B3240">{{st.label}}</div>
+<div class="d-mono" style="color: rgba(255,255,255,.5)">{{st.code}}</div>
+<div style="margin-top: 40px; font-size: 104px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: flex-start"><span style="position: relative; display: inline-block"><span style="visibility: hidden">{{st.full}}</span><span style="position: absolute; left: 0; top: 0; white-space: nowrap">{{st.nh}}<span style="display: inline-block; vertical-align: top; height: 1em; overflow: hidden; line-height: 1"><span style="{{st.rs}}">{{st.rt}}</span></span></span></span><span style="color: #13B5EA; font-weight: 200; font-size: .5em; margin: .06em 0 0 .08em">+</span></div>
+<div style="margin-top: 20px; font-size: 17px; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.78)">{{st.label}}</div>
 </div>
 </sc-for>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px">
 <sc-for list="{{awards}}" as="aw" hint-placeholder-count="3">
-<div style="display: flex; gap: 16px; align-items: baseline; padding-top: 18px; border-top: 1px solid #E6E8EC; font-size: 15px; color: #0B0F1A"><span class="d-mono" style="color: #9AA1AF">{{aw.no}}</span><span>{{aw.t}}</span></div>
+<div style="display: flex; gap: 16px; align-items: baseline; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.16); font-size: 15px; color: rgba(255,255,255,.85)"><span class="d-mono" style="color: rgba(255,255,255,.4)">{{aw.no}}</span><span>{{aw.t}}</span></div>
 </sc-for>
+</div>
+</div>
 </div>
 </section>
 
-<section id="clients" style="max-width: 1320px; margin: 0 auto; padding: 0 40px 140px">
+<section id="clients" style="max-width: 1320px; margin: 0 auto; padding: 140px 40px 140px">
 <div style="margin-bottom: 44px"><div class="d-mono" style="color: #13B5EA">Trusted by</div><h3 style="margin: 14px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.3; color: #0B0F1A">주요 대기업 및 공공기관이 신뢰하는 기술 파트너</h3></div>
 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px"><span class="d-mono" style="color: #0B0F1A">Clients</span><span class="d-mono" style="color: #8A92A6">고객사 18</span></div>
 <div class="d-lg">
@@ -257,7 +261,7 @@ html{scroll-behavior:smooth}
 <section id="insight" style="max-width: 1320px; margin: 0 auto; padding: 0 40px 140px">
 <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end">
 <div style="grid-column: span 8">
-<div class="d-mono" style="color: #6B7385; margin-bottom: 20px">04 — AI Insight &amp; Case</div>
+<div class="d-mono d-eb" style="color: #0B0F1A; margin-bottom: 24px"><span style="color: #13B5EA">04</span> — AI Insight &amp; Case</div>
 <h2 style="margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.12; color: #0B0F1A">AI INSIGHT &amp; CASE STUDY</h2>
 </div>
 <div role="tablist" aria-label="글 분류" style="grid-column: 8 / span 5; display: flex; justify-content: flex-end; gap: 28px">
@@ -277,9 +281,9 @@ html{scroll-behavior:smooth}
 </section>
 
 <section id="contact" style="background: #0B0F1A; color: #fff">
-<div style="max-width: 1320px; margin: 0 auto; padding: 120px 40px 112px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px">
-<div style="grid-column: span 5">
-<div class="d-mono" style="color: rgba(255,255,255,.5); margin-bottom: 20px">05 — Contact</div>
+<div style="max-width: 1320px; margin: 0 auto; padding: 120px 40px 112px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 28px; align-items: end">
+<div style="grid-column: 1 / span 5; grid-row: 1">
+<div class="d-mono d-eb" style="color: #fff; margin-bottom: 24px"><span style="color: #13B5EA">05</span> — Contact</div>
 <h2 style="margin: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.1">다음 서비스,<br>함께 만들어요<span style="display: inline-block; width: 0.17em; height: 0.17em; margin-left: 0.06em; border-radius: 50%; background: #13B5EA"></span></h2>
 <div style="margin-top: 42px; display: flex; flex-direction: column; border-top: 1px solid rgba(255,255,255,.16)">
 <div style="display: flex; gap: 24px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.16); font-size: 16px"><span class="d-mono" style="width: 72px; color: rgba(255,255,255,.5); line-height: 24px">Tel</span>070-4325-4033</div>
@@ -287,23 +291,33 @@ html{scroll-behavior:smooth}
 <div style="display: flex; gap: 24px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.16); font-size: 16px"><span class="d-mono" style="width: 72px; color: rgba(255,255,255,.5); line-height: 24px">Address</span>서울 서초구 사임당로10길 3 원진빌딩 501호</div>
 </div>
 </div>
-<form style="grid-column: 7 / span 6; display: flex; flex-direction: column; gap: 28px; padding-top: 44px">
+<form style="display: contents">
+<div style="grid-column: 7 / span 6; grid-row: 1; display: flex; flex-direction: column; gap: 28px; padding-top: 44px">
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px">
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="d-mono" style="color: rgba(255,255,255,.5)">Company</span><input class="d-f" type="text" placeholder="회사명"></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="d-mono" style="color: rgba(255,255,255,.5)">Name</span><input class="d-f" type="text" placeholder="담당자 이름 / 연락처"></label>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="d-mono" style="color: rgba(255,255,255,.5)">Email</span><input class="d-f" type="email" placeholder="회신받을 이메일"></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="d-mono" style="color: rgba(255,255,255,.5)">Message</span><textarea class="d-f" rows="4" placeholder="어떤 서비스를 만들고 싶으신가요?" style="resize: none"></textarea></label>
+</div>
+<div style="grid-column: 7 / span 6; grid-row: 2; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,.72)"><label style="display: flex; align-items: center; gap: 10px; cursor: pointer"><input type="checkbox" class="d-chk" required><span>개인정보 수집·이용 동의 <span style="color: #13B5EA">(필수)</span></span></label><a href="#privacy" style="margin-left: auto; font-size: 13px; color: rgba(255,255,255,.5); text-decoration: underline; text-underline-offset: 3px">자세히 보기</a></div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 8px">
 <span style="font-size: 14px; color: rgba(255,255,255,.5)">영업일 기준 1일 안에 회신드립니다.</span>
-<button type="button" class="d-sub">프로젝트 문의 <span>→</span></button>
+<button type="button" class="d-sub">프로젝트 문의 <span class="d-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg></span></button>
+</div>
 </div>
 </form>
 </div>
 </section>
 
 <footer style="background: #0B0F1A; color: rgba(255,255,255,.55)">
-<div style="max-width: 1320px; margin: 0 auto; padding: 0 40px"><div style="padding: 40px 0 48px; border-top: 1px solid rgba(255,255,255,.16); display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+<div style="max-width: 1320px; margin: 0 auto; padding: 0 40px"><div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 8px">
+<a class="d-ql" href="#dev"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: rgba(255,255,255,.5)">SDK · API 문서</span><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">개발자 센터</span></span><span class="d-arrow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg></span></a>
+<a class="d-ql" href="#support"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: rgba(255,255,255,.5)">도입·운영 기술 지원</span><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">기술 지원 문의</span></span><span class="d-arrow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg></span></a>
+<a class="d-ql" href="#brochure"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: rgba(255,255,255,.5)">서비스 소개서 다운로드</span><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">회사소개서 PDF</span></span><span class="d-arrow d-dl"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5 12 15.5 17 10.5"/><path d="M4.5 19.5h15"/></svg></span></a>
+</div>
+<div style="margin-top: 32px; padding: 40px 0 128px; border-top: 1px solid rgba(255,255,255,.16); display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
 <div>
 <img src="../assets/bcabc84f57c83b10bc8546c75cfe7a26.png" alt="Knowledge Point" style="height: 26px; display: block">
 <div style="font-size: 14px; line-height: 1.9; margin-top: 20px">㈜날리지포인트 · 대표 박순석 · TEL 070-4325-4033 · FAX 02-6937-1035<br>Contact&nbsp;&nbsp;&nbsp;<span style="color: #fff">maverick@knowledgepoint.co.kr</span></div>
@@ -314,25 +328,21 @@ html{scroll-behavior:smooth}
 <span class="d-mono">© KnowledgePoint</span>
 </div>
 </div>
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-bottom: 104px">
-<a class="d-ql" href="#dev"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: rgba(255,255,255,.5)">SDK · API 문서</span><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">개발자 센터</span></span><span class="d-arrow" style="font-size: 24px">→</span></a>
-<a class="d-ql" href="#support"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: rgba(255,255,255,.5)">도입·운영 기술 지원</span><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">기술 지원 문의</span></span><span class="d-arrow" style="font-size: 24px">→</span></a>
-<a class="d-ql" href="#brochure"><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: rgba(255,255,255,.5)">서비스 소개서 다운로드</span><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">회사소개서 PDF</span></span><span class="d-arrow" style="font-size: 24px">→</span></a>
-</div>
 </div>
 </footer>
 </div>
-<div id="d-wm" aria-hidden="true" style="position: sticky; bottom: 0; z-index: 0; background: #0B0F1A; overflow: hidden; height: 17.2vw; padding-top: 1.2vw; display: flex; justify-content: center">
-<div id="d-wmt" style="font-size: 20.9vw; font-weight: 800; letter-spacing: -0.065em; line-height: 0.92; color: #fff; opacity: 0.2; white-space: nowrap; margin-left: -0.065em; will-change: opacity">날리지포인트</div>
+<div id="d-wm" aria-hidden="true" style="position: sticky; bottom: 0; z-index: 0; background: #0B0F1A; overflow: hidden; height: 20.8vw; padding-top: 2vw; box-sizing: border-box; display: flex; justify-content: center">
+<div id="d-wmt" style="font-size: 21.6vw; font-weight: 800; letter-spacing: -0.065em; line-height: 1; color: #fff; opacity: 0.2; white-space: nowrap; margin-left: -0.065em; will-change: opacity">날리지포인트</div>
 </div>
 </div>
 </template></x-dc>
 
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7272}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { ready: false, cp: 0, sc: false, rq: 0, tab: 0, flt: 0 }; }
   componentDidMount() {
-    this.rt = setTimeout(() => this.setState({ ready: true }), 250);
+    this.loader();
+    this.rt = setTimeout(() => this.setState({ ready: true }), 3300);
     this.cometInit();
     this.onClk = (e) => { try { const t = e.target && e.target.closest ? e.target.closest('[data-coco],[data-flt]') : null; if (!t) return; if (t.hasAttribute('data-coco')) this.setState({ tab: +t.getAttribute('data-coco') }); else this.setState({ flt: +t.getAttribute('data-flt') }); } catch (x) {} };
     document.addEventListener('click', this.onClk);
@@ -375,7 +385,8 @@ class Component extends DCLogic {
       else this.setState({ cp: 1 });
     } catch (x) { this.setState({ cp: 1 }); }
   }
-  componentWillUnmount() { try { document.removeEventListener('click', this.onClk); } catch (x) {} try { window.removeEventListener('scroll', this.onSc); window.removeEventListener('resize', this.onSc); clearInterval(this.scT); cancelAnimationFrame(this.scRaf); } catch (x) {} clearTimeout(this.rt); clearTimeout(this.cu); try { if (this.io) this.io.disconnect(); if (this.cuEl) this.cuEl.removeEventListener('pointerenter', this.cuEnter); cancelAnimationFrame(this.cmRaf); window.removeEventListener('pointermove', this.cmMove); document.removeEventListener('pointerleave', this.cmLeave); window.removeEventListener('blur', this.cmLeave); window.removeEventListener('resize', this.cmFit); } catch (x) {} }
+  loader() { try { const vw = window.innerWidth, vh0 = window.innerHeight || 900, vh = Math.min(vh0, 1000); const dpr = Math.min(2, window.devicePixelRatio || 1); const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:' + vw + 'px;height:' + vh + 'px;z-index:100;pointer-events:none;transition:opacity .5s ease'; cv.width = vw * dpr; cv.height = vh * dpr; const cover = document.createElement('div'); cover.style.cssText = 'position:fixed;left:0;right:0;top:' + vh + 'px;bottom:0;background:#F6F7F9;z-index:100;pointer-events:none;transition:opacity .5s ease'; document.body.appendChild(cover); document.body.appendChild(cv); this.ldEls = [cv, cover]; const cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0); const hd = document.querySelector('header'); const hh = hd ? hd.getBoundingClientRect().height : 80; const lg = document.querySelector('header img'); const lr = lg ? lg.getBoundingClientRect() : { left: 100, top: 24, height: 32, width: 120 }; const C0 = { x: vw / 2, y: vh / 2 }, P3 = { x: lr.left - 34, y: hh / 2 + 2 }; const P1 = { x: C0.x - vw * 0.06, y: C0.y - vh * 0.30 }, P2 = { x: P3.x + vw * 0.16, y: P3.y + vh * 0.06 }; const xEnd = vw - Math.max(40, lr.left - 20); const bz = (t) => { const u = 1 - t; return { x: u*u*u*C0.x + 3*u*u*t*P1.x + 3*u*t*t*P2.x + t*t*t*P3.x, y: u*u*u*C0.y + 3*u*u*t*P1.y + 3*u*t*t*P2.y + t*t*t*P3.y }; }; const sw = (x) => ({ x: x, y: P3.y + Math.sin((x - P3.x) / 90) * 2.2 }); const eio = (t) => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2, eo = (t) => 1 - Math.pow(1 - t, 3); const stroke = (pts, wf, a, af) => { cx.lineCap = 'round'; cx.lineJoin = 'round'; for (let k = 1; k < pts.length; k++) { const al = a * (af ? af(k / (pts.length - 1)) : 1); if (al < 0.01) continue; cx.strokeStyle = 'rgba(19,181,234,' + al.toFixed(3) + ')'; cx.lineWidth = wf(k / (pts.length - 1)); cx.beginPath(); cx.moveTo(pts[k-1].x, pts[k-1].y); cx.lineTo(pts[k].x, pts[k].y); cx.stroke(); } }; const glow = (x, y, r, a) => { const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(19,181,234,' + a + ')'); g.addColorStop(1, 'rgba(19,181,234,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); }; const T0 = Date.now(), A = 1700, B = 720, Cd = 620, D = 560, HOLD = 450; const frame = () => { const t = Date.now() - T0; cx.clearRect(0, 0, vw, vh); const tc = t - A - B; const sx = tc > 0 ? P3.x + (xEnd - P3.x) * eo(Math.min(1, tc / Cd)) : P3.x; cx.fillStyle = '#F6F7F9'; cx.fillRect(0, 0, vw, vh); if (tc > 0) cx.clearRect(0, 0, sx - 10, hh); const tE = A + B + Cd; const fa = t > tE ? Math.max(0, 1 - (t - tE) / 420) : 1; const ov = t > tE + HOLD ? Math.max(0, 1 - (t - tE - HOLD) / D) : 1; if (t < A) { const breath = (r, gr, pp) => { if (pp <= 0.001) return; glow(C0.x, C0.y, gr * (0.55 + 0.75 * pp), (0.25 + 0.55 * pp) * pp); cx.fillStyle = 'rgba(19,181,234,' + (0.15 + 0.85 * pp).toFixed(3) + ')'; cx.beginPath(); cx.arc(C0.x, C0.y, r, 0, 6.2832); cx.fill(); cx.fillStyle = 'rgba(255,255,255,' + (0.9 * pp).toFixed(3) + ')'; cx.beginPath(); cx.arc(C0.x, C0.y, r * 0.4, 0, 6.2832); cx.fill(); }; if (t >= 250 && t < 1000) { breath(4.5, 26, Math.sin(Math.PI * (t - 250) / 750)); } else if (t >= 1000) { breath(7, 40, Math.sin(Math.PI / 2 * Math.min(1, (t - 1000) / 600))); } } else { const pb = eio(Math.min(1, (t - A) / B)); const n = Math.max(2, Math.round(70 * pb)); const pts = []; for (let k = 0; k <= n; k++) pts.push(bz(pb * k / n)); stroke(pts, (u) => { const g = u * pb; return 2 + 17 * Math.sin(Math.PI * Math.min(1, g * 0.92)) * (0.35 + 0.65 * g); }, 0.95 * fa * (tc > 0 ? 1 - 0.75 * Math.min(1, tc / Cd) : 1)); if (tc > 0) { const m = Math.max(2, Math.round((sx - P3.x) / 8)); const sp = []; for (let k = 0; k <= m; k++) sp.push(sw(P3.x + (sx - P3.x) * k / m)); const pc = Math.min(1, tc / Cd); stroke(sp, (u) => { const x = u * pc; return Math.max(2, 30 * (1 - Math.pow(x, 1.6)) * Math.min(1, u * 8 + 0.5)); }, 0.92 * fa, (u) => { const x = P3.x + (sx - P3.x) * u; return Math.max(0, Math.min(1, 1 - (sx - x) / (vw * 0.38))); }); } const hp = tc > 0 ? sw(sx) : pts[pts.length - 1]; if (fa > 0) { glow(hp.x, hp.y, 26, 0.55 * fa); cx.fillStyle = 'rgba(255,255,255,' + (0.9 * fa) + ')'; cx.beginPath(); cx.arc(hp.x, hp.y, 2.4, 0, 6.2832); cx.fill(); } } if (t > tE + HOLD) { cv.style.opacity = String(ov); cover.style.opacity = String(ov); } if (t < tE + HOLD + D) this.ldRaf = requestAnimationFrame(frame); else { cv.remove(); cover.remove(); } }; this.ldRaf = requestAnimationFrame(frame); } catch (x) {} }
+  componentWillUnmount() { try { cancelAnimationFrame(this.ldRaf); (this.ldEls || []).forEach((e) => e.remove()); } catch (x) {} try { document.removeEventListener('click', this.onClk); } catch (x) {} try { window.removeEventListener('scroll', this.onSc); window.removeEventListener('resize', this.onSc); clearInterval(this.scT); cancelAnimationFrame(this.scRaf); } catch (x) {} clearTimeout(this.rt); clearTimeout(this.cu); try { if (this.io) this.io.disconnect(); if (this.cuEl) this.cuEl.removeEventListener('pointerenter', this.cuEnter); cancelAnimationFrame(this.cmRaf); window.removeEventListener('pointermove', this.cmMove); document.removeEventListener('pointerleave', this.cmLeave); window.removeEventListener('blur', this.cmLeave); window.removeEventListener('resize', this.cmFit); } catch (x) {} }
   cometInit() { try { if (window.matchMedia && !window.matchMedia('(any-pointer:fine)').matches && !window.matchMedia('(pointer:fine)').matches) return; const cv = document.querySelector('.sg-comet'); if (!cv) return; const cx = cv.getContext('2d'); let W = 0, H = 0, dpr = 1; const fit = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }; fit(); const m = { x: -100, y: -100, on: false, t: 0 }, h = { x: -100, y: -100 }, tr = []; let vis = 0, idl = 0; const rp = []; this.cmMove = (e) => { m.x = e.clientX; m.y = e.clientY; m.t = Date.now(); try { const b = e.target && e.target.closest ? e.target.closest('.d-btn,a[href="#contact"]') : null; if (b && b !== this.cmBtn) rp.push({ x: m.x, y: m.y, t: m.t }); this.cmBtn = b; } catch (x) {} if (!m.on) { h.x = m.x; h.y = m.y; tr.length = 0; } m.on = true; }; this.cmLeave = () => { m.on = false; }; this.cmFit = fit; window.addEventListener('pointermove', this.cmMove, { passive: true }); document.addEventListener('pointerleave', this.cmLeave); window.addEventListener('blur', this.cmLeave); window.addEventListener('resize', fit); const draw = () => { this.cmRaf = requestAnimationFrame(draw); h.x += (m.x - h.x) * 0.32; h.y += (m.y - h.y) * 0.32; vis += ((m.on ? 1 : 0) - vis) * 0.18; tr.unshift({ x: h.x, y: h.y }); if (tr.length > 26) tr.pop(); cx.clearRect(0, 0, W, H); if (vis < 0.01) return; cx.lineCap = 'round'; for (let i = 1; i < tr.length; i++) { const t = 1 - i / tr.length; cx.strokeStyle = 'rgba(19,181,234,' + (t * t * 0.55 * vis).toFixed(3) + ')'; cx.lineWidth = 1 + t * 6; cx.beginPath(); cx.moveTo(tr[i - 1].x, tr[i - 1].y); cx.lineTo(tr[i].x, tr[i].y); cx.stroke(); } const now0 = Date.now(); for (let i = rp.length - 1; i >= 0; i--) { const q = (now0 - rp[i].t) / 650; if (q >= 1) { rp.splice(i, 1); continue; } cx.strokeStyle = 'rgba(19,181,234,' + ((1 - q) * 0.7 * vis).toFixed(3) + ')'; cx.lineWidth = 2 * (1 - q) + 0.5; cx.beginPath(); cx.arc(h.x, h.y, 8 + q * 46, 0, 6.2832); cx.stroke(); } const now = Date.now(); idl += (((now - m.t > 700) ? 1 : 0) - idl) * 0.06; const ph = (Math.sin(now / 520) + 1) / 2, pu = 1 - idl + idl * ph; const gr = 22 + idl * ph * 18; const g = cx.createRadialGradient(h.x, h.y, 0, h.x, h.y, gr); g.addColorStop(0, 'rgba(19,181,234,' + ((0.55 + idl * ph * 0.25) * vis * pu).toFixed(3) + ')'); g.addColorStop(1, 'rgba(19,181,234,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(h.x, h.y, gr, 0, 6.2832); cx.fill(); cx.fillStyle = 'rgba(19,181,234,' + (vis * (0.15 + 0.85 * pu)).toFixed(3) + ')'; cx.beginPath(); cx.arc(h.x, h.y, 4.5, 0, 6.2832); cx.fill(); cx.fillStyle = 'rgba(255,255,255,' + (0.9 * vis * pu).toFixed(3) + ')'; cx.beginPath(); cx.arc(h.x, h.y, 1.8, 0, 6.2832); cx.fill(); }; draw(); } catch (x) {} }
   renderVals() {
     const on = this.state.ready, ez = 'cubic-bezier(.2,.8,.2,1)';
@@ -405,19 +416,19 @@ class Component extends DCLogic {
       { code: 'Crew', label: '날리지포인트크루', v: 81 }, { code: 'Clients', label: '주요 고객사', v: 18 }];
     const cp = this.state.cp, vMax = 384;
     const stats = S0.map((s, i) => { const dur = 700 + 1500 * Math.sqrt(s.v / vMax), pk = Math.min(1, cp * 2200 / dur), e = 1 - Math.pow(1 - pk, 3);
-      const n = String(Math.round(s.v * e)), dn = pk >= 1 && this.cuRan, d = s.v % 10; return { ...s, full: String(s.v), nh: n.slice(0, -1), rt: dn ? Array.from({ length: 20 }, (_, j) => String((d + 1 + j) % 10)).join('\n') : n.slice(-1), rs: 'display:block;white-space:pre-line;line-height:1;' + (dn ? 'animation:kpReel 1.25s cubic-bezier(.12,.8,.22,1.06) both' : ''), cell: 'padding:28px 28px 40px ' + (i ? '28px' : '0') + ';' + (i ? 'border-left:1px solid #E6E8EC' : '') }; });
+      const n = String(Math.round(s.v * e)), dn = pk >= 1 && this.cuRan, d = s.v % 10; return { ...s, full: String(s.v), nh: n.slice(0, -1), rt: dn ? Array.from({ length: 20 }, (_, j) => String((d + 1 + j) % 10)).join('\n') : n.slice(-1), rs: 'display:block;white-space:pre-line;line-height:1;' + (dn ? 'animation:kpReel 1.25s cubic-bezier(.12,.8,.22,1.06) both' : ''), cell: 'padding:28px 28px 40px ' + (i ? '28px' : '0') + ';' + (i ? 'border-left:1px solid rgba(255,255,255,.16)' : '') }; });
     const awards = ['화상회의서비스 특허·상표 등록', 'KT / KT ds 개발 협력사 · 우수파트너상', '디지털이노베이션대상 3년 연속 수상'].map((t, k) => ({ t, no: '0' + (k + 1) }));
     const insAll = [
       { type: 2, cat: 'Insight', date: '2026.11.25', thumb: '../assets/999f24a8a51353e8f5e66fffb191eb42.jpg', pos: 'center', kw: '맞춤형 AI 교육', title: '개인 맞춤형 교육을 위한 생성형 AI의 역할' },
-      { type: 2, cat: 'Insight', date: '2026.11.25', thumb: '../assets/7fbc0018cef728cc96b8d31c100fcbdf.jpg', pos: 'center', kw: 'AI 협업 모델', title: '날리지포인트가 설계하는 AI 지능형 협업 모델' },
-      { type: 2, cat: 'Insight', date: '2026.11.25', thumb: '../assets/a352dc7ae30815305711ccaadefc63c3.jpg', pos: 'center', kw: 'AI 회의 요약', title: '화상회의의 생산성을 높이는 AI 요약 기술 동향' }];
+      { type: 2, cat: 'Insight', date: '2026.10.14', thumb: '../assets/7fbc0018cef728cc96b8d31c100fcbdf.jpg', pos: 'center', kw: 'AI 협업 모델', title: '날리지포인트가 설계하는 AI 지능형 협업 모델' },
+      { type: 2, cat: 'Insight', date: '2026.09.03', thumb: '../assets/a352dc7ae30815305711ccaadefc63c3.jpg', pos: 'center', kw: 'AI 회의 요약', title: '화상회의의 생산성을 높이는 AI 요약 기술 동향' }];
     const flt = this.state.flt || 0;
     const insightsF = insAll.filter((x) => !flt || x.type === flt).map((x) => ({ ...x, shade: 'position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg, rgba(11,15,26,' + (x.dark ? '.86' : '.55') + ') 0%, rgba(11,15,26,' + (x.dark ? '.55' : '.15') + ') 55%, rgba(11,15,26,' + (x.dark ? '.25' : '0') + ') 100%)', catS: 'color:' + (x.type === 1 ? '#0E8FBF' : '#6B7385') }));
     const flts = ['전체', '고객사 구축사례', '기술 인사이트'].map((t, i) => ({ t, i: String(i), sel: String(i === flt), style: i === flt ? 'color:#0B0F1A;box-shadow:inset 0 -2px 0 #0B0F1A;' : 'color:#8A92A6;box-shadow:none;' }));
     const insights = [
       { cat: 'R&D', date: '2026.11.25', thumb: '../assets/7fbc0018cef728cc96b8d31c100fcbdf.jpg', pos: 'center', kw: 'AI 협업 모델', title: '날리지포인트가 설계하는 AI 지능형 협업 모델' },
-      { cat: 'EDU', date: '2026.11.25', thumb: '../assets/999f24a8a51353e8f5e66fffb191eb42.jpg', pos: 'center', kw: '맞춤형 AI 교육', title: '개인 맞춤형 교육을 위한 생성형 AI의 역할' },
-      { cat: 'Trend', date: '2026.11.25', thumb: '../assets/a352dc7ae30815305711ccaadefc63c3.jpg', pos: 'center', kw: 'AI 회의 요약', title: '화상회의의 생산성을 높이는 AI 요약 기술 동향' }];
+      { cat: 'EDU', date: '2026.10.14', thumb: '../assets/999f24a8a51353e8f5e66fffb191eb42.jpg', pos: 'center', kw: '맞춤형 AI 교육', title: '개인 맞춤형 교육을 위한 생성형 AI의 역할' },
+      { cat: 'Trend', date: '2026.09.03', thumb: '../assets/a352dc7ae30815305711ccaadefc63c3.jpg', pos: 'center', kw: 'AI 회의 요약', title: '화상회의의 생산성을 높이는 AI 요약 기술 동향' }];
     const lgS = (l) => ({ ...l, style: 'display:block;width:' + Math.round(l.w * 0.6) + 'px;max-width:100%;height:auto' });
     const coco = [
       { no: 'Consulting', name: 'COCOpen', desc: '화상 컨설팅 및 교육 서비스', photo: '../assets/3ad2a6f1eb5aaba5941e744a2dbe5b25.jpg' },
@@ -432,7 +443,7 @@ class Component extends DCLogic {
     const tab = this.state.tab || 0;
     const cocoTabs = coco.map((c, i) => { const a = i === tab; return { ...c, i: String(i), sel: String(a), mark: '→',
       style: a ? 'background:#fff;color:#0B0F1A;box-shadow:none;border-bottom:1px solid #E6E8EC;flex:1;' : 'background:transparent;color:#0B0F1A;box-shadow:none;border-bottom:1px solid #E6E8EC;flex:1;',
-      catS: 'color:' + (a ? '#13B5EA' : '#8A92A6'), descS: 'font-size:14px;line-height:1.5;color:#6B7385', markS: 'font-size:18px;color:' + (a ? '#0B0F1A' : '#C3C8D1') }; });
+      catS: 'color:' + (a ? '#13B5EA' : '#8A92A6'), descS: 'font-size:14px;line-height:1.5;color:#6B7385', markS: 'color:' + (a ? '#0B0F1A' : '#C3C8D1') }; });
     const cur = coco[tab], cx = COCO[tab];
     const cz = { ...cur, ...cx, no: cur.no, feats: cx.feats.map((t) => ({ t })), imgS: 'display:block;width:100%;height:100%;object-fit:cover;animation:dFade .5s ease both', bodyS: 'display:flex;gap:40px;padding:28px 36px 32px;animation:dFade .5s ease both' };
     const clients = [
@@ -461,14 +472,14 @@ class Component extends DCLogic {
           : 'padding:0 max(40px, calc((100% - 1320px) / 2));border-radius:0;background:transparent;box-shadow:0 1px 0 #E6E8EC;');
     const W2 = false;
     const hdr2 = 'position:sticky;top:0;z-index:20;padding:8px 8px 0;transition:' + tr + ';';
-    const hdrIn2 = 'display:flex;align-items:center;gap:56px;height:' + (sc ? 64 : 72) + 'px;border-radius:16px;transition:' + tr + ';' +
+    const hdrIn2 = 'display:flex;align-items:center;gap:56px;height:' + (sc ? 76 : 84) + 'px;border-radius:18px;transition:' + tr + ';' +
       (sc ? 'padding:0 28px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(32px) saturate(1.8);backdrop-filter:blur(32px) saturate(1.8);box-shadow:0 12px 40px rgba(11,15,26,.14),inset 0 0 0 1px rgba(255,255,255,.55);'
           : 'padding:0 max(32px, calc((100% - 1320px) / 2));background:transparent;box-shadow:none;');
     const logoSrc = W2 ? '../assets/bcabc84f57c83b10bc8546c75cfe7a26.png' : '../assets/c470db06e874de8f847ecbe11722fb43.png';
-    const navS = 'display:flex;gap:36px;flex:1;font-size:15px;font-weight:500;color:' + (W2 ? '#fff' : '#0B0F1A') + ';transition:color .3s;';
-    const actS = 'display:flex;align-items:center;gap:24px;font-size:14px;font-weight:600;color:' + (W2 ? '#fff' : '#0B0F1A') + ';transition:color .3s;';
+    const navS = 'display:flex;gap:40px;flex:1;font-size:16px;font-weight:500;color:' + (W2 ? '#fff' : '#0B0F1A') + ';transition:color .3s;';
+    const actS = 'display:flex;align-items:center;gap:26px;font-size:15px;font-weight:600;color:' + (W2 ? '#fff' : '#0B0F1A') + ';transition:color .3s;';
     const langS = 'color:' + (W2 ? 'rgba(255,255,255,.6)' : '#6B7385') + ';';
-    const askS = 'display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;transition:all .3s;' + (W2 ? 'background:#fff;color:#0B0F1A;' : 'background:#0B0F1A;color:#fff;');
+    const askS = 'display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:9px;transition:all .3s;' + (W2 ? 'background:#fff;color:#0B0F1A;' : 'background:#0B0F1A;color:#fff;');
     return { insEmpty: insightsF.length === 0, cocoTabs, cz, flts, insightsF, hdr2, hdrIn2, logoSrc, navS, actS, langS, askS, r0, r1, r2, chipA: chip(0), chipB: chip(1), reelBox, reelVid, reelCap, reelShade, reelSec, dot: 'display:none;', hl, subStyle, ctaStyle, stats, awards, insights, coco, clients, partnerLogos, hdr, hdrIn };
   }
 }
