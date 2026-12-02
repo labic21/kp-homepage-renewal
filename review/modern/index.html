@@ -272,7 +272,7 @@ html{scroll-behavior:smooth}
 <sc-for list="{{flts}}" as="ft" hint-placeholder-count="3"><button type="button" role="tab" class="d-flt" data-flt="{{ft.i}}" aria-selected="{{ft.sel}}" style="{{ft.style}}">{{ft.t}}</button></sc-for>
 </div>
 </div>
-<div class="d-in" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 24px; margin-top: 56px; padding-top: 32px; border-top: 1px solid #0B0F1A">
+<div class="d-in" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 24px; margin-top: 56px">
 <sc-if value="{{insEmpty}}"><div style="grid-column: 1 / -1; padding: 56px 0; text-align: center; font-size: 16px; color: #8A92A6">고객사 구축사례는 곧 공개됩니다.</div></sc-if>
 <sc-for list="{{insightsF}}" as="i" hint-placeholder-count="3">
 <a href="#insight-detail" style="display: flex; flex-direction: column; gap: 18px; color: #0B0F1A; animation: dFade .5s ease both">
@@ -341,7 +341,7 @@ html{scroll-behavior:smooth}
 </div>
 </template></x-dc>
 
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7121}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7088}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { ready: false, cp: 0, sc: false, rq: 0, tab: 0, flt: 0 }; }
   componentDidMount() {
