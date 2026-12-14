@@ -108,17 +108,7 @@
       var el = steps[k], nd = el.querySelector('.nd');
       if (!el.animate) return;
       slowT = SLOW / 1000;
-      dot.style.transformOrigin = '50% 100%';
-      var T = 780, o = function (ms) { return ms / T; }, LC = '#8AD8F5', BC = '#13B5EA';   // 꾹 웅크림(멈칫) → 제자리 폴짝 · 작게 한 번 더
-      dot.animate([
-        { scale: '1 1', translate: '0 0', backgroundColor: BC },
-        { scale: '1.3 .78', translate: '0 0', backgroundColor: LC, offset: o(SLOW), easing: 'cubic-bezier(.2,.8,.4,1)' },
-        { scale: '1 1', translate: '0 -15px', backgroundColor: BC, offset: o(440), easing: 'cubic-bezier(.6,0,.8,.4)' },
-        { scale: '.94 1.06', translate: '0 0', offset: o(520) },
-        { scale: '1.14 .88', translate: '0 0', offset: o(560), easing: 'cubic-bezier(.2,.8,.4,1)' },
-        { scale: '1 1', translate: '0 -6px', offset: o(630), easing: 'cubic-bezier(.6,0,.8,.4)' },
-        { scale: '1.06 .95', translate: '0 0', offset: o(700) },
-        { scale: '1 1', translate: '0 0', backgroundColor: BC }], { duration: T, easing: 'linear' });
+      popT0 = performance.now();   // 구슬 폴짝은 draw()에서 위치와 함께 계산 (CSS scale 속성은 위치 이동까지 같이 키워서 구슬이 튀어나가 보였음)
       setTimeout(function () { burstPromo(k, big, el, nd); }, SLOW);
     }
     function burstPromo(k, big, el, nd) {
@@ -273,8 +263,21 @@
     }
     function fmt(v) { v = Math.min(99.9, v); return v.toFixed(1) + 's'; }
     function respawn() { mode = 'perch'; tMode = 0; op = 0; sp = 0; spV = 0; }
+    // 승진 폴짝: [ms, scaleX, scaleY, 위로 px, 밝기 0~1] — 꾹 웅크림(멈칫 0.3초) → 폴짝 15px → 작게 6px → 제자리
+    var POP = [[0, 1, 1, 0, 0], [300, 1.3, .78, 0, 1], [440, 1, 1, 15, 0], [520, .94, 1.06, 0, 0], [560, 1.14, .88, 0, 0], [630, 1, 1, 6, 0], [700, 1.06, .95, 0, 0], [780, 1, 1, 0, 0]], popT0 = -1e9;
+    function popFx() {
+      var t = performance.now() - popT0; if (t < 0 || t >= 780) return null;
+      for (var i = 1; i < POP.length; i++) if (t <= POP[i][0]) break;
+      var A = POP[i - 1], Bk = POP[i], u = (t - A[0]) / (Bk[0] - A[0]);
+      u = Bk[3] > A[3] ? 1 - (1 - u) * (1 - u) : (Bk[3] < A[3] ? u * u : u * u * (3 - 2 * u));   // 올라갈 땐 감속, 떨어질 땐 가속
+      return [A[1] + (Bk[1] - A[1]) * u, A[2] + (Bk[2] - A[2]) * u, A[3] + (Bk[3] - A[3]) * u, A[4] + (Bk[4] - A[4]) * u];
+    }
     function draw() {
-      dot.style.opacity = op; dot.style.transform = 'translate(' + (x - R) + 'px,' + (y - R) + 'px)';
+      var fx = popFx();
+      dot.style.opacity = op;
+      if (fx) { dot.style.transformOrigin = '50% 100%'; dot.style.transform = 'translate(' + (x - R) + 'px,' + (y - R - fx[2]) + 'px) scale(' + fx[0].toFixed(3) + ',' + fx[1].toFixed(3) + ')';
+        dot.style.backgroundColor = 'rgb(' + Math.round(19 + 119 * fx[3]) + ',' + Math.round(181 + 35 * fx[3]) + ',' + Math.round(234 + 11 * fx[3]) + ')'; }
+      else { dot.style.transform = 'translate(' + (x - R) + 'px,' + (y - R) + 'px)'; dot.style.backgroundColor = ''; }
       hl.style.transform = 'rotate(' + roll.toFixed(3) + 'rad)';
       beam.style.transform = 'translateX(-50%) rotate(' + ang.toFixed(3) + 'deg)';
     }
