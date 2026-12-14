@@ -1,4 +1,4 @@
-/* company.html 페이지 동작 (원본 시안 F company.html의 컴포넌트 로직을 일반 스크립트로 변환) */
+/* company.html 페이지 동작 (원본 최종 시안 company.html의 컴포넌트 로직을 일반 스크립트로 변환) */
 (function () {
 class Page {
   componentDidMount() { try { const wmt = document.getElementById('k2-wmt'), wm = document.getElementById('k2-wm'); let wa = null, on = false, wT = 0, lastY = window.scrollY || 0, dir = 1, snapping = false, snT = 0;

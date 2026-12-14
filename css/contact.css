@@ -1,4 +1,4 @@
-/* contact.html 전용 스타일 (원본: 시안 F f-contact.html) */
+/* contact.html 전용 스타일 (원본: 최종 시안 f-contact.html) */
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
 @font-face{font-family:'Pretendard';src:url(../assets/pretendard-kr-sub.woff2) format('woff2-variations'),url(../assets/pretendard-kr-sub.woff2) format('woff2');font-weight:300 800;font-display:swap}
 html,body{margin:0;height:100%;background:#F6F7F9;word-break:keep-all;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}

@@ -1,4 +1,4 @@
-/* portfolio.html 페이지 동작 (원본 시안 F portfolio.html의 컴포넌트 로직을 일반 스크립트로 변환) */
+/* portfolio.html 페이지 동작 (원본 최종 시안 portfolio.html의 컴포넌트 로직을 일반 스크립트로 변환) */
 (function () {
 class Page {
   componentDidMount() { try { document.querySelectorAll('.p-item').forEach((a) => { const m = a.querySelector('.p-meta'), c = a.querySelector('.p-cl'); if (m && c && !m.querySelector('.pb-cl')) { const sp = document.createElement('em'); sp.className = 'pb-cl'; sp.style.fontStyle = 'normal'; sp.textContent = c.textContent; m.appendChild(sp); } });
