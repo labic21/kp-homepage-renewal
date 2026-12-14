@@ -89,8 +89,8 @@
         span.appendChild(mk); var base = mk.getBoundingClientRect().top; span.removeChild(mk);
         W = Math.ceil(sr.width) + 20; H = Math.ceil(fs * 1.1); cv.width = W; cv.height = H;
         cx.font = '800 ' + fs + 'px Pretendard, system-ui, sans-serif'; cx.textBaseline = 'alphabetic';
-        var B = Math.round(fs * 0.95), x0 = 0, txt = span.textContent;
-        for (var i = 0; i < txt.length; i++) { cx.fillText(txt[i], x0, B); x0 += cx.measureText(txt[i]).width + ls; }
+        var B = Math.round(fs * 0.95), x0 = 0, txt = span.textContent; var chX = [];
+        for (var i = 0; i < txt.length; i++) { cx.fillText(txt[i], x0, B); var cw = cx.measureText(txt[i]).width; chX.push([x0, x0 + cw]); x0 += cw + ls; }
         ox = sr.left - wr.left; oy = base - wr.top - B; scale = Math.max(0.8, Math.min(1.25, fs / 340));
       }
       var data = cx.getImageData(0, 0, W, H).data, C = 2, gw = Math.ceil(W / C), gh = Math.ceil(H / C), ink = new Uint8Array(gw * gh);
@@ -162,19 +162,34 @@
       while (true) { var cur0 = seq[seq.length - 1], best0 = null;
         comps.forEach(function (c) { if (used[c.id] || c.maxX <= cur0.maxX + 4) return; var r0 = closest(cur0, c); if (!best0 || r0.d < best0.r.d) best0 = { c: c, r: r0 }; });
         if (!best0) break; cur0.exit = best0.r.ia; best0.c.entry = best0.r.ib; seq.push(best0.c); used[best0.c.id] = 1; }
+      // 시연(?egg=1): 첫 글자 '날'만 걷고 → 가운데는 건너뛰고 → 마지막 글자 '트'로 나감
+      var skipAt = -1;
+      if (EGG && typeof chX !== 'undefined' && chX.length > 1) {
+        var chOf = function (c) { var mid = (c.minX + c.maxX) / 2 * C; for (var k = 0; k < chX.length; k++) if (mid < chX[k][1] - ls / 2) return k; return chX.length - 1; };
+        var lastCh = chX.length - 1, A0 = seq.filter(function (c) { return chOf(c) === 0; }), Z0 = comps.filter(function (c) { return chOf(c) === lastCh; }).sort(function (x, y) { return x.minY - y.minY; }).slice(0, 1);   // '트'의 윗부분(ㅌ) 위로
+        if (A0.length && Z0.length) {
+          var aL = A0[A0.length - 1], zF = Z0[0], ex0 = 0, en0 = 0;
+          aL.b.forEach(function (p, i) { var e0 = aL.b[ex0]; if (p[0] > e0[0] || (p[0] === e0[0] && p[1] < e0[1])) ex0 = i; }); aL.exit = ex0;   // '날' 오른쪽 위에서 사라져
+          zF.b.forEach(function (p, i) { var e0 = zF.b[en0]; if (p[0] < e0[0] || (p[0] === e0[0] && p[1] < e0[1])) en0 = i; }); zF.entry = en0;  // '트' 왼쪽 위에서 나타남
+          seq = A0.concat(Z0); skipAt = A0.length;
+        }
+      }
       // entry of first = its top-left cell, exit of last = right-most visible top cell
       startC.entry = 0;
       var lastC = seq[seq.length - 1], ex = 0; lastC.b.forEach(function (p, i) { var e0 = lastC.b[ex]; if (p[0] > e0[0] || (p[0] === e0[0] && p[1] < e0[1])) ex = i; }); lastC.exit = ex;
       // 4) walk each stroke's outline from entry to exit, choosing the side that stays in view and over the top
       var cost = function (b, i0, i1, dir) { var n = b.length, cst = 0, i = i0, k = 0; while (i !== i1 && k++ < n) { var p = b[i], pa = b[(i + 3) % n], pb = b[(i - 3 + n) % n], ddx = pa[0] - pb[0], ddy = pa[1] - pb[1];
         cst += 1 + (p[1] >= gyMax - 1 ? 25 : 0) + (p[0] <= gxMin || p[0] >= gxMax ? 25 : 0) + (ddx < 0 && Math.abs(ddy) < Math.abs(ddx) * 2.2 ? 8 : 0); i = (i + dir + n) % n; } return cst; };
-      var out = [], toPx = function (p, f) { return [ox + p[0] * C + C / 2, oy + p[1] * C + C / 2, f]; };
+      var skipFrom = -1, out = [], toPx = function (p, f) { return [ox + p[0] * C + C / 2, oy + p[1] * C + C / 2, f]; };
       seq.forEach(function (c, si) {
         var b = c.b, n = b.length, i0 = c.entry, i1 = c.exit, dir = cost(b, i0, i1, 1) <= cost(b, i0, i1, -1) ? 1 : -1, i = i0, k = 0;
         var seg = []; while (k++ <= n) { var pp = toPx(b[i], 0); pp[3] = dir; seg.push(pp); if (i === i1) break; i = (i + dir + n) % n; }
         // smooth stair-steps of the pixel outline
         for (var it = 0; it < 3; it++) for (var o = 1; o < seg.length - 1; o++) { seg[o][0] = (seg[o - 1][0] + seg[o][0] * 2 + seg[o + 1][0]) / 4; seg[o][1] = (seg[o - 1][1] + seg[o][1] * 2 + seg[o + 1][1]) / 4; }
-        if (si > 0 && out.length) { // jump from previous exit to this entry
+        if (si === skipAt && out.length) {                       // 시연: 사라졌다가(페이드) 다음 글자에서 나타남 — 건너뛰는 구간은 시간 0
+          var FD = 14; for (var f1 = 0; f1 < FD && f1 < out.length; f1++) out[out.length - 1 - f1][4] = f1 / FD;
+          skipFrom = out.length - 1; for (var f2 = 0; f2 < FD && f2 < seg.length; f2++) seg[f2][4] = f2 / FD;
+        } else if (si > 0 && out.length) { // jump from previous exit to this entry
           var A = out[out.length - 1], B = seg[0], dd = Math.hypot(B[0] - A[0], B[1] - A[1]);
           var h = Math.max(5, Math.min(18, dd * 0.4)) * scale, mxp = (A[0] + B[0]) / 2, myp = Math.min(A[1], B[1]) - h, ns = Math.max(5, Math.round(dd / 3));
           for (var m = 1; m < ns; m++) { var u = m / ns; out.push([(1 - u) * (1 - u) * A[0] + 2 * (1 - u) * u * mxp + u * u * B[0], (1 - u) * (1 - u) * A[1] + 2 * (1 - u) * u * myp + u * u * B[1], 1]); }
@@ -185,10 +200,10 @@
       if (out.length) { var f0 = out[0], fl = out[out.length - 1], pre = [], post = [];
         for (var xp = -40; xp < f0[0] - 1; xp += 3) pre.push([xp, f0[1], 0, 1]);
         for (var xq = fl[0] + 3; xq <= vw + 40; xq += 3) post.push([xq, fl[1], 0, 1]);
-        out = pre.concat(out, post); }
+        out = pre.concat(out, post); if (skipFrom >= 0) skipFrom += pre.length; }
       var L = [0]; for (var a2 = 1; a2 < out.length; a2++) L.push(L[a2 - 1] + Math.hypot(out[a2][0] - out[a2 - 1][0], out[a2][1] - out[a2 - 1][1]));
       var hops = []; for (var hI = 1; hI < out.length; hI++) if (out[hI][2] && !out[hI - 1][2]) hops.push(L[hI - 1]);
-      path = { p: out, L: L, hops: hops }; total = L[L.length - 1];
+      path = { p: out, L: L, hops: hops, skip: skipFrom >= 0 ? [L[skipFrom], L[skipFrom + 1]] : null }; total = L[L.length - 1];
       return out.length > 10;
     }
     function at(sv) {
@@ -213,6 +228,7 @@
       wasLit = isLit;
       if (state === 'idle' || state === 'done') { hide(); return; }
       if (state === 'wait') { hide(); if (now < holdUntil) return; if (!path && !build()) return; state = 'walk'; s = 0; nextPause = now + 4000 + Math.random() * 2500; jumpWait = -1; landed = false; }
+      if (path.skip && s > path.skip[0] && s < path.skip[1]) s = path.skip[1];
       var cur = at(s), cls = 'walk', v = WALK * scale;
       var near = !path.mobile && Math.hypot(mx - cur.x, my - (cur.y - 6)) < 90 * scale;
       if (near && !wasNear && now > sweatAt) {                   // 마우스에 놀라 후다닥 — 땀 두 방울
@@ -227,9 +243,9 @@
       if (!cur.hop && nh - s < 3 * scale && jumpWait !== nh) { jumpWait = nh; pauseUntil = now + (running ? 120 : 450 + Math.random() * 450); }
       if (path.landAt && !landed && s >= path.landAt) { landed = true; pauseUntil = now + 800 + Math.random() * 300; nextPause = Math.max(nextPause, now + 4500); }
       var paused = now < pauseUntil;
-      if (!paused && !cur.hop && !running && now > nextPause) { pauseUntil = now + 700 + Math.random() * 900; nextPause = pauseUntil + 3500 + Math.random() * 4000; paused = true; }
+      if (!EGG && !paused && !cur.hop && !running && now > nextPause) { pauseUntil = now + 700 + Math.random() * 900; nextPause = pauseUntil + 3500 + Math.random() * 4000; paused = true; }
       if (cur.hop) { v = JUMP * scale; cls = 'walk hop'; } else if (running) { v = 300 * scale; cls = 'walk run'; }
-      if (EGG) { v *= 5; if (paused) { pauseUntil = 0; paused = false; } }
+      if (EGG) { v *= 1.6; nextPause = Infinity; }   // 시연: 조금 빠르게, 쉬는 건 점프 직전만
       if (paused) cls = 'sniff'; else s += v * dt;
       ant.className = 'kp-ant ' + cls;
       ant.style.opacity = String(lit * cur.al);
