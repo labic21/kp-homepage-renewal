@@ -100,10 +100,20 @@
       if (anim && !demo && bal > best) { best = bal; showBest(); try { localStorage.setItem('kp404:best', best.toFixed(1)); } catch (e) {} }
     }
     // ---- 승진 연출: LEVEL UP 알림이 튀어나와 사다리 칸으로 쏙 → 칸이 팡 + 물결 + 선 번쩍 → 직급만큼 커지는 폭죽 ----
+    // 멈칫: 승진 순간 0.3초 슬로모션(속도 15%) — 완전 정지가 아니라 끊김으로 안 보임. 조작 입력은 계속 받음
+    // 멈칫 동안 구슬이 꾹 눌리며 밝아졌다가, 풀리는 순간 튕기며 LEVEL UP · 폭죽이 터짐
+    var SLOW = 300;
     function promote(k) {
       var big = k >= TIERS.length - 1;
       var el = steps[k], nd = el.querySelector('.nd');
       if (!el.animate) return;
+      slowT = SLOW / 1000;
+      dot.style.transformOrigin = '50% 100%';
+      dot.animate([{ scale: '1 1', backgroundColor: '#13B5EA' }, { scale: '1.4 .72', backgroundColor: '#8AD8F5', offset: 0.55 }, { scale: '.82 1.28', backgroundColor: '#13B5EA', offset: 0.72 }, { scale: '1.08 .94', offset: 0.86 }, { scale: '1 1', backgroundColor: '#13B5EA' }],
+        { duration: SLOW / 0.55, easing: 'linear' });
+      setTimeout(function () { burstPromo(k, big, el, nd); }, SLOW);
+    }
+    function burstPromo(k, big, el, nd) {
       // 사다리 칸: 팡 커졌다 자리 잡기 + 물결 두 겹
       nd.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.4)', offset: 0.35 }, { transform: 'scale(1.15)', offset: 0.7 }, { transform: 'scale(1.35)' }], { duration: 520, delay: 160, easing: 'cubic-bezier(.3,.7,.3,1)' });
       [0, 140].forEach(function (d) { var rp = document.createElement('i'); rp.className = 'nf-rp'; el.appendChild(rp);
@@ -129,7 +139,7 @@
       var k = tierOf(v), nx = TIERS[k + 1], f = nx ? (v - TIERS[k].t) / (nx.t - TIERS[k].t) : 0;
       fill.style.width = Math.min(100, (k + f) / (TIERS.length - 1) * 100) + '%';
       steps.forEach(function (el, i) { el.classList.toggle('on', i <= k && v > 0); el.classList.toggle('cur', i === k && v > 0); });
-      if (k > tier && v > 0) { if (tier >= 0) { tEl.textContent = k === TIERS.length - 1 ? '스카우트!' : '승진!'; tEl.classList.add('msg'); msgT = 1.1; promote(k); } if (k === TIERS.length - 1) unlock(true); }
+      if (k > tier && v > 0) { if (tier >= 0) { tEl.textContent = k === TIERS.length - 1 ? '스카우트!' : '승진!'; tEl.classList.add('msg'); msgT = 1.1; promote(k); } if (k === TIERS.length - 1) setTimeout(function () { unlock(true); }, SLOW); }
       tier = v > 0 ? k : -1;
     }
     // ---- 축하 반짝이 ----
@@ -201,7 +211,7 @@
 
     var MAXA = mob ? 8 : 5, KB = mob ? 0.16 : 0.09, KC = mob ? 55 : 45;
     var ang = 0, angV = 0, ctrl = 0, sp = 0, spV = 0, x = 0, y = 0, vx = 0, vy = 0, op = 1, roll = 0;
-    var mode = 'perch', tMode = 0, flight = null, ended = false;
+    var mode = 'perch', tMode = 0, flight = null, ended = false, slowT = 0;
 
     function bringIn() {                                       // mobile: scroll so the whole seesaw (and the buttons, if they fit) is on screen
       var fr = floor.getBoundingClientRect(), ar = (document.querySelector('.nf-a') || floor).getBoundingClientRect();
@@ -264,7 +274,8 @@
     function frame(now) {
       if (ended) return;
       var dd = Math.min(0.05, (now - last) / 1000); last = now;
-      acc += dd;
+      var ts = 1; if (slowT > 0) { slowT -= dd; ts = slowT > 0.07 ? 0.15 : 0.15 + 0.85 * (1 - Math.max(0, slowT) / 0.07); }   // 멈칫 끝 0.07초는 원래 속도로 탁 복귀
+      acc += dd * ts;
       while (acc >= 1 / 240 && !ended) { step(1 / 240); acc -= 1 / 240; }
       if (!ended) { draw(); requestAnimationFrame(frame); }
     }
