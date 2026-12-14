@@ -1,0 +1,13 @@
+/* 공통: 모바일 메뉴 버튼 */
+.f-menu{display:none}
+@media (max-width:640px){
+.f-top-r .f-sign{display:none!important}
+.f-top-r .f-menu{all:unset;display:block;position:relative;width:40px;height:40px;margin:-3px -9px -3px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.f-menu i,.f-menu b{position:absolute;display:block;transition:width .4s cubic-bezier(.16,1,.3,1),right .4s cubic-bezier(.16,1,.3,1),opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+.f-menu i{right:9px;height:1.75px;border-radius:2px;background:#0B0F1A}
+.f-menu i:nth-child(1){top:15px;width:22px}
+.f-menu i:nth-child(2){top:23px;width:13px;right:18px}
+.f-menu b{right:9px;top:22.1px;width:3.6px;height:3.6px;border-radius:50%;background:#13B5EA}
+.f-menu:hover i:nth-child(2),.f-menu:active i:nth-child(2),.f-menu:focus-visible i:nth-child(2){width:22px;right:9px}
+.f-menu:hover b,.f-menu:active b,.f-menu:focus-visible b{opacity:0;transform:scale(0)}
+}
