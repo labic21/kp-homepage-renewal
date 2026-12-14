@@ -405,8 +405,13 @@
         case 'topjoy':                                           // 점 위에서 폴짝폴짝 (점이 말랑하게 출렁)
           var h = (F.tp % 0.5) / 0.5, j = Math.floor(F.tp / 0.5); if (j !== st.j && j < 2) { st.j = j; kick(0.07); }
           F.ax = F.dx; F.ay = topY - Math.sin(Math.PI * h) * 7 * SC; F.aa = 0; F.sy = 1; F.cls = 'hop push'; break;
-        case 'toppose':                                          // 가슴 쭉 — 흰색이 다시 깔리는 걸 꼭대기에서 지켜봄
-          F.ax = F.dx; F.ay = topY; F.cls = 'sniff push'; F.aa = -0.16 * Math.sin(Math.PI * Math.min(1, u * 1.6)); F.sy = 1 + 0.14 * Math.sin(Math.PI * Math.min(1, u * 1.6)); F.face = u > 0.45 && u < 0.75 ? -1 : 1; break;
+        case 'toppose':                                          // 가슴 쭉 → 움찔 → 제자리 폴짝! 착지 '쿵'에 맞춰 흰색으로 돌아감
+          var t = F.tp; F.ax = F.dx; F.face = 1; F.aa = 0; F.sy = 1; F.sx = 1; F.ay = topY; F.cls = 'sniff push';
+          if (t < 0.65) { F.aa = -0.16 * Math.sin(Math.PI * t / 0.65); F.sy = 1 + 0.14 * Math.sin(Math.PI * t / 0.65); }
+          else if (t < 0.8) { var q = (t - 0.65) / 0.15; F.sy = 1 - 0.24 * OUT(q); F.sx = 1 + 0.12 * OUT(q); }          // 움찔 웅크리기
+          else if (t < 1.2) { var p2 = (t - 0.8) / 0.4; F.ay = topY - Math.sin(Math.PI * p2) * 15 * SC; F.sy = 1 + 0.12 * Math.sin(Math.PI * p2); F.cls = 'hop push'; }   // 폴짝
+          else { if (!st.land) { st.land = 1; kick(0.13); } var q2 = Math.min(1, (t - 1.2) / 0.18); F.sy = 1 - 0.16 * Math.sin(Math.PI * q2); F.sx = 1 + 0.08 * Math.sin(Math.PI * q2); }
+          break;
         case 'hopdown':                                          // 반대편으로 폴짝 내려와
           F.face = 1; F.ax = F.dx + (P.R + 10 * SC) * E(u); F.ay = topY + (P.floor - topY) * u * u - Math.sin(Math.PI * u) * 10 * SC; F.aa = 0.4 * Math.sin(Math.PI * u); F.sy = 1; F.cls = 'hop push';
           if (u >= 1) { kick(0.05); puff(F.ax, P.floor - 1, 1); puff(F.ax, P.floor - 1, -1); }
