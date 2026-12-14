@@ -101,7 +101,7 @@
     }
     // ---- 승진 연출: LEVEL UP 알림이 튀어나와 사다리 칸으로 쏙 → 칸이 팡 + 물결 + 선 번쩍 → 직급만큼 커지는 폭죽 ----
     // 멈칫: 승진 순간 0.3초 슬로모션(속도 15%) — 완전 정지가 아니라 끊김으로 안 보임. 조작 입력은 계속 받음
-    // 멈칫 동안 구슬이 꾹 눌리며 밝아졌다가, 풀리는 순간 튕기며 LEVEL UP · 폭죽이 터짐
+    // 멈칫 동안 구슬이 꾹 웅크리며 밝아졌다가, 풀리는 순간 제자리에서 폴짝 두 번 · LEVEL UP · 폭죽
     var SLOW = 300;
     function promote(k) {
       var big = k >= TIERS.length - 1;
@@ -109,8 +109,16 @@
       if (!el.animate) return;
       slowT = SLOW / 1000;
       dot.style.transformOrigin = '50% 100%';
-      dot.animate([{ scale: '1 1', backgroundColor: '#13B5EA' }, { scale: '1.4 .72', backgroundColor: '#8AD8F5', offset: 0.55 }, { scale: '.82 1.28', backgroundColor: '#13B5EA', offset: 0.72 }, { scale: '1.08 .94', offset: 0.86 }, { scale: '1 1', backgroundColor: '#13B5EA' }],
-        { duration: SLOW / 0.55, easing: 'linear' });
+      var T = 780, o = function (ms) { return ms / T; }, LC = '#8AD8F5', BC = '#13B5EA';   // 꾹 웅크림(멈칫) → 제자리 폴짝 · 작게 한 번 더
+      dot.animate([
+        { scale: '1 1', translate: '0 0', backgroundColor: BC },
+        { scale: '1.3 .78', translate: '0 0', backgroundColor: LC, offset: o(SLOW), easing: 'cubic-bezier(.2,.8,.4,1)' },
+        { scale: '1 1', translate: '0 -15px', backgroundColor: BC, offset: o(440), easing: 'cubic-bezier(.6,0,.8,.4)' },
+        { scale: '.94 1.06', translate: '0 0', offset: o(520) },
+        { scale: '1.14 .88', translate: '0 0', offset: o(560), easing: 'cubic-bezier(.2,.8,.4,1)' },
+        { scale: '1 1', translate: '0 -6px', offset: o(630), easing: 'cubic-bezier(.6,0,.8,.4)' },
+        { scale: '1.06 .95', translate: '0 0', offset: o(700) },
+        { scale: '1 1', translate: '0 0', backgroundColor: BC }], { duration: T, easing: 'linear' });
       setTimeout(function () { burstPromo(k, big, el, nd); }, SLOW);
     }
     function burstPromo(k, big, el, nd) {
