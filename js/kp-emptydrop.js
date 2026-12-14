@@ -96,7 +96,7 @@
       dot.style.transform = 'translate(' + (x - R) + 'px,' + (y - R) + 'px)';
       dot.style.setProperty('--hl', onFloor ? '1' : '0'); dot.style.setProperty('--rot', (roll * 57.3) + 'deg');
       if (phase === 'rest' && tRest > 0.3) {     // settled: keep the dot resting, stop the loop
-        dot.style.setProperty('--hl', '1'); watchGone(me); return;
+        dot.style.setProperty('--hl', '1'); watchGone(me); if (/[?&]empty=1/.test(location.search)) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1800); return;   // 발표용: 모션 끝 알림
       }
       me.raf = requestAnimationFrame(frame);
     }

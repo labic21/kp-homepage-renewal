@@ -96,7 +96,8 @@
       last.classList.add('open'); last.querySelector('b').innerHTML = '<a href="contact.html">' + (mob ? '같이 일해요 →' : '같이 일하실래요? →') + '</a>';
       var link = last.querySelector('a'); link.addEventListener('click', function (e) { e.preventDefault(); openApply(true); });
       if (anim) { var r = link.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2); }
-      if (anim) setTimeout(function () { openApply(true); }, 1500);   // 1분 버티면 지원서가 바로 열림
+      if (anim) setTimeout(function () { openApply(true); }, 1500);
+      if (anim && demo) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 6000);   // 발표용: 지원서까지 보여준 뒤 모션 끝 알림   // 1분 버티면 지원서가 바로 열림
       if (anim && !demo && bal > best) { best = bal; showBest(); try { localStorage.setItem('kp404:best', best.toFixed(1)); } catch (e) {} }
     }
     // ---- 승진 연출: LEVEL UP 알림이 튀어나와 사다리 칸으로 쏙 → 칸이 팡 + 물결 + 선 번쩍 → 직급만큼 커지는 폭죽 ----

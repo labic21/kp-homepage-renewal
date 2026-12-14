@@ -339,7 +339,8 @@
           if (p.sq) c.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); else { c.beginPath(); c.arc(0, 0, p.r * 0.75, 0, 6.283); c.fill(); } c.restore(); });
         if (alive) requestAnimationFrame(f); else cv.remove(); })(t0);
     }
-    function settle() {                                         // final state: white word at 100%, no dot
+    function settle() {
+      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1500);   // 발표용: 모션 끝 알림                                         // final state: white word at 100%, no dot
       window.__kpWmDone = true; wmt.getAnimations && wmt.getAnimations().forEach(function (a) { a.cancel(); }); wmt.style.opacity = '0.9';
       if (sign) { sign.el.remove(); sign = null; } wm.querySelectorAll('.kp-wl,.kp-kk,.kp-sw,.kp-br').forEach(function (n) { n.remove(); });
       placeDot();

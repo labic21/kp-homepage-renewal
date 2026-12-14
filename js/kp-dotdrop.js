@@ -191,9 +191,11 @@
     function leave() {                                          // line back to the page, '?' keeps its hole
       if (ended) return; ended = true; cancelAnimationFrame(raf); L.el.style.borderTopColor = prevBorder;
       if (stage.parentNode) stage.parentNode.removeChild(stage); running = false; missing = { tg: tg };
+      if (!/[?&]done=1/.test(location.search)) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1200);   // 발표용: 모션 끝 알림
       if (wantBack) setTimeout(comeBack, 250);
     }
-    function finish() { if (ended) return; ended = true; cancelAnimationFrame(raf); hideOrig(tg, false); L.el.style.borderTopColor = prevBorder; setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); running = false; }, 900); }
+    function finish() { if (ended) return; ended = true; if (!/[?&]done=1/.test(location.search)) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1500);   // 발표용: 모션 끝 알림
+    cancelAnimationFrame(raf); hideOrig(tg, false); L.el.style.borderTopColor = prevBorder; setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); running = false; }, 900); }
     window.addEventListener('resize', function () { if (!ended) leave(); }, { once: true });
     raf = requestAnimationFrame(frame);
   }
@@ -307,7 +309,7 @@
       acc += Math.min(0.05, (now - last) / 1000); last = now;
       while (acc >= 1 / 240) { step(1 / 240); acc -= 1 / 240; }
       draw();
-      if (held && doorDone) { ended = true; setTimeout(function () { L.el.style.borderTopColor = prevBorder; stage.remove(); running = false; }, 300); return; }
+      if (held && doorDone) { ended = true; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1800); setTimeout(function () { L.el.style.borderTopColor = prevBorder; stage.remove(); running = false; }, 300); return; }
       requestAnimationFrame(frame);
     }
     function snap() {                                          // settles: hands over to the real period
