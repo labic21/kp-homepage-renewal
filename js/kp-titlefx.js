@@ -39,7 +39,7 @@
   // '에' '인' '이'의 'ㅇ' 안에서 차례로 빼꼼 → 톡 튀어나와 바닥(검색창 윗선)에 통통 튀다 멈춤 → '트' 아래로 굴러가 줄을 섬
   // → 맨 앞부터 차례로 뛰어올라 제자리에 착지 (같은 자리라 결국 점 하나) → 마지막 착지 후 발광
   function holeOf(el, ch, cs) {   // 캔버스에 같은 글꼴로 그려, 바깥과 이어지지 않은 빈칸(= ㅇ 구멍)을 찾음
-    var fs = parseFloat(cs.fontSize), K = 3, W = Math.ceil(fs * 1.4 * K), H = Math.ceil(fs * 1.6 * K);
+    var fs = parseFloat(cs.fontSize), K = 2, W = Math.ceil(fs * 1.4 * K), H = Math.ceil(fs * 1.6 * K);   // 2배 해상도면 충분 (저사양 폰에서 시작 순간 계산 부담 ↓)
     var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
     x.font = cs.fontWeight + ' ' + (fs * K) + 'px ' + cs.fontFamily; x.fillStyle = '#000'; var base = Math.round(fs * 1.2 * K); x.fillText(ch, Math.round(fs * 0.1 * K), base);
     var d = x.getImageData(0, 0, W, H).data, ink = new Uint8Array(W * H), seen = new Uint8Array(W * H), q = [];
