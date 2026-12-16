@@ -1,6 +1,6 @@
 /* 날리지포인트 F — 서브 타이틀 시안닷 등장 (AI 인사이트 · 포트폴리오)
-   · AI 인사이트 "현장에서 쌓은 / AI 인사이트." — 돋보기: 링을 두른 점이 두 줄을 글 읽듯 훑고(지나간 글자는 잠깐 시안으로 비침)
-     마지막 글자 뒤 제자리에 도착하면 링이 터지듯 퍼지고 발광
+   · AI 인사이트 "현장에서 쌓은 / AI 인사이트." — '에' '인' '이'의 'ㅇ'에서 점 셋이 차례로 빼꼼 → 튀어나와 검색창 윗선에 통통 → '트' 아래 줄 서기
+     → 맨 앞부터 차례로 뛰어올라 같은 자리에 착지(쌓여서 점 하나) → 발광
    · 포트폴리오 "직접 만들고 / 운영해 온 서비스." — 조립: 점이 네 조각(사분원)으로 사방에서 날아와 제자리에서 딸깍 맞춰지고 발광
    - 처음 들어올 때 1회 · prefers-reduced-motion 이면 점은 그냥 켜진 상태
    - 발광은 kp-dotlight(링 + 맥박)이 이어받음: window.__kpLight('glow') */
@@ -34,38 +34,105 @@
     return function () { cancelAnimationFrame(raf); };
   }
 
-  // ---------- AI 인사이트: 돋보기 ----------
+  // ---------- AI 인사이트: 세 'ㅇ'에서 나온 점이 하나로 쌓임 ----------
+  // '에' '인' '이'의 'ㅇ' 안에서 차례로 빼꼼 → 톡 튀어나와 바닥(검색창 윗선)에 통통 튀다 멈춤 → '트' 아래로 굴러가 줄을 섬
+  // → 맨 앞부터 차례로 뛰어올라 제자리에 착지 (같은 자리라 결국 점 하나) → 마지막 착지 후 발광
+  function holeOf(el, ch, cs) {   // 캔버스에 같은 글꼴로 그려, 바깥과 이어지지 않은 빈칸(= ㅇ 구멍)을 찾음
+    var fs = parseFloat(cs.fontSize), K = 3, W = Math.ceil(fs * 1.4 * K), H = Math.ceil(fs * 1.6 * K);
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.font = cs.fontWeight + ' ' + (fs * K) + 'px ' + cs.fontFamily; x.fillStyle = '#000'; var base = Math.round(fs * 1.2 * K); x.fillText(ch, Math.round(fs * 0.1 * K), base);
+    var d = x.getImageData(0, 0, W, H).data, ink = new Uint8Array(W * H), seen = new Uint8Array(W * H), q = [];
+    for (var k = 0; k < W * H; k++) ink[k] = d[k * 4 + 3] > 110 ? 1 : 0;
+    var push = function (k) { if (!ink[k] && !seen[k]) { seen[k] = 1; q.push(k); } };
+    for (var a = 0; a < W; a++) { push(a); push((H - 1) * W + a); } for (var b = 0; b < H; b++) { push(b * W); push(b * W + W - 1); }
+    while (q.length) { var p = q.pop(), px = p % W, py = (p - px) / W; if (px > 0) push(p - 1); if (px < W - 1) push(p + 1); if (py > 0) push(p - W); if (py < H - 1) push(p + W); }
+    var l = W, r = -1, t = H, bt = -1;
+    for (var y = 0; y < H; y++) for (var xx = 0; xx < W; xx++) { var kk = y * W + xx; if (!ink[kk] && !seen[kk]) { if (xx < l) l = xx; if (xx > r) r = xx; if (y < t) t = y; if (y > bt) bt = y; } }
+    if (r < 0) return null;
+    var cx = (l + r) / 2, cyy = Math.round((t + bt) / 2), ol = l, or = r, ot = t, ob = bt, row = cyy * W, col = Math.round(cx);
+    while (ol > 0 && ink[row + ol - 1]) ol--; while (or < W - 1 && ink[row + or + 1]) or++;
+    while (ot > 0 && ink[(ot - 1) * W + col]) ot--; while (ob < H - 1 && ink[(ob + 1) * W + col]) ob++;
+    var m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(m);
+    var mb = m.getBoundingClientRect(), eb = el.getBoundingClientRect(); el.removeChild(m);
+    var X = function (v) { return eb.left + sx() + (v - Math.round(fs * 0.1 * K)) / K; }, Y = function (v) { return mb.top + sy() + (v - base) / K; };
+    return { x: X(cx), y: Y((t + bt) / 2), il: X(l), ol: X(ol), ot: Y(ot), ow: (or - ol + 1) / K, oh: (ob - ot + 1) / K };
+  }
   function insight(h1, dot) {
-    // 글자마다 감싸서 렌즈가 지나갈 때 비추기 (텍스트는 그대로)
-    var chars = [];
-    Array.prototype.slice.call(h1.childNodes).forEach(function (n) {
-      if (n.nodeType !== 3) return; var frag = document.createDocumentFragment();
-      n.textContent.split('').forEach(function (ch) { if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); return; } var s = document.createElement('span'); s.className = 'kpx-c'; s.textContent = ch; frag.appendChild(s); chars.push(s); });
-      h1.replaceChild(frag, n);
+    var wrapCh = function (ch, nth) {   // h1 글자 중 ch의 nth번째를 span으로 감쌈
+      var cnt = 0, out = null;
+      Array.prototype.slice.call(h1.childNodes).some(function (n) {
+        if (n.nodeType !== 3) return false; var idx = -1, from = 0;
+        while ((idx = n.textContent.indexOf(ch, from)) >= 0) { if (cnt++ === nth) { var after = n.splitText(idx); after.splitText(1); var sp = document.createElement('span'); sp.textContent = ch; h1.replaceChild(sp, after); out = sp; return true; } from = idx + 1; }
+        return false;
+      });
+      return out;
+    };
+    var floorEl = document.querySelector('.i-tool');
+    var E1 = wrapCh('에', 0), E2 = wrapCh('인', 0), E3 = wrapCh('이', 0), TT = wrapCh('트', 0);
+    if (!E1 || !E2 || !E3 || !TT || !floorEl) return finish();
+    var cs = getComputedStyle(h1), fs = parseFloat(cs.fontSize), em = fs;
+    var db = dot.getBoundingClientRect(), D = db.width, R = D / 2, tx = db.left + sx() + R, ty = db.top + sy() + R;
+    var floorY = floorEl.getBoundingClientRect().top + sy() - R, tb = TT.getBoundingClientRect(), qx = tb.left + sx() + tb.width * 0.5;
+    var holes = [holeOf(E1, '에', cs), holeOf(E2, '인', cs), holeOf(E3, '이', cs)];
+    if (holes.some(function (h) { return !h; })) return finish();
+    var hb = h1.getBoundingClientRect(), hx = hb.left + sx(), hy = hb.top + sy();
+    h1.style.position = 'relative'; h1.style.isolation = 'isolate';
+    var made = [];
+    var mkDot = function (parent, z) { var e = document.createElement('i'); e.style.cssText = 'position:absolute;left:0;top:0;width:' + D + 'px;height:' + D + 'px;border-radius:50%;background:#13B5EA;transform-origin:50% 100%;will-change:transform;opacity:0;z-index:' + z; parent.appendChild(e); made.push(e); return e; };
+    var layer = document.createElement('div'); layer.className = 'kpx-fx'; document.body.appendChild(layer); made.push(layer);
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    // 줄 순서: '트'에 가까운 '이'가 맨 앞, 그다음 '인', 맨 뒤 '에'
+    var slot = function (k) { return qx - k * D * 1.5; };
+    var G = { hop: 0.3 * em }, dots = holes.map(function (h, i) {
+      var pk = document.createElement('div'); pk.style.cssText = 'position:absolute;z-index:-1;overflow:hidden;border-radius:50%;pointer-events:none;left:' + (h.ol - hx) + 'px;top:' + (h.ot - hy) + 'px;width:' + h.ow + 'px;height:' + h.oh + 'px';
+      h1.appendChild(pk); made.push(pk);
+      return { h: h, pk: pk, pd: mkDot(pk, 0), fl: mkDot(layer, 1), q: 2 - i, t0: i * 0.24 };
     });
-    if (!chars.length) return finish();
-    var rects = chars.map(function (c) { var r = c.getBoundingClientRect(); return { el: c, l: r.left + sx(), r: r.right + sx(), cx: (r.left + r.right) / 2 + sx(), cy: (r.top + r.bottom) / 2 + sy() }; });
-    // 줄 나누기 (y로)
-    var lines = []; rects.forEach(function (c) { var L = lines[lines.length - 1]; if (!L || Math.abs(L.cy - c.cy) > 4) lines.push(L = { cy: c.cy, cs: [] }); L.cs.push(c); });
-    var fs = parseFloat(getComputedStyle(h1).fontSize), db = dot.getBoundingClientRect(), D = db.width, R = D / 2;
-    var tx = db.left + sx() + R, ty = db.top + sy() + R, RING = 0.3 * fs;
-    var lens = document.createElement('div'); lens.className = 'kpx-fx';
-    lens.innerHTML = '<b style="position:absolute;left:' + (-RING) + 'px;top:' + (-RING) + 'px;width:' + (RING * 2) + 'px;height:' + (RING * 2) + 'px;box-sizing:border-box;border:1.5px solid #13B5EA;border-radius:50%"></b>' +
-      '<i style="position:absolute;left:' + (-R) + 'px;top:' + (-R) + 'px;width:' + D + 'px;height:' + D + 'px;border-radius:50%;background:#13B5EA"></i>';
-    document.body.appendChild(lens);
-    var ring = lens.firstChild, core = lens.lastChild;
-    var at = function (x, y, op, rs, ro) { lens.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)'; lens.style.opacity = op; ring.style.transform = 'scale(' + rs.toFixed(3) + ')'; ring.style.opacity = ro; };
-    var lit = function (x, cy) { rects.forEach(function (c) { if (Math.abs(c.cy - cy) < 4 && Math.abs(c.cx - x) < RING * 0.95) { c.el.classList.add('on'); clearTimeout(c.t); c.t = setTimeout(function () { c.el.classList.remove('on'); }, 90); } }); };
-    var segs = [], L1 = lines[0], L2 = lines[lines.length - 1];
-    var x1a = L1.cs[0].l - RING * 0.6, x1b = L1.cs[L1.cs.length - 1].r, x2a = L2.cs[0].l - RING * 0.3;
-    var bob = function (t, n) { return Math.sin(t * Math.PI * n) * fs * 0.025; };
-    segs.push({ d: 0.28, f: function (t) { at(x1a, L1.cy, eo(t), 0.6 + 0.4 * eo(t), 1); } });                                         // 렌즈 등장
-    segs.push({ d: 1.0, f: function (t) { var x = x1a + (x1b - x1a) * eio(t); at(x, L1.cy + bob(t, 6), 1, 1, 1); lit(x, L1.cy); } });  // 1줄 훑기
-    segs.push({ d: 0.3, f: function (t) { var u = eio(t); at(x1b + (x2a - x1b) * u, L1.cy + (L2.cy - L1.cy) * u - Math.sin(u * Math.PI) * fs * 0.12, 1, 1 - 0.15 * Math.sin(u * Math.PI), 1); } });   // 줄바꿈
-    segs.push({ d: 0.95, f: function (t) { var u = eio(t), x = x2a + (tx - x2a) * u, y = L2.cy + (ty - L2.cy) * Math.pow(u, 3) + bob(t, 5) * (1 - u); at(x, y, 1, 1, 1); lit(x, L2.cy); } });   // 2줄 훑으며 제자리로
-    segs.push({ d: 0.42, f: function (t) { at(tx, ty, 1, 1 + 1.6 * eo(t), 1 - eo(t)); } });                                            // 링이 터지듯 퍼짐
-    var stop = play(segs, function () { lens.remove(); finish(); });
-    return function () { stop(); lens.remove(); chars.forEach(function (c) { c.classList.remove('on'); }); finish(); };
+    var peek = function (o, x, y, kx, ky) { o.pd.style.opacity = 1; o.pd.style.transform = 'translate(' + (x - R - o.h.ol).toFixed(2) + 'px,' + (y - R - o.h.ot).toFixed(2) + 'px) scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; };
+    var put = function (o, x, y, kx, ky) { o.pk.style.display = 'none'; o.fl.style.opacity = 1; o.fl.style.transform = 'translate(' + (x - R).toFixed(2) + 'px,' + (y - R).toFixed(2) + 'px) scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; };
+    // ---- 각 점의 개별 구간 (빼꼼 → 튀어나옴/낙하 → 통통 → 멈춤) ----
+    var tFall = 0.5;
+    dots.forEach(function (o) {
+      var h = o.h, fallH = floorY - (h.y - G.hop), g = 2 * fallH / (tFall * tFall), vUp = Math.sqrt(2 * g * G.hop), tUp = vUp / g, tA = tUp + tFall;
+      var drift = D * 1.2, xLand = h.x + drift, bh = [fallH * 0.2, fallH * 0.07], bt = bh.map(function (v) { return 2 * Math.sqrt(2 * v / g); });
+      var xH = h.il - R * 1.05, xHalf = h.il + R * 0.15, S = [], T = o.t0, add = function (d, f) { S.push({ a: T, d: d, f: f }); T += d; };
+      add(0.2, function (t) { peek(o, lerp(xH, xHalf, eo(t)), h.y, 1, 1); });                         // 빼꼼
+      add(0.16, function (t) { peek(o, xHalf + R * 0.25 * Math.sin(t * Math.PI), h.y - R * 0.2 * Math.sin(t * Math.PI), 1, 1); });   // 갸웃
+      add(0.1, function (t) { peek(o, lerp(xHalf, h.il + R * 0.05, eio(t)), h.y, 0.86, 1.1); });         // 움찔
+      add(0.08, function (t) { peek(o, lerp(h.il + R * 0.05, h.x, t * t), h.y, 1.15, 0.9); });           // 튕기기 직전
+      add(tA, function (t) { var tt = t * tA, y = h.y - vUp * tt + 0.5 * g * tt * tt, v = Math.abs(-vUp + g * tt) / (g * tFall), k = 1 + 0.15 * Math.min(1, v); put(o, lerp(h.x, xLand, tt / tA), Math.min(y, floorY), 1 / k, k); });
+      add(bt[0] + bt[1], function (t) { var tt = t * (bt[0] + bt[1]), i = tt < bt[0] ? 0 : 1, u = i ? tt - bt[0] : tt, v0 = Math.sqrt(2 * g * bh[i]), near = Math.min(u, bt[i] - u), sq = Math.max(0, 1 - near / 0.07) * (0.28 - i * 0.1);
+        put(o, xLand + D * 0.6 * (tt / (bt[0] + bt[1])), Math.min(floorY, floorY - (v0 * u - 0.5 * g * u * u)), 1 + sq, 1 - sq); });
+      o.rest = xLand + D * 0.6; o.S = S; o.end = T;
+    });
+    // ---- 모두 멈춘 뒤: 줄 서기 → 맨 앞부터 차례로 점프 ----
+    var Tg = Math.max.apply(null, dots.map(function (o) { return o.end; })) + 0.12, tRoll = 0.5;
+    dots.forEach(function (o) { o.S.push({ a: o.end, d: Tg - o.end, f: function () { put(o, o.rest, floorY, 1, 1); } });
+      o.S.push({ a: Tg, d: tRoll, f: function (t) { put(o, lerp(o.rest, slot(o.q), eo(t)), floorY, 1, 1); } }); o.x = slot(o.q); });
+    var order = dots.slice().sort(function (a, b) { return a.q - b.q; }), Tn = Tg + tRoll + 0.1, seated = null;
+    order.forEach(function (o, n) {
+      if (n > 0) {   // 앞 점이 떠나면 남은 점들이 한 칸씩 앞으로
+        order.slice(n).forEach(function (w) { var from = slot(w.q - n + 1), to = slot(w.q - n); w.S.push({ a: Tn, d: 0.28, f: function (t) { put(w, lerp(from, to, eo(t)), floorY, 1, 1); } }); });
+        Tn += 0.3;
+      }
+      var x0 = slot(0), apex = Math.min(floorY, ty) - 0.4 * em, yc = 2 * apex - 0.5 * (floorY + ty), prev = seated;
+      o.S.push({ a: Tn, d: 0.13, f: function (t) { var s = eio(t) * 0.26; put(o, x0, floorY, 1 + s, 1 - s); } });                     // 몸 낮춤
+      o.S.push({ a: Tn + 0.13, d: 0.46, f: function (t) { var u = eio(t) * 0.35 + t * 0.65, k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1;
+        put(o, lerp(x0, tx, u), (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty, 1 / k, k); } });                    // 점프
+      o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
+      o.S.push({ a: Tn + 0.77, d: 99, f: function () { put(o, tx, ty, 1, 1); } });
+      seated = o; Tn += 0.82;
+    });
+    var TEND = Tn, t0 = 0, raf = 0;
+    var tick = function (now) {
+      if (!document.contains(h1)) { cleanup(); return; }
+      if (!t0) t0 = now; var e = (now - t0) / 1000;
+      dots.forEach(function (o) { for (var i = o.S.length - 1; i >= 0; i--) { var s = o.S[i]; if (e >= s.a) { s.f(Math.min(1, (e - s.a) / s.d)); break; } } });
+      if (e < TEND) raf = requestAnimationFrame(tick); else cleanup();
+    };
+    var cleanup = function () { cancelAnimationFrame(raf); made.forEach(function (m) { if (m.parentNode) m.parentNode.removeChild(m); }); finish(); };
+    raf = requestAnimationFrame(tick);
+    return cleanup;
   }
 
   // ---------- 포트폴리오: 조립 ----------
@@ -120,7 +187,7 @@
       document.addEventListener('visibilitychange', function () { if (document.hidden) abort(); }, { once: true });
     }
   }
-  var go = function () { setTimeout(run, 1050); };     // 타이틀 등장(1s)이 끝난 뒤
+  var go = function () { setTimeout(run, MODE === 'insight' ? 1150 : 1050); };     // 타이틀 등장(1s)이 끝난 뒤
   var ready = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go); };
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
   setTimeout(function () { if (!finished && !document.querySelector('.kpx-fx')) finish(); }, 8000);   // 안전장치
