@@ -209,6 +209,17 @@
         if (o.v !== d) { o.v = d; (function (e) { e.classList.add('up', 'rl'); setTimeout(function () { e.classList.remove('up'); }, 230); clearTimeout(e.__rt); e.__rt = setTimeout(function () { e.classList.remove('rl'); }, 380); })(o.el); o.st.style.transitionDelay = ((NDG - 1 - i) * 0.035) + 's'; o.st.style.transform = 'translateY(' + (-d * 1.18) + 'em)'; } }
     }
     setReel(0);
+    // 숫자 세로 가운데: 글꼴마다 윗/아랫 여백이 달라서, 실제 '0' 글자 모양을 재서 칸 정중앙에 오도록 보정
+    function centerDigits() {
+      try {
+        var sp0 = reelEl.querySelector('.bg-st span'); if (!sp0) return; var cs = getComputedStyle(sp0), fz = parseFloat(cs.fontSize), L = sp0.getBoundingClientRect().height || fz * 1.2;
+        var c = document.createElement('canvas').getContext('2d'); c.font = cs.fontWeight + ' ' + fz + 'px ' + cs.fontFamily; var m = c.measureText('0');
+        if (m.fontBoundingBoxAscent == null || !m.actualBoundingBoxAscent) return;
+        var fA = m.fontBoundingBoxAscent, fD = m.fontBoundingBoxDescent, base = (L - (fA + fD)) / 2 + fA, mid = base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+        var off = L / 2 - mid; dgs.forEach(function (o) { o.st.style.top = off.toFixed(2) + 'px'; });
+      } catch (e) {}
+    }
+    centerDigits(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerDigits); window.addEventListener('resize', centerDigits);
 
     var flash = document.createElement('div'); flash.className = 'bg-fl'; document.body.appendChild(flash);
     var hb = document.createElement('div'); hb.className = 'bg-hb'; document.body.appendChild(hb);
