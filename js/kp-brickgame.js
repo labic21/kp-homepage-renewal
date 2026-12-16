@@ -124,9 +124,9 @@
       '.bg-scw.hot{box-shadow:0 0 0 4px #0B0F1A,0 0 0 5px ' + GD + ',0 20px 50px rgba(0,0,0,.55),0 0 80px rgba(19,181,234,.45)}.bg-scw.hot .bg-sb i,.fever .bg-sb i{opacity:1;animation:bgSheen 1.1s ease-in-out infinite}@keyframes bgSheen{to{transform:translateX(560%) skewX(-18deg)}}' +
       '.bg-scw .bg-k{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;font-size:' + (mob ? 8 : 9) + 'px}' +
       '.bg-reel{display:flex;gap:' + (mob ? 3 : 4) + 'px;font:600 ' + (mob ? 32 : 52) + 'px/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}' +
-      '.bg-dg{position:relative;width:.64em;height:1.2em;overflow:hidden;border-radius:4px;background:linear-gradient(180deg,#070A12 0%,#141B2D 48%,#0B1020 52%,#070A12 100%);box-shadow:inset 0 0 0 1px rgba(19,181,234,.22),inset 0 8px 10px -6px rgba(255,255,255,.08)}' +
+      '.bg-dg{position:relative;width:.74em;height:1.2em;overflow:hidden;border-radius:4px;background:linear-gradient(180deg,#070A12 0%,#141B2D 48%,#0B1020 52%,#070A12 100%);box-shadow:inset 0 0 0 1px rgba(19,181,234,.22),inset 0 8px 10px -6px rgba(255,255,255,.08)}' +
       '.bg-dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.7)}' +
-      '.bg-st{position:absolute;left:0;right:0;top:.1em;display:flex;flex-direction:column;align-items:center;transition:transform .55s cubic-bezier(.25,1.35,.45,1)}.bg-st span{display:block;height:1.2em;line-height:1em;' + GT + ';filter:drop-shadow(0 0 6px rgba(19,181,234,.35))}' +
+      '.bg-st{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;transition:transform .55s cubic-bezier(.25,1.35,.45,1)}.bg-st span{display:block;width:100%;height:1.2em;line-height:1.2em;text-align:center;' + GT + ';filter:drop-shadow(0 0 6px rgba(19,181,234,.35))}' +
       '.bg-dg.up span{filter:drop-shadow(0 0 10px rgba(255,255,255,.95)) brightness(1.35)}' +
       '.bg-dg.z span{opacity:.13;filter:none}.bg-dg.rl .bg-st{filter:blur(.7px)}' +
       '.bg-slot{position:absolute;z-index:3;border-radius:50%;background:' + BG + ';pointer-events:none;transition:opacity .3s}.bg-slot.on{opacity:0}' +
