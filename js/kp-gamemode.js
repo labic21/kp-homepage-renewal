@@ -1,0 +1,28 @@
+/* 날리지포인트 F — 404 페이지를 '숨은 게임' 모드로 (?game=1, kp-game.js가 전체화면으로 띄움)
+   - 문구를 게임용으로 바꾸고, '홈으로' → '그만하기'(게임 닫기), 로고 클릭도 게임 닫기
+   - 메뉴·벽돌 링크는 게임 밖(원래 창)에서 열림 */
+(function () {
+  if (!/[?&]game=1/.test(location.search)) return;
+  document.documentElement.classList.add('kp-game');
+  var exit = function () { try { parent.postMessage({ kpGameExit: 1 }, '*'); } catch (e) {} };
+  var base = document.createElement('base'); base.target = '_top'; document.head.appendChild(base);   // 링크는 게임 밖에서
+  try { document.title = '숨은 게임 — 날리지포인트'; } catch (e) {}
+  var done = false;
+  function apply() {
+    var home = document.getElementById('nf-home'), h1 = document.querySelector('.nf-h'), slot = h1 && h1.querySelector('.nf-slot');
+    if (!home || !h1 || !slot) return false;
+    if (done) return true; done = true;
+    var lb = h1.parentNode.querySelector('.f-mono'); if (lb) lb.innerHTML = '<span style="color:#13B5EA">GAME</span> — 숨은 벽돌깨기';
+    h1.innerHTML = '잠깐<br>쉬어가요'; h1.appendChild(slot);
+    var d = document.querySelector('.nf .ct-desc'); if (d) d.innerHTML = '점이 떨어지면 바가 돼요.<br>마우스나 드래그로 바를 움직여<br class="ct-b2"> 벽돌을 깨보세요.';
+    var t = home.firstChild; if (t && t.nodeType === 3) t.textContent = '그만하기'; else home.insertBefore(document.createTextNode('그만하기'), home.firstChild);
+    home.setAttribute('href', '#kp-exit'); home.setAttribute('target', '_self');   // 벽돌깨기가 점을 제자리로 돌린 뒤 이 주소로 이동 → 게임 닫기
+    var logo = document.querySelector('.f-top-l img[alt="KnowledgePoint"]'), la = logo && logo.closest('a');
+    if (la) la.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); exit(); }, true);
+    return true;
+  }
+  window.addEventListener('hashchange', function () { if (location.hash === '#kp-exit') exit(); });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') exit(); });   // 게임 안에 포커스가 있어도 Esc로 나감
+  if (!apply()) { var n = 0, iv = setInterval(function () { if (apply() || ++n > 60) clearInterval(iv); }, 50); }
+  var st = document.createElement('style'); st.textContent = 'html.kp-game .f-copy,html.kp-game .f-nav,html.kp-game .f-top-r{display:none!important}'; document.head.appendChild(st);   // 게임 화면은 로고(나가기)만 — 오른쪽 위는 큰 X 자리
+})();

@@ -1,0 +1,75 @@
+/* 날리지포인트 F — 숨은 게임: 로고 'K'의 시안 점 → 벽돌깨기
+   - PC: 로고의 시안 점에 마우스를 올리면 작게 "Game start?" → 점을 클릭하면 게임 (로고의 나머지 부분은 그대로 홈으로)
+   - 모바일: 시안 점을 길게(0.6초) 누르면 게임 · 짧게 탭하면 원래대로 홈으로
+   - 게임은 전체 화면(404 페이지의 벽돌깨기를 게임 모드로 띄움) · 나가기: 오른쪽 위 큰 X · Esc · 게임 화면의 로고 클릭
+   - <script src="js/kp-game.js" data-game="404.html"> — data-game: 게임 페이지 주소 */
+(function () {
+  if (window.self !== window.top) return;                       // 게임 안(iframe)에서는 다시 열지 않음
+  var me = document.currentScript, GAME = (me && me.getAttribute('data-game')) || '404.html';
+  var DOT = { x0: 0.124, x1: 0.198, y0: 0.005, y1: 0.392 };    // 로고 이미지 안 시안 점 위치(비율)
+  var css = document.createElement('style');
+  css.textContent =
+    '.kpg-hot{position:absolute;z-index:5;border-radius:50%;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}' +
+    '.kpg-tip{position:absolute;left:0;top:calc(100% + 8px);transform:translate(0,-4px);white-space:nowrap;padding:5px 10px;border-radius:999px;background:#0B0F1A;color:#fff;font:600 11px/1 "JetBrains Mono","Pretendard",monospace;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}' +
+    '.kpg-tip b{color:#13B5EA;font-weight:600}' +
+    '.kpg-hot:hover .kpg-tip,.kpg-hot.hold .kpg-tip{opacity:1;transform:translate(0,0)}' +
+    '.kpg-hot.hold::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #13B5EA;animation:kpgHold .6s linear forwards}' +
+    '@keyframes kpgHold{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1)}}' +
+    'a.kpg-logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
+    '.kpg-ov{position:fixed;inset:0;z-index:99990;background:#F5F6F8;opacity:0;transition:opacity .28s ease}' +
+    '.kpg-ov.on{opacity:1}.kpg-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#F5F6F8}' +
+    '.kpg-x{position:absolute;top:18px;right:18px;z-index:2;width:64px;height:64px;border:0;border-radius:50%;background:#0B0F1A;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(11,15,26,.22);transition:background-color .25s ease,color .25s ease,transform .2s ease}' +
+    '.kpg-x:hover{background:#13B5EA;color:#0B0F1A;transform:rotate(90deg)}.kpg-x:focus-visible{outline:3px solid #13B5EA;outline-offset:3px}' +
+    '.kpg-x span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 11px/1 "Pretendard",system-ui,sans-serif;color:#0B0F1A;white-space:nowrap}' +
+    '@media (max-width:640px){.kpg-x{top:12px;right:12px;width:56px;height:56px}}' +
+    'html.kpg-lock,html.kpg-lock body{overflow:hidden}';
+  document.head.appendChild(css);
+
+  var ov = null;
+  function open() {
+    if (ov) return;
+    ov = document.createElement('div'); ov.className = 'kpg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '숨은 게임: 벽돌깨기');
+    ov.innerHTML = '<iframe src="' + GAME + (GAME.indexOf('?') < 0 ? '?' : '&') + 'game=1" title="벽돌깨기"></iframe>' +
+      '<button class="kpg-x" type="button" aria-label="게임 나가기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>나가기</span></button>';
+    document.body.appendChild(ov); document.documentElement.classList.add('kpg-lock');
+    requestAnimationFrame(function () { ov.classList.add('on'); });
+    ov.querySelector('.kpg-x').addEventListener('click', close);
+    setTimeout(function () { try { ov.querySelector('iframe').focus(); } catch (e) {} }, 300);
+  }
+  function close() {
+    if (!ov) return; var o = ov; ov = null; o.classList.remove('on'); document.documentElement.classList.remove('kpg-lock');
+    setTimeout(function () { o.remove(); }, 300);
+  }
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov) close(); });
+  window.addEventListener('message', function (e) { if (e.data && e.data.kpGameExit) close(); });
+
+  function attach() {
+    var img = document.querySelector('.f-top-l img[alt="KnowledgePoint"]'), a = img && img.closest('a');
+    if (!img || !a) return;
+    if (a.querySelector('.kpg-hot')) return;
+    a.classList.add('kpg-logo'); a.style.position = 'relative';
+    var hot = document.createElement('span'); hot.className = 'kpg-hot'; hot.setAttribute('role', 'button'); hot.setAttribute('aria-label', '숨은 게임 시작'); hot.tabIndex = 0;
+    hot.innerHTML = '<span class="kpg-tip"><b>●</b> Game start?</span>';
+    a.appendChild(hot); var tip = hot.querySelector('.kpg-tip');
+    var place = function () {   // 시안 점 위에, 누르기 쉽게 최소 22px
+      var w = img.offsetWidth, h = img.offsetHeight, cx = w * (DOT.x0 + DOT.x1) / 2, cy = h * (DOT.y0 + DOT.y1) / 2, s = Math.max(22, w * (DOT.x1 - DOT.x0) * 1.6);
+      hot.style.width = hot.style.height = s + 'px'; hot.style.left = (img.offsetLeft + cx - s / 2) + 'px'; hot.style.top = (img.offsetTop + cy - s / 2) + 'px';
+      tip.style.top = (h - (cy - s / 2) + 10) + 'px';   // 안내는 로고 글자를 가리지 않게 로고 아래로
+    };
+    place(); if (!img.complete) img.addEventListener('load', place); window.addEventListener('resize', place);
+    var fine = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+    // PC: 클릭 → 게임 (홈 이동 막음)
+    hot.addEventListener('click', function (e) { if (hot.__fromTouch) { hot.__fromTouch = false; return; } if (!fine) return; e.preventDefault(); e.stopPropagation(); open(); });
+    hot.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); } });
+    // 모바일: 길게 누르기 → 게임 · 짧은 탭은 홈으로 그대로
+    var timer = 0, fired = false;
+    hot.addEventListener('touchstart', function () { fired = false; hot.classList.add('hold'); timer = setTimeout(function () { fired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600); }, { passive: true });
+    var cancel = function () { clearTimeout(timer); hot.classList.remove('hold'); };
+    hot.addEventListener('touchend', function (e) { cancel(); if (fired) { e.preventDefault(); hot.__fromTouch = true; } }, { passive: false });
+    hot.addEventListener('touchmove', cancel, { passive: true }); hot.addEventListener('touchcancel', cancel, { passive: true });
+    hot.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    a.addEventListener('click', function (e) { if (fired) { e.preventDefault(); fired = false; } }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach); else attach();
+  var tries = 0, poll = setInterval(function () { attach(); if (document.querySelector('.kpg-hot') || ++tries > 40) clearInterval(poll); }, 150);   // 늦게 그려지는 헤더 대비
+})();

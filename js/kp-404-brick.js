@@ -20,7 +20,7 @@
   var BRICKS = [
     { t: '개발자센터', href: 'developer.html' }, { t: 'AI 인사이트', href: 'insight.html' }, { t: '포트폴리오', href: 'portfolio.html' },
     { t: '날리지포인트', href: 'company.html' }, { t: '프로젝트 문의', href: 'contact.html', hp: 2 },
-    { t: 'KT' }, { t: 'AI', pw: 'wide' }, { t: 'SI' }, { t: '클라우드', pw: 'slow' }, { t: '채용', href: 'careers.html' }
+    { t: 'KT' }, { t: 'AI', pw: 'wide' }, { t: 'SI' }, { t: '클라우드', pw: 'slow' }, { t: 'UX' }
   ];
 
   function init() {
@@ -318,7 +318,7 @@
           confetti(); if (demo) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 3500);   // 발표용: 모션 끝 알림
           line.style.transition = 'width .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1),height .9s'; line.style.width = W + 'px'; line.style.height = '1px'; line.style.transform = 'translateX(0)';   // the bar stretches back into the line: the way is clear
           var again = document.createElement('button'); again.className = 'nb-again'; again.type = 'button'; again.textContent = '다시 하기'; msgEl.style.pointerEvents = 'auto'; msgEl.appendChild(again);
-          again.onclick = function () { location.replace(location.pathname + (demo ? '' : '')); };
+          again.onclick = function () { location.replace(location.pathname + (/[?&]game=1/.test(location.search) ? '?game=1' : '')); };   // 숨은 게임 모드는 유지
         } else setTimeout(function () { location.href = home.getAttribute('href'); }, 650);
       };
       if (!dot.animate) { fin(); return; }
