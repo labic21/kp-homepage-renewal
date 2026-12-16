@@ -250,7 +250,7 @@
       ant.className = 'kp-ant ' + cls;
       ant.style.opacity = String(lit * cur.al);
       ant.style.transform = 'translate(' + (cur.x - 13).toFixed(1) + 'px,' + (cur.y - 12).toFixed(1) + 'px) rotate(' + cur.a.toFixed(3) + 'rad) scale(' + scale + ',' + (scale * cur.side) + ')';
-      if (s >= total) { hide(); if (path.mobile) { state = 'wait'; holdUntil = now + 10000; s = 0; } else { state = 'finale'; fin = null; } }
+      if (s >= total) { hide(); if (path.mobile) { state = 'wait'; holdUntil = now + 10000; s = 0; if (EGG && !window.__kpEggEnd) { window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 800); } } else { state = 'finale'; fin = null; } }
     }
     // ---------- PC 피날레 ----------
     // 퇴장한 개미가 큰 시안닷을 낑낑 뒷걸음으로 끌고 나와 '트' 위에 놓고 → 한숨 돌리고 → 톡: 간판처럼 트→날 흰색 점등
@@ -468,5 +468,5 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { path = null; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  if (EGG && PC) setTimeout(function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); }, 900);
+  if (EGG) setTimeout(function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); }, 900);   // 시연: PC·모바일 모두 맨 아래 워드마크로
 })();
