@@ -82,7 +82,7 @@
     var mkDot = function (parent, z) { var e = document.createElement('i'); e.style.cssText = 'position:absolute;left:0;top:0;width:' + D + 'px;height:' + D + 'px;border-radius:50%;background:#13B5EA;transform-origin:50% 100%;will-change:transform;opacity:0;z-index:' + z; parent.appendChild(e); made.push(e);
       // 흰 점: 구르는 회전이 보이게
       var sp = document.createElement('b'); sp.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform';
-      var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#fff;transform:translate(0,-100%)';
+      var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:30%;top:28%;width:28%;height:28%;margin:-14% 0 0 -14%;border-radius:50%;background:rgba(255,255,255,.45)';
       sp.appendChild(mk); e.appendChild(sp); e._sp = sp; e._mk = mk; return e; };
     var layer = document.createElement('div'); layer.className = 'kpx-fx'; document.body.appendChild(layer); made.push(layer);
     var lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -175,7 +175,7 @@
     var fly = document.createElement('div'); fly.className = 'kpx-fx'; fly.style.width = fly.style.height = D + 'px';
     var core = document.createElement('i'); core.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:#13B5EA;will-change:transform';
     var spin = document.createElement('b'); spin.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform';
-    var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#fff;transform:translate(0,-100%)';
+    var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:30%;top:28%;width:28%;height:28%;margin:-14% 0 0 -14%;border-radius:50%;background:rgba(255,255,255,.45)';
     spin.appendChild(mk); core.appendChild(spin); fly.appendChild(core); document.body.appendChild(fly);
     var ang = 0, lastX = null;
     var put = function (x, y, kx, ky, org) {

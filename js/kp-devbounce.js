@@ -61,7 +61,7 @@
     var core = document.createElement('i'); fly.appendChild(core); document.body.appendChild(fly);
     // 흰 점: 구르는 게 보이도록 회전 표식 (가로로 움직인 거리 / 반지름 = 회전각)
     var spin = document.createElement('b'); spin.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform';
-    var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#fff;transform:translate(0,-100%)';
+    var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:30%;top:28%;width:28%;height:28%;margin:-14% 0 0 -14%;border-radius:50%;background:rgba(255,255,255,.45)';
     spin.appendChild(mk); core.style.position = 'relative'; core.appendChild(spin);
     var ang = 0, lastX = null;
     var put = function (x, y, kx, ky, op) {
