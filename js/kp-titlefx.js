@@ -1,7 +1,8 @@
 /* 날리지포인트 F — 서브 타이틀 시안닷 등장 (AI 인사이트 · 포트폴리오)
    · AI 인사이트 "현장에서 쌓은 / AI 인사이트." — '에' '인' '이'의 'ㅇ'에서 점 셋이 차례로 빼꼼 → 튀어나와 검색창 윗선에 통통 → '트' 아래 줄 서기
      → 맨 앞부터 차례로 뛰어올라 같은 자리에 착지(쌓여서 점 하나) → 발광
-   · 포트폴리오 "직접 만들고 / 운영해 온 서비스." — 조립: 점이 네 조각(사분원)으로 사방에서 날아와 제자리에서 딸깍 맞춰지고 발광
+   · 포트폴리오 "직접 만들고 / 운영해 온 서비스." — 핀볼: 왼쪽 위에서 날아든 점이 '직'·'접' 위에서 튕기고, 글자 사이 틈에서 양쪽 벽에 퉁퉁퉁,
+     '해' 위에서 튕겨 다음 틈을 지나 바닥에 통통 → '스' 근처에서 튕겨 올라 안착
    - 처음 들어올 때 1회 · prefers-reduced-motion 이면 점은 그냥 켜진 상태
    - 발광은 kp-dotlight(링 + 맥박)이 이어받음: window.__kpLight('glow') */
 (function () {
@@ -140,45 +141,88 @@
     return cleanup;
   }
 
-  // ---------- 포트폴리오: 조립 ----------
-  function portfolio(h1, dot) {
-    var fs = parseFloat(getComputedStyle(h1).fontSize), db = dot.getBoundingClientRect(), D = db.width, R = D / 2;
-    var tx = db.left + sx() + R, ty = db.top + sy() + R, vw = document.documentElement.clientWidth;
-    var Q = [  // 조각: 사분원 모서리, 최종 위치(중심 기준), 출발 위치, 회전
-      { br: 'border-top-left-radius', fx: -R, fy: -R, sx: -3.4, sy: -1.6, rot: -220 },
-      { br: 'border-top-right-radius', fx: 0, fy: -R, sx: 3.0, sy: -2.4, rot: 260 },
-      { br: 'border-bottom-left-radius', fx: -R, fy: 0, sx: -2.2, sy: 2.6, rot: 200 },
-      { br: 'border-bottom-right-radius', fx: 0, fy: 0, sx: 3.6, sy: 1.8, rot: -240 }
-    ];
-    var wrap = document.createElement('div'); wrap.className = 'kpx-fx'; wrap.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
-    Q.forEach(function (q, i) {
-      var p = document.createElement('i'); p.style.cssText = 'position:absolute;left:0;top:0;width:' + R + 'px;height:' + R + 'px;background:#13B5EA;' + q.br + ':' + R + 'px;opacity:0;will-change:transform';
-      // 꼬리: 지나온 자리에 옅은 잔상 4개 (조각이 작아도 궤적이 읽히게)
-      q.tr = []; q.hist = []; for (var g = 0; g < 4; g++) { var gh = p.cloneNode(); gh.style.opacity = 0; wrap.appendChild(gh); q.tr.push(gh); }
-      q.el = p; q.delay = i * 0.12; q.ox = Math.max(-tx + 12, Math.min(vw - tx - 12, q.sx * fs)); q.oy = q.sy * fs;
-      // 곡선 경로용 조절점 (바깥으로 살짝 휘게)
-      q.cx = q.ox * 0.35 + (q.oy > 0 ? 1 : -1) * fs * 0.6; q.cy = q.oy * 0.35 - fs * 0.9; wrap.appendChild(p);
+  // ---------- 포트폴리오: 핀볼 ----------
+  // 왼쪽 위에서 날아든 점이 '직' → '접' 위에서 튕기고 → '접'·'만' 사이 틈에 빠져 양쪽 벽에 퉁퉁퉁 → '해' 위에서 튕기고
+  // → '해'·'온' 사이 틈에서 퉁퉁퉁 → 바닥(SELECTED WORK 윗선)에 떨어져 통통 오른쪽으로 → '스' 근처에서 튕겨 올라 제자리에 안착 → 발광
+  function inkOf(el, ch, cs) {   // 글자 실제 잉크 상자 (페이지 좌표)
+    var fs = parseFloat(cs.fontSize), K = 2, W = Math.ceil(fs * 1.4 * K), H = Math.ceil(fs * 1.6 * K), pad = Math.round(fs * 0.1 * K);
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.font = cs.fontWeight + ' ' + (fs * K) + 'px ' + cs.fontFamily; x.fillStyle = '#000'; var base = Math.round(fs * 1.2 * K); x.fillText(ch, pad, base);
+    var d = x.getImageData(0, 0, W, H).data, l = W, r = -1, t = H, b = -1;
+    for (var y = 0; y < H; y++) for (var xx = 0; xx < W; xx++) if (d[(y * W + xx) * 4 + 3] > 110) { if (xx < l) l = xx; if (xx > r) r = xx; if (y < t) t = y; if (y > b) b = y; }
+    var m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(m);
+    var mb = m.getBoundingClientRect(), eb = el.getBoundingClientRect(); el.removeChild(m);
+    var X = function (v) { return eb.left + sx() + (v - pad) / K; }, Y = function (v) { return mb.top + sy() + (v - base) / K; };
+    return { l: X(l), r: X(r + 1), t: Y(t), b: Y(b + 1), cx: X((l + r + 1) / 2) };
+  }
+  function wrapIn(h1, ch, nth) {
+    var cnt = 0, out = null;
+    Array.prototype.slice.call(h1.childNodes).some(function (n) {
+      if (n.nodeType !== 3) return false; var idx = -1, from = 0;
+      while ((idx = n.textContent.indexOf(ch, from)) >= 0) { if (cnt++ === nth) { var after = n.splitText(idx); after.splitText(1); var sp = document.createElement('span'); sp.textContent = ch; h1.replaceChild(sp, after); out = sp; return true; } from = idx + 1; }
+      return false;
     });
-    document.body.appendChild(wrap);
-    var FLY = 0.85, snapAt = Q[3].delay + FLY;
-    var segs = [{ d: snapAt, f: function (t) {
-      var e = t * snapAt;
-      Q.forEach(function (q) {
-        var u = Math.max(0, Math.min(1, (e - q.delay) / FLY)), k = eo(u), a = 1 - k;
-        // 2차 베지어: 출발 → 조절점 → 최종
-        var x = a * a * q.ox + 2 * a * k * q.cx + k * k * 0, y = a * a * q.oy + 2 * a * k * q.cy + k * k * 0;
-        q.el.style.opacity = u > 0 ? Math.min(1, u * 4) : 0;
-        q.el.style.transform = 'translate(' + (x + q.fx).toFixed(2) + 'px,' + (y + q.fy).toFixed(2) + 'px) rotate(' + (q.rot * a).toFixed(1) + 'deg)';
-        q.el.style.transformOrigin = (q.fx < 0 ? '100%' : '0') + ' ' + (q.fy < 0 ? '100%' : '0');
-        var tf = q.el.style.transform; if (u > 0 && u < 1) { q.hist.unshift(tf); if (q.hist.length > 12) q.hist.pop(); } else if (u >= 1) q.hist.length = 0;
-        q.tr.forEach(function (gh, gi) { var h = q.hist[(gi + 1) * 2]; gh.style.transformOrigin = q.el.style.transformOrigin; if (h) { gh.style.transform = h; gh.style.opacity = (0.34 - gi * 0.08).toFixed(2); } else gh.style.opacity = 0; });
-      });
-    } }, { d: 0.22, f: function (t) {   // 딸깍 — 맞춰지며 살짝 눌렸다 복원
-      var s = 1 + Math.sin(Math.PI * t) * 0.22; wrap.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s.toFixed(3) + ',' + (2 - s).toFixed(3) + ')';
-      Q.forEach(function (q) { q.el.style.transform = 'translate(' + q.fx + 'px,' + q.fy + 'px)'; q.el.style.opacity = 1; q.tr.forEach(function (gh) { gh.style.opacity = 0; }); });
-    } }];
-    var stop = play(segs, function () { wrap.remove(); finish(); });
-    return function () { stop(); wrap.remove(); finish(); };
+    return out;
+  }
+  function portfolio(h1, dot) {
+    var floorEl = document.querySelector('.p-bar'), cs = getComputedStyle(h1), em = parseFloat(cs.fontSize);
+    var C = {}; ['직', '접', '만', '해', '온', '스'].forEach(function (ch) { C[ch] = wrapIn(h1, ch, 0); });
+    if (!floorEl || Object.keys(C).some(function (k) { return !C[k]; })) return finish();
+    var I = {}; Object.keys(C).forEach(function (k) { I[k] = inkOf(C[k], k, cs); });
+    var db = dot.getBoundingClientRect(), D = db.width, R = D / 2, tx = db.left + sx() + R, ty = db.top + sy() + R;
+    var floorY = floorEl.getBoundingClientRect().top + sy() - R;
+    // 공
+    var fly = document.createElement('div'); fly.className = 'kpx-fx'; fly.style.width = fly.style.height = D + 'px';
+    var core = document.createElement('i'); core.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:#13B5EA;will-change:transform';
+    var spin = document.createElement('b'); spin.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform';
+    var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#fff;transform:translate(0,-100%)';
+    spin.appendChild(mk); core.appendChild(spin); fly.appendChild(core); document.body.appendChild(fly);
+    var ang = 0, lastX = null;
+    var put = function (x, y, kx, ky, org) {
+      fly.style.transform = 'translate(' + (x - R).toFixed(2) + 'px,' + (y - R).toFixed(2) + 'px)';
+      core.style.transformOrigin = org || '50% 100%'; core.style.transform = 'scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')';
+      if (lastX !== null) ang += (x - lastX) / R; lastX = x; spin.style.transform = 'rotate(' + ang.toFixed(3) + 'rad)';
+    };
+    var g = 22 * em, segs = [];
+    var squashV = function (tt) { var s = Math.max(0, 1 - tt / 0.08) * 0.28; return [1 + s, 1 - s]; };
+    // 포물선: A → B, 더 높은 쪽보다 hA만큼 위가 꼭짓점 (중력 g로 시간 계산)
+    var arc = function (A, B, hA, hitStart) {
+      var apex = Math.min(A[1], B[1]) - hA, v0 = Math.sqrt(2 * g * Math.max(0.5, A[1] - apex)), t1 = v0 / g, t2 = Math.sqrt(2 * Math.max(0.5, B[1] - apex) / g), d = t1 + t2;
+      segs.push({ d: d, f: function (t) { var tt = t * d, x = A[0] + (B[0] - A[0]) * t, y = A[1] - v0 * tt + 0.5 * g * tt * tt, k = hitStart ? squashV(tt) : [1, 1];
+        if (!hitStart || tt > 0.08) { var v = Math.abs(-v0 + g * tt) / (g * 0.35), st = 1 + 0.12 * Math.min(1, v); k = [1 / st, st]; }
+        put(x, y, k[0], k[1]); } });
+    };
+    // 틈 통과: 위에서 아래로 내려가며 양쪽 벽(실제 글자 획 가장자리)에 퉁퉁퉁
+    var gap = function (Lch, Rch, yIn, yOut, dur) {
+      var wl = I[Lch].r + R, wr = I[Rch].l - R, w = wr - wl, hits = 3, dist = (hits + 0.5) * Math.max(0, w);
+      segs.push({ d: dur, f: function (t) {
+        var u = Math.pow(t, 1.5), y = yIn + (yOut - yIn) * u, x, kx = 1, ky = 1, org = '50% 50%';
+        if (w < 1) x = (I[Lch].r + I[Rch].l) / 2;
+        else { var s = dist * t, k = Math.floor(s / w), rem = s - k * w; x = (k % 2 === 0) ? wl + rem : wr - rem;
+          var near = Math.min(rem, w - rem); if (k >= 1 || rem > w * 0.5) { var q = Math.max(0, 1 - (near / w) / 0.18) * 0.3; kx = 1 - q; ky = 1 + q * 0.7; org = (rem < w * 0.5) === (k % 2 === 0) ? '0 50%' : '100% 50%'; } }
+        put(x, y, kx, ky, org); } });
+      return [(wl + wr) / 2 + Math.max(0, w) * 0.5, yOut];
+    };
+    var top = function (ch) { return [I[ch].cx, I[ch].t - R]; };
+    var gap1Top = Math.min(I['접'].t, I['만'].t) + R, gap1Bot = Math.max(I['접'].b, I['만'].b) - R;
+    var gap2Top = Math.min(I['해'].t, I['온'].t) + R, gap2Bot = Math.max(I['해'].b, I['온'].b) - R;
+    var P0 = [I['직'].l - 1.6 * em, I['직'].t - 1.7 * em];
+    arc(P0, top('직'), 0.15 * em, false);                                   // 왼쪽 위에서 날아듦
+    arc(top('직'), top('접'), 0.38 * em, true);                             // '직' 위에서 톡
+    arc(top('접'), [I['접'].r + R, gap1Top], 0.28 * em, true);             // '접' 위에서 톡 → 틈으로
+    var out1 = gap('접', '만', gap1Top, gap1Bot, 0.62);                      // 퉁퉁퉁
+    arc(out1, top('해'), 0.05 * em, false);                                 // 빠져나와 '해' 위로
+    arc(top('해'), [I['해'].r + R, gap2Top], 0.3 * em, true);              // '해' 위에서 톡 → 틈으로
+    var out2 = gap('해', '온', gap2Top, gap2Bot, 0.62);                      // 퉁퉁퉁
+    var sxEnd = I['스'].cx, f1 = [out2[0] + D * 0.8, floorY], f3 = [sxEnd - 0.15 * em, floorY], f2 = [f1[0] + (f3[0] - f1[0]) * 0.55, floorY];
+    arc(out2, f1, 0.02 * em, false);                                         // 바닥으로 낙하
+    arc(f1, f2, 0.5 * em, true);                                             // 통
+    arc(f2, f3, 0.28 * em, true);                                            // 통
+    arc(f3, [tx, ty], 0.38 * em, true);                                      // '스' 근처에서 튕겨 올라
+    segs.push({ d: 0.2, f: function (t) { var s = Math.sin(Math.PI * t) * 0.22; put(tx, ty, 1 + s, 1 - s); mk.style.opacity = (1 - t).toFixed(2); } });   // 안착 — 흰 점은 사라짐
+    put(P0[0], P0[1], 1, 1);
+    var stop = play(segs, function () { fly.remove(); finish(); });
+    return function () { stop(); fly.remove(); finish(); };
   }
 
   function run() {
