@@ -126,7 +126,7 @@
       '.bg-co{position:absolute;width:14px;height:14px;border:1px solid ' + GD + ';pointer-events:none}.bg-co::after{content:"";position:absolute;width:5px;height:5px;background:' + GL + ';transform:rotate(45deg);box-shadow:0 0 6px rgba(243,223,168,.8)}' +
       '.bg-co.tl{top:-10px;left:-10px;border-right:0;border-bottom:0}.bg-co.tl::after{top:-3px;left:-3px}.bg-co.tr{top:-10px;right:-10px;border-left:0;border-bottom:0}.bg-co.tr::after{top:-3px;right:-3px}' +
       '.bg-co.bl{bottom:-10px;left:-10px;border-right:0;border-top:0}.bg-co.bl::after{bottom:-3px;left:-3px}.bg-co.br{bottom:-10px;right:-10px;border-left:0;border-top:0}.bg-co.br::after{bottom:-3px;right:-3px}' +
-      '.bg-rays{position:absolute;left:50%;top:58%;border-radius:50%;pointer-events:none;z-index:6;background:repeating-conic-gradient(from 0deg,rgba(243,223,168,.32) 0deg 3deg,transparent 3deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 25%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 25%,transparent 62%);mix-blend-mode:screen;opacity:0}' +
+      '.bg-rays{position:absolute;left:50%;top:58%;border-radius:50%;pointer-events:none;z-index:6;background:repeating-conic-gradient(from 0deg,rgba(243,223,168,.32) 0deg 3deg,transparent 3deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 25%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 25%,transparent 62%);will-change:transform,opacity;opacity:0}' +
       '.bg-mul{display:inline-flex;align-items:center;justify-content:center;width:' + (mob ? 42 : 60) + 'px;height:' + (mob ? 42 : 60) + 'px;border-radius:50%;font:700 ' + (mob ? 15 : 21) + 'px/1 Pretendard,system-ui,sans-serif;color:rgba(217,179,108,.35);border:1px solid rgba(217,179,108,.35);box-shadow:inset 0 0 0 3px #07071A,inset 0 0 0 4px rgba(217,179,108,.18);transition:all .25s}' +
       '.bg-mul.on{color:#1A1206;background:' + GB + ';border-color:#FFF1C8;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 0 22px rgba(217,179,108,.6)}.bg-mul.rb{background:radial-gradient(circle at 35% 30%,#FFFBEA,#F3DCA0 40%,#B98A40);box-shadow:0 0 34px rgba(255,230,170,.9),0 0 70px rgba(217,179,108,.6)}' +
       (mob ? '.bg-gain{display:none}' : '') + '.bg-gain{position:absolute;left:50%;top:100%;font:700 ' + (mob ? 18 : 24) + 'px/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;' + GT + ';filter:drop-shadow(0 2px 8px rgba(0,0,0,.6));opacity:0}' +
@@ -154,7 +154,7 @@
       '.fever .bg-ball{box-shadow:0 0 10px 3px rgba(255,236,190,.95),0 0 26px 6px rgba(217,179,108,.7)}' +
       '.bg-cv{position:absolute;pointer-events:none;z-index:4}' +
       // 팝업: 골드 레터링
-      '.bg-pop{position:absolute;left:50%;top:58%;font:800 ' + (mob ? 36 : 60) + 'px/1 Pretendard,system-ui,sans-serif;letter-spacing:-.02em;' + GT + ';filter:drop-shadow(0 2px 0 #5A3F12) drop-shadow(0 8px 22px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(217,179,108,.35));white-space:nowrap;pointer-events:none;z-index:8;opacity:0}' +
+      '.bg-pop{position:absolute;left:50%;top:58%;font:800 ' + (mob ? 36 : 60) + 'px/1 Pretendard,system-ui,sans-serif;letter-spacing:-.02em;' + GT + ';filter:drop-shadow(0 2px 0 #5A3F12) drop-shadow(0 8px 22px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(217,179,108,.35));white-space:nowrap;pointer-events:none;z-index:8;opacity:0;will-change:transform,opacity}' +
       '.bg-pop.c{background:none;color:var(--pc);filter:drop-shadow(0 6px 22px rgba(0,0,0,.55)) drop-shadow(0 0 14px var(--pc))}' +
       '.bg-pop.big{font-size:' + (mob ? 52 : 112) + 'px;letter-spacing:-.03em}' +
       '.bg-pop.rb{background:linear-gradient(105deg,#B98A40 0%,#F3DCA0 30%,#FFFBEA 45%,#F3DCA0 60%,#B98A40 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bgRb 1.4s linear infinite}@keyframes bgRb{from{background-position:120% 0}to{background-position:-120% 0}}' +
@@ -260,13 +260,14 @@
         if (o.animate) o.animate([{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-75%) scale(.85)' }], { duration: 150, fill: 'forwards' }).onfinish = function () { o.remove(); }; else o.remove(); });
       var p = document.createElement('div'); p.className = 'bg-pop' + (cls ? ' ' + cls : ''); p.innerHTML = html; if (c === RED) { p.classList.add('c'); p.style.setProperty('--pc', c); } floor.appendChild(p);
       if (!p.animate) { setTimeout(function () { p.remove(); }, 900); return; }
+      var big = /big/.test(cls || ''), LS = function (v) { return big ? v : undefined; };
       p.animate([
-        { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)', letterSpacing: '.32em' },
-        { opacity: 1, transform: 'translate(-50%,-50%) scale(.96)', letterSpacing: '-.03em', offset: 0.16 },
-        { opacity: 1, transform: 'translate(-50%,-50%) scale(1.03)', letterSpacing: '-.02em', offset: 0.26 },
-        { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', letterSpacing: '-.02em', offset: 0.36 },
-        { opacity: 1, transform: 'translate(-50%,-53%) scale(1)', letterSpacing: '-.015em', offset: 0.8 },
-        { opacity: 0, transform: 'translate(-50%,-64%) scale(1.04)', letterSpacing: '0em' }
+        { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)', letterSpacing: LS('.32em') },
+        { opacity: 1, transform: 'translate(-50%,-50%) scale(.96)', letterSpacing: LS('-.03em'), offset: 0.16 },
+        { opacity: 1, transform: 'translate(-50%,-50%) scale(1.03)', letterSpacing: LS('-.02em'), offset: 0.26 },
+        { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', letterSpacing: LS('-.02em'), offset: 0.36 },
+        { opacity: 1, transform: 'translate(-50%,-53%) scale(1)', letterSpacing: LS('-.015em'), offset: 0.8 },
+        { opacity: 0, transform: 'translate(-50%,-64%) scale(1.04)', letterSpacing: LS('0em') }
       ], { duration: dur || 1100, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = function () { p.remove(); };
     }
     function burst(x, y, c, n, sp) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = (sp || 260) * (0.35 + Math.random()); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, l: 0.55 + Math.random() * 0.5, s: 2.5 + Math.random() * 4, r: Math.random() * 6.283, vr: (Math.random() - 0.5) * 18, c: Math.random() < 0.22 ? '#FFF8E2' : c }); } }
