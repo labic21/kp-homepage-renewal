@@ -105,7 +105,8 @@
     placeSlot();
     var pre = /\/f-[a-z0-9]+\.html$/.test(location.pathname) || /f-404\.html/.test(location.pathname) ? 'f-' : '';
     var mob = window.innerWidth <= 640;
-    var COLS = mob ? 6 : 8, GAP = mob ? 5 : 7, BH = mob ? 24 : 28, TOP = mob ? 124 : 128;
+    // 벽돌 사이·위쪽에 공이 지나갈 틈을 둠 (틈으로 파고들면 위에서 와르르)
+    var COLS = mob ? 6 : 8, GAP = mob ? 13 : 18, GAPY = mob ? 13 : 15, BH = mob ? 22 : 24, TOP = mob ? 122 : 120, CEIL = mob ? 34 : 46;
     var st = document.createElement('style');
     var GT = 'background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 36%,#BDEBFA 60%,#DDF3FB 100%);-webkit-background-clip:text;background-clip:text;color:transparent';
     var GB = 'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 45%,#FFFFFF 56%,#FFFFFF 100%)';
@@ -176,7 +177,7 @@
     function fitH() {
       var top = floor.getBoundingClientRect().top + window.scrollY, act = document.querySelector('.nf-a'), ah = act ? act.offsetHeight + 26 : 60;
       var h = window.innerHeight - top - ah - (mob ? 14 : 26);
-      floor.style.setProperty('height', Math.max(mob ? 540 : 520, Math.min(mob ? 680 : 720, h)) + 'px', 'important');
+      floor.style.setProperty('height', Math.max(mob ? 600 : 580, Math.min(mob ? 720 : 760, h)) + 'px', 'important');
     }
     fitH();
 
@@ -212,7 +213,7 @@
     var lineEl = document.createElement('div'); lineEl.className = 'bg-line'; floor.appendChild(lineEl);
 
     // ---- 기하 ----
-    var W = 0, H = 0, bricks = [], D = Math.max(10, Math.min(14, slot.getBoundingClientRect().width - 2 || 12)), R = D / 2;
+    var W = 0, H = 0, bricks = [], D = mob ? 10 : Math.max(10, Math.min(13, slot.getBoundingClientRect().width - 2 || 12)), R = D / 2;
     var PADH = 5, padW0 = mob ? 84 : 124, padW = padW0, padX = 0, padTarget = 0;
     var pad = document.createElement('div'); pad.className = 'bg-pad'; floor.appendChild(pad);
     var gauge = document.createElement('div'); gauge.className = 'bg-gauge'; floor.appendChild(gauge);
@@ -221,11 +222,11 @@
       var r = floor.getBoundingClientRect(); W = r.width; H = r.height;
       cv.style.left = cv.style.top = -M + 'px'; cv.style.width = (W + 2 * M) + 'px'; cv.style.height = (H + 2 * M) + 'px';
       cv.width = Math.round((W + 2 * M) * DPR); cv.height = Math.round((H + 2 * M) * DPR);
-      msgEl.style.top = Math.round(TOP + 8 * (BH + GAP) * (mob ? 1 : 0.75) + (H - TOP) * 0.08) + 'px';
+      var bb = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY); msgEl.style.top = Math.round(bb + (H - bb) * 0.28) + 'px';
       var bw = (W - GAP * (COLS - 1)) / COLS;
       bricks.forEach(function (b, i) {
         var row = Math.floor(i / COLS), col = i % COLS, c = ROWC[row % ROWC.length];
-        b.x = col * (bw + GAP); b.y = TOP + row * (BH + GAP); b.w = bw; b.h = BH; b.c = b.d.fx ? FXC[b.d.fx] : c;
+        b.x = col * (bw + GAP); b.y = TOP + CEIL + row * (BH + GAPY); b.w = bw; b.h = BH; b.c = b.d.fx ? FXC[b.d.fx] : c;
         b.el.style.cssText += ';left:' + b.x + 'px;top:' + b.y + 'px;width:' + bw + 'px;height:' + BH + 'px';
         b.el.style.setProperty('--c', c); b.el.style.setProperty('--cb', rgba(c, 0.035)); b.el.style.setProperty('--cl', rgba(c, 0.42));
         if (b.ghost) b.ghost.style.cssText += ';left:' + b.x + 'px;top:' + b.y + 'px;width:' + bw + 'px;height:' + BH + 'px';
@@ -505,7 +506,7 @@
         for (var k = 0; k < n && !gone; k++) {
           b.x += b.vx * h; b.y += b.vy * h;
           if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx); } if (b.x > W - R) { b.x = W - R; b.vx = -Math.abs(b.vx); }
-          if (b.y < R + TOP - 10) { b.y = R + TOP - 10; b.vy = Math.abs(b.vy); }
+          if (b.y < R + TOP - 4) { b.y = R + TOP - 4; b.vy = Math.abs(b.vy); if (!b.ceil) { b.ceil = 1; ring(b.x, TOP - 4, CY, 22, 1.2); } } else if (b.y > TOP + CEIL) b.ceil = 0;
           var py = padY();
           if (b.vy > 0 && b.y + R >= py && b.y + R <= py + PADH + 12 && b.x >= padX - padW / 2 - R && b.x <= padX + padW / 2 + R) {
             var off = Math.max(-1, Math.min(1, (b.x - padX) / (padW / 2))), a = (-90 + off * 62) * Math.PI / 180;
