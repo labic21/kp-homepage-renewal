@@ -108,7 +108,7 @@
     var pre = /\/f-[a-z0-9]+\.html$/.test(location.pathname) || /f-404\.html/.test(location.pathname) ? 'f-' : '';
     var mob = window.innerWidth <= 640;
     // 벽돌 사이·위쪽에 공이 지나갈 틈을 둠 (틈으로 파고들면 위에서 와르르)
-    var COLS = mob ? 6 : 8, GAP = mob ? 13 : 18, GAPY = mob ? 13 : 15, BH = mob ? 22 : 24, TOP = mob ? 122 : 120, CEIL = mob ? 34 : 46;
+    var COLS = mob ? 6 : 8, GAP = mob ? 12 : 18, GAPY = mob ? 11 : 15, BH = mob ? 20 : 24, TOP = mob ? 116 : 120, CEIL = mob ? 30 : 46;
     var st = document.createElement('style');
     var GT = 'background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 36%,#BDEBFA 60%,#DDF3FB 100%);-webkit-background-clip:text;background-clip:text;color:transparent';
     var GB = 'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 45%,#FFFFFF 56%,#FFFFFF 100%)';
@@ -177,9 +177,11 @@
     document.head.appendChild(st);
 
     function fitH() {
-      var top = floor.getBoundingClientRect().top + window.scrollY, act = document.querySelector('.nf-a'), ah = act ? act.offsetHeight + 26 : 60;
-      var h = window.innerHeight - top - ah - (mob ? 14 : 26);
-      floor.style.setProperty('height', Math.max(mob ? 600 : 580, Math.min(mob ? 720 : 760, h)) + 'px', 'important');
+      // 보이는 화면 높이에 맞춤 (모바일은 아래 버튼 자리를 빼지 않음 — 바가 먼저 보여야 함)
+      var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      var top = floor.getBoundingClientRect().top + window.scrollY, act = document.querySelector('.nf-a'), ah = mob ? 12 : (act ? act.offsetHeight + 26 : 60) + 26;
+      var need = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY) + (mob ? 140 : 170);
+      floor.style.setProperty('height', Math.max(need, Math.min(mob ? 700 : 760, vh - top - ah)) + 'px', 'important');
     }
     fitH();
 
@@ -562,6 +564,13 @@
 
     // ---- 인트로: 제목 끝 마침표에 잠깐 앉았다가 → 떨어져 바닥 선에서 통통 → 선이 줄어들며 바가 됨 ----
     build(); drawLives(); layout(); padX = padTarget = W / 2; putPad(); say('');
+    // 화면이 낮으면(인앱 브라우저 등) 판 바닥(바)이 보이도록 스크롤을 맞춤
+    function showFloor(smooth) {
+      var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight, fb = floor.getBoundingClientRect().bottom, over = fb + (mob ? 10 : 16) - vh;
+      if (over > 1) window.scrollTo({ top: window.scrollY + over, behavior: smooth ? 'smooth' : 'auto' });
+    }
+    showFloor(false); setTimeout(function () { showFloor(true); }, 400);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { fitH(); layout(); placeSlot(); showFloor(true); });
     last = performance.now(); raf = requestAnimationFrame(loop);
     var s0 = slotLocal(), intro = mkBall(s0.x, s0.y, 0, 0); putBall(intro);
     var G = 2000, ivx = 0, ivy = 0, iph = 'perch', itt = 0, ilast = performance.now(), cxl = 0;

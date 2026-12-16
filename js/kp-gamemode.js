@@ -34,5 +34,6 @@
     'html.kp-game .f-copy,html.kp-game .f-nav,html.kp-game .f-top-r{display:none!important}' +
     'html.kp-game .nf .ct-hd{align-items:end}html.kp-game .nf-h{white-space:nowrap}html.kp-game .nf .ct-hd .f-mono{margin-bottom:14px!important}' +
     'html.kp-game .nf .ct-desc{margin:0}html.kp-game main.nf{padding-top:28px!important}' +
-    '@media (max-width:640px){html.kp-game main.nf{padding-top:14px!important}html.kp-game .nf .ct-desc{font-size:13px;margin-top:8px}html.kp-game .nf-a .ct-ghost{display:none}}'; document.head.appendChild(st);   // 게임 화면은 로고(나가기)만 — 오른쪽 위는 큰 X 자리
+    'html.kp-game .f-stick{position:relative!important;top:auto!important}' +
+    '@media (max-width:640px){html.kp-game .nf .ct-hd{display:none!important}html.kp-game main.nf{padding-top:14px!important}html.kp-game .nf .ct-desc{font-size:13px;margin-top:8px}html.kp-game .nf-a .ct-ghost{display:none}}'; document.head.appendChild(st);   // 게임 화면은 로고(나가기)만 — 오른쪽 위는 큰 X 자리
 })();
