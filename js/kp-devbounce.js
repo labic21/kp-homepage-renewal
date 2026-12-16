@@ -77,7 +77,8 @@
     var vUp = Math.sqrt(2 * g * hop), tUp = vUp / g;                       // 튀어 오르는 시간
     var Dx = sx - hc.x, xFallEnd = hc.x + Dx * 0.12;                         // 떨어지며 살짝 오른쪽으로
     var bh = [fallH * 0.26, fallH * 0.095, fallH * 0.035], bt = bh.map(function (h) { return 2 * Math.sqrt(2 * h / g); });
-    var xBounceEnd = hc.x + Dx * 0.74, tBounce = bt[0] + bt[1] + bt[2], tRoll = 0.42;
+    var xBounceEnd = hc.x + Dx * 0.4, tBounce = bt[0] + bt[1] + bt[2];
+    var rollDist = Math.abs(sx - xBounceEnd), tRoll = 0.5 + rollDist / (3.6 * em), over = Math.min(D * 0.35, rollDist * 0.08);   // AI 인사이트와 같은 구르기 속도
     var segs = [], T = 0, add = function (d, f) { segs.push({ a: T, d: d, f: f }); T += d; };
     var eo = function (t) { return 1 - Math.pow(1 - t, 3); }, eio = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     // 1) 빼꼼 — 'ㅇ' 왼쪽 획 뒤에 숨어 있다가 반쯤 고개를 내밀고, 두리번 살피다가, 움찔 물러났다 튕겨 나옴
@@ -110,7 +111,7 @@
           var near = Math.min(u, bt[i] - u), sq = Math.max(0, 1 - near / 0.07) * (0.32 - i * 0.08); kx = 1 + sq; ky = 1 - sq; break; } acc += bt[i]; }
       put(x, Math.min(y, floorY), kx, ky, 1); });
     // 4) 데구루루 굴러 '상' 아래에서 멈춤
-    add(tRoll, function (t) { put(xBounceEnd + (sx - xBounceEnd) * eo(t), floorY, 1, 1, 1); });
+    add(tRoll, function (t) { var x; if (t < 0.82) x = xBounceEnd + (sx + over - xBounceEnd) * eio(t / 0.82); else { var u = (t - 0.82) / 0.18; x = sx + over - over * u * u * (3 - 2 * u); } put(x, floorY, 1, 1, 1); });   // 가속 → 감속 → 살짝 지나쳤다 되굴러 멈춤
     // 5) 몸을 낮춤
     add(0.16, function (t) { var s = eio(t) * 0.26; put(sx, floorY, 1 + s, 1 - s, 1); });
     // 6) 점프 → 제자리 (포물선, 올라갈 때 늘어남)
