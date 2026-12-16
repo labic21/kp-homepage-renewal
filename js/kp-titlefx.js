@@ -78,7 +78,11 @@
     var hb = h1.getBoundingClientRect(), hx = hb.left + sx(), hy = hb.top + sy();
     h1.style.position = 'relative'; h1.style.isolation = 'isolate';
     var made = [];
-    var mkDot = function (parent, z) { var e = document.createElement('i'); e.style.cssText = 'position:absolute;left:0;top:0;width:' + D + 'px;height:' + D + 'px;border-radius:50%;background:#13B5EA;transform-origin:50% 100%;will-change:transform;opacity:0;z-index:' + z; parent.appendChild(e); made.push(e); return e; };
+    var mkDot = function (parent, z) { var e = document.createElement('i'); e.style.cssText = 'position:absolute;left:0;top:0;width:' + D + 'px;height:' + D + 'px;border-radius:50%;background:#13B5EA;transform-origin:50% 100%;will-change:transform;opacity:0;z-index:' + z; parent.appendChild(e); made.push(e);
+      // 흰 점: 구르는 회전이 보이게
+      var sp = document.createElement('b'); sp.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform';
+      var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#fff;transform:translate(0,-100%)';
+      sp.appendChild(mk); e.appendChild(sp); e._sp = sp; e._mk = mk; return e; };
     var layer = document.createElement('div'); layer.className = 'kpx-fx'; document.body.appendChild(layer); made.push(layer);
     var lerp = function (a, b, t) { return a + (b - a) * t; };
     // 줄 순서: '트'에 가까운 '이'가 맨 앞, 그다음 '인', 맨 뒤 '에'
@@ -89,7 +93,8 @@
       return { h: h, pk: pk, pd: mkDot(pk, 0), fl: mkDot(layer, 1), q: 2 - i, t0: i * 0.24 };
     });
     var peek = function (o, x, y, kx, ky) { o.pd.style.opacity = 1; o.pd.style.transform = 'translate(' + (x - R - o.h.ol).toFixed(2) + 'px,' + (y - R - o.h.ot).toFixed(2) + 'px) scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; };
-    var put = function (o, x, y, kx, ky) { o.pk.style.display = 'none'; o.fl.style.opacity = 1; o.fl.style.transform = 'translate(' + (x - R).toFixed(2) + 'px,' + (y - R).toFixed(2) + 'px) scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; };
+    var put = function (o, x, y, kx, ky) { o.pk.style.display = 'none'; o.fl.style.opacity = 1; o.fl.style.transform = 'translate(' + (x - R).toFixed(2) + 'px,' + (y - R).toFixed(2) + 'px) scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')';
+      if (o.lx !== undefined) o.ang = (o.ang || 0) + (x - o.lx) / R; o.lx = x; o.fl._sp.style.transform = 'rotate(' + (o.ang || 0).toFixed(3) + 'rad)'; };
     // ---- 각 점의 개별 구간 (빼꼼 → 튀어나옴/낙하 → 통통 → 멈춤) ----
     var tFall = 0.5;
     dots.forEach(function (o) {
@@ -119,7 +124,7 @@
       o.S.push({ a: Tn, d: 0.13, f: function (t) { var s = eio(t) * 0.26; put(o, x0, floorY, 1 + s, 1 - s); } });                     // 몸 낮춤
       o.S.push({ a: Tn + 0.13, d: 0.46, f: function (t) { var u = eio(t) * 0.35 + t * 0.65, k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1;
         put(o, lerp(x0, tx, u), (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty, 1 / k, k); } });                    // 점프
-      o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
+      o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); o.fl._mk.style.opacity = (1 - t).toFixed(2); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
       o.S.push({ a: Tn + 0.77, d: 99, f: function () { put(o, tx, ty, 1, 1); } });
       seated = o; Tn += 0.82;
     });

@@ -59,9 +59,15 @@
     var floorY = floorEl.getBoundingClientRect().top + window.scrollY - R;                       // 바닥 위 점 중심
     var fly = document.createElement('div'); fly.className = 'kpb-fly'; fly.style.width = fly.style.height = D + 'px';
     var core = document.createElement('i'); fly.appendChild(core); document.body.appendChild(fly);
+    // 흰 점: 구르는 게 보이도록 회전 표식 (가로로 움직인 거리 / 반지름 = 회전각)
+    var spin = document.createElement('b'); spin.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform';
+    var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#fff;transform:translate(0,-100%)';
+    spin.appendChild(mk); core.style.position = 'relative'; core.appendChild(spin);
+    var ang = 0, lastX = null;
     var put = function (x, y, kx, ky, op) {
       fly.style.transform = 'translate(' + (x - R).toFixed(2) + 'px,' + (y - R).toFixed(2) + 'px)';
       core.style.transform = 'scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; fly.style.opacity = op;
+      if (lastX !== null) ang += (x - lastX) / R; lastX = x; spin.style.transform = 'rotate(' + ang.toFixed(3) + 'rad)';
     };
     // ---- 경로 계획 ----
     var hop = 0.34 * em, fallH = floorY - (hc.y - hop), tFall = 0.52, g = 2 * fallH / (tFall * tFall);
@@ -109,7 +115,7 @@
     add(tJ, function (t) { var u = eio(Math.min(1, t)) * 0.35 + t * 0.65, x = sx + (tx - sx) * u, y = (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty;
       var k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1; put(x, y, 1 / k, k, 1); });
     // 7) 착지 — 살짝 눌렸다 복원
-    add(0.18, function (t) { var s = Math.sin(Math.PI * t) * 0.2; put(tx, ty, 1 + s, 1 - s, 1); });
+    add(0.18, function (t) { var s = Math.sin(Math.PI * t) * 0.2; put(tx, ty, 1 + s, 1 - s, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 착지하며 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
     var t0 = 0, raf = 0;
     var tick = function (now) {
       if (!t0) t0 = now; var e = (now - t0) / 1000;
