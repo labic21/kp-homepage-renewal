@@ -24,7 +24,7 @@
     done = true; d.classList.add('kpl-on'); if (mode === 'glow') d.classList.add('kpl-nopop'); root.classList.remove('kpl-wait');
     setTimeout(function () { d.classList.remove('kpl-on'); d.classList.add('kpl-pulse'); }, 1000);   // then keeps pulsing like the main copy's dot (fPulse 2.8s)
   }
-  var HOLD = !!window.__kpDevBounce && !!document.querySelector('.dv-dot');   // kp-devbounce가 착지 후 직접 켬
+  var HOLD = !!(window.__kpDevBounce || window.__kpTitleFx);   // kp-devbounce · kp-titlefx가 등장 모션 끝난 뒤 직접 켬
   window.__kpLight = function (mode) { light(mode); root.classList.remove('kpl-wait'); };
   var go = function () { if (!HOLD) setTimeout(light, 450); };
   var ready = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go); };
