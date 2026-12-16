@@ -115,14 +115,18 @@
       o.rest = xLand + D * 0.6; o.S = S; o.end = T;
     });
     // ---- 모두 멈춘 뒤: 줄 서기 → 맨 앞부터 차례로 점프 ----
-    var Tg = Math.max.apply(null, dots.map(function (o) { return o.end; })) + 0.12, tRoll = 0.5;
+    // 굴러가기: 멈춰 있던 공이 서서히 가속 → 감속 → 살짝 지나쳤다가 되굴러 멈춤 (거리에 비례한 시간, 앞 공부터 출발)
+    var rollF = function (from, to) { var dist = Math.abs(to - from), dir = to >= from ? 1 : -1, over = dir * Math.min(D * 0.35, dist * 0.08);
+      return { d: 0.3 + dist / (7 * em), f: function (o) { return function (t) { var x; if (t < 0.82) x = lerp(from, to + over, eio(t / 0.82)); else { var u = (t - 0.82) / 0.18; x = lerp(to + over, to, u * u * (3 - 2 * u)); } put(o, x, floorY, 1, 1); }; } }; };
+    var Tg = Math.max.apply(null, dots.map(function (o) { return o.end; })) + 0.12, tRoll = 0;
     dots.forEach(function (o) { o.S.push({ a: o.end, d: Tg - o.end, f: function () { put(o, o.rest, floorY, 1, 1); } });
-      o.S.push({ a: Tg, d: tRoll, f: function (t) { put(o, lerp(o.rest, slot(o.q), eo(t)), floorY, 1, 1); } }); o.x = slot(o.q); });
+      var rf = rollF(o.rest, slot(o.q)), st = Tg + o.q * 0.09;   // 맨 앞('이')부터 0.09초 간격으로 출발
+      o.S.push({ a: st, d: rf.d, f: rf.f(o) }); tRoll = Math.max(tRoll, st - Tg + rf.d); o.x = slot(o.q); });
     var order = dots.slice().sort(function (a, b) { return a.q - b.q; }), Tn = Tg + tRoll + 0.1, seated = null;
     order.forEach(function (o, n) {
       if (n > 0) {   // 앞 점이 떠나면 남은 점들이 한 칸씩 앞으로
-        order.slice(n).forEach(function (w) { var from = slot(w.q - n + 1), to = slot(w.q - n); w.S.push({ a: Tn, d: 0.28, f: function (t) { put(w, lerp(from, to, eo(t)), floorY, 1, 1); } }); });
-        Tn += 0.3;
+        var mx = 0, own = 0; order.slice(n).forEach(function (w, wi) { var rf = rollF(slot(w.q - n + 1), slot(w.q - n)); w.S.push({ a: Tn + wi * 0.07, d: rf.d, f: rf.f(w) }); mx = Math.max(mx, wi * 0.07 + rf.d); if (!wi) own = rf.d; });
+        Tn += Math.max(mx * 0.85, own + 0.04);   // 앞 공이 완전히 멈춘 뒤 점프
       }
       var x0 = slot(0), apex = Math.min(floorY, ty) - 0.4 * em, yc = 2 * apex - 0.5 * (floorY + ty), prev = seated;
       o.S.push({ a: Tn, d: 0.13, f: function (t) { var s = eio(t) * 0.26; put(o, x0, floorY, 1 + s, 1 - s); } });                     // 몸 낮춤
