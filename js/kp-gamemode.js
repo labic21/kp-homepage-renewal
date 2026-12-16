@@ -17,7 +17,7 @@
     if (done) return true; done = true;
     var lb = h1.parentNode.querySelector('.f-mono'); if (lb) lb.innerHTML = '<span style="color:#13B5EA">GAME</span> — 숨은 벽돌깨기';
     h1.innerHTML = '잠깐 쉬어가요'; h1.appendChild(slot);   // 한 줄 — 벽돌 놓을 자리를 넓게
-    var d = document.querySelector('.nf .ct-desc'); if (d) d.innerHTML = '시안 점 벽돌이 숨은 효과예요.<br>멀티볼 · 바 확장 · 슬로우 · 목숨 +1 · 시간 −3초';
+    var d = document.querySelector('.nf .ct-desc'); if (d) d.innerHTML = '무지개로 반짝이는 벽돌에 효과가 숨어 있어요.<br>멀티볼 · 바 확장 · 슬로우 · 피버 ×2 · 보너스 +1';
     var t = home.firstChild; if (t && t.nodeType === 3) t.textContent = '그만하기'; else home.insertBefore(document.createTextNode('그만하기'), home.firstChild);
     home.setAttribute('href', '#kp-exit'); home.setAttribute('target', '_self');   // 벽돌깨기가 점을 제자리로 돌린 뒤 이 주소로 이동 → 게임 닫기
     var logo = document.querySelector('.f-top-l img[alt="KnowledgePoint"]'), la = logo && logo.closest('a');
@@ -27,7 +27,11 @@
   window.addEventListener('hashchange', function () { if (location.hash === '#kp-exit') exit(); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') exit(); });   // 게임 안에 포커스가 있어도 Esc로 나감
   if (!apply()) { var n = 0, iv = setInterval(function () { if (apply() || ++n > 60) clearInterval(iv); }, 50); }
-  var st = document.createElement('style'); st.textContent = 'html.kp-game .f-copy,html.kp-game .f-nav,html.kp-game .f-top-r{display:none!important}' +
+  var st = document.createElement('style'); st.textContent = 'html.kp-game,html.kp-game body,html.kp-game .p-root,html.kp-game .f-stick,html.kp-game main.nf{background:#05070F!important}html.kp-game body{color:#fff}' +
+    'html.kp-game .f-top{border-bottom-color:rgba(255,255,255,.1)!important}html.kp-game .f-top-l img{filter:invert(1) hue-rotate(180deg) brightness(1.2)}' +
+    'html.kp-game .nf-h{color:#fff!important;text-shadow:0 0 28px rgba(19,181,234,.45)}html.kp-game .nf .f-mono{color:rgba(255,255,255,.7)!important}html.kp-game .nf .ct-desc{color:rgba(255,255,255,.6)!important}' +
+    'html.kp-game .nf-slot{box-shadow:0 0 12px #13B5EA}html.kp-game .ct-send{background:#fff!important;color:#05070F!important}html.kp-game .ct-ghost{color:#fff!important;border-color:rgba(255,255,255,.22)!important}html.kp-game .ct-ghost:hover{border-color:#fff!important}' +
+    'html.kp-game .f-copy,html.kp-game .f-nav,html.kp-game .f-top-r{display:none!important}' +
     'html.kp-game .nf .ct-hd{align-items:end}html.kp-game .nf-h{white-space:nowrap}html.kp-game .nf .ct-hd .f-mono{margin-bottom:14px!important}' +
     'html.kp-game .nf .ct-desc{margin:0}html.kp-game main.nf{padding-top:28px!important}' +
     '@media (max-width:640px){html.kp-game main.nf{padding-top:14px!important}html.kp-game .nf .ct-desc{font-size:13px;margin-top:8px}html.kp-game .nf-a .ct-ghost{display:none}}'; document.head.appendChild(st);   // 게임 화면은 로고(나가기)만 — 오른쪽 위는 큰 X 자리
