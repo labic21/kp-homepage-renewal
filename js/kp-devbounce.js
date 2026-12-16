@@ -1,0 +1,104 @@
+/* 날리지포인트 F — 개발자센터 타이틀: 시안닷 통통 연결
+   '우'의 'ㅇ' 안에서 점이 차오르듯 톡 튀어나와 → 아래 구분선(바닥)으로 떨어지고 → 통통통 튀며 '상' 아래까지 굴러가
+   → 몸을 낮췄다가 뛰어올라 제자리('상' 옆)에 착지 → 발광(kp-dotlight의 링 + 맥박)
+   - 처음 들어올 때 1회 · prefers-reduced-motion 이면 점은 그냥 켜진 상태
+   - 위치는 실제 글자(캔버스로 'ㅇ' 구멍 측정)와 구분선에서 계산 → PC·모바일 어느 폭이든 맞음
+   - 마크업: <h1 class="dv-h">브라<span class="kpb-u">우</span>저 …영<span class="kpb-s">상</span><i class="dv-dot"></i></h1> */
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var h1 = document.querySelector('.dv-h'), dot = h1 && h1.querySelector('.dv-dot'), U = h1 && h1.querySelector('.kpb-u'), S = h1 && h1.querySelector('.kpb-s');
+  var floorEl = document.querySelector('.dv-rows');
+  if (!h1 || !dot || !U || !S || !floorEl) return;
+  window.__kpDevBounce = true;                       // kp-dotlight: 이 점은 착지 후에만 켬
+  var root = document.documentElement;
+  var st = document.createElement('style');
+  st.textContent =
+    'html.kpb-wait .dv-dot{visibility:hidden}' +
+    '.kpb-fly{position:absolute;left:0;top:0;z-index:40;pointer-events:none;will-change:transform}' +
+    '.kpb-fly>i{display:block;width:100%;height:100%;border-radius:50%;background:#13B5EA;transform-origin:50% 100%;will-change:transform}';
+  document.head.appendChild(st);
+  root.classList.add('kpb-wait');
+  var finished = false;
+  function finish() {
+    if (finished) return; finished = true;
+    root.classList.remove('kpb-wait');
+    if (window.__kpLight) window.__kpLight('glow');
+  }
+
+  // 'ㅇ' 구멍 중심: 캔버스에 같은 글꼴로 '우'를 그려 맨 위 덩어리(ㅇ)의 가운데를 찾음
+  function holeCenter() {
+    var cs = getComputedStyle(h1), fs = parseFloat(cs.fontSize), K = 3, W = Math.ceil(fs * 1.6 * K), H = Math.ceil(fs * 1.6 * K);
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.font = cs.fontWeight + ' ' + (fs * K) + 'px ' + cs.fontFamily; x.textBaseline = 'alphabetic'; x.fillStyle = '#000';
+    var base = Math.round(fs * 1.2 * K); x.fillText('우', 0, base);
+    var d = x.getImageData(0, 0, W, H).data, row = function (y) { var n = 0, a = W, b = -1; for (var i = 0; i < W; i++) if (d[(y * W + i) * 4 + 3] > 100) { n++; if (i < a) a = i; if (i > b) b = i; } return [n, a, b]; };
+    var y0 = -1, y1 = -1, xa = W, xb = -1;
+    for (var y = 0; y < H; y++) { var r = row(y); if (r[0]) { if (y0 < 0) y0 = y; xa = Math.min(xa, r[1]); xb = Math.max(xb, r[2]); y1 = y; } else if (y0 >= 0) break; }
+    if (y0 < 0) return null;
+    // DOM 기준선: '우' 뒤에 0 크기 표식을 넣어 기준선 y를 잼
+    var m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; U.appendChild(m);
+    var mb = m.getBoundingClientRect(), ub = U.getBoundingClientRect(); U.removeChild(m);
+    return { x: ub.left + window.scrollX + (xa + xb) / 2 / K, y: mb.top + window.scrollY + ((y0 + y1) / 2 - base) / K };
+  }
+
+  function run() {
+    if (finished) return;
+    var hc; try { hc = holeCenter(); } catch (e) { hc = null; }
+    if (!hc) { finish(); return; }
+    var fs = parseFloat(getComputedStyle(h1).fontSize), em = fs;
+    var db = dot.getBoundingClientRect(), D = db.width, R = D / 2;
+    var tx = db.left + window.scrollX + R, ty = db.top + window.scrollY + R;                     // 최종 자리(점 중심)
+    var sb = S.getBoundingClientRect(), sx = sb.left + window.scrollX + sb.width * 0.5;           // '상' 아래
+    var floorY = floorEl.getBoundingClientRect().top + window.scrollY - R;                       // 바닥 위 점 중심
+    var fly = document.createElement('div'); fly.className = 'kpb-fly'; fly.style.width = fly.style.height = D + 'px';
+    var core = document.createElement('i'); fly.appendChild(core); document.body.appendChild(fly);
+    var put = function (x, y, kx, ky, op) {
+      fly.style.transform = 'translate(' + (x - R).toFixed(2) + 'px,' + (y - R).toFixed(2) + 'px)';
+      core.style.transform = 'scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; fly.style.opacity = op;
+    };
+    // ---- 경로 계획 ----
+    var hop = 0.34 * em, fallH = floorY - (hc.y - hop), tFall = 0.52, g = 2 * fallH / (tFall * tFall);
+    var vUp = Math.sqrt(2 * g * hop), tUp = vUp / g;                       // 튀어 오르는 시간
+    var Dx = sx - hc.x, xFallEnd = hc.x + Dx * 0.12;                         // 떨어지며 살짝 오른쪽으로
+    var bh = [fallH * 0.26, fallH * 0.095, fallH * 0.035], bt = bh.map(function (h) { return 2 * Math.sqrt(2 * h / g); });
+    var xBounceEnd = hc.x + Dx * 0.74, tBounce = bt[0] + bt[1] + bt[2], tRoll = 0.42;
+    var segs = [], T = 0, add = function (d, f) { segs.push({ a: T, d: d, f: f }); T += d; };
+    var eo = function (t) { return 1 - Math.pow(1 - t, 3); }, eio = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    // 1) 'ㅇ' 안에서 차오름
+    add(0.34, function (t) { var s = t < .7 ? 0.25 + 0.95 * eo(t / .7) : 1.2 - 0.2 * eo((t - .7) / .3); put(hc.x, hc.y, s, s, Math.min(1, t * 3)); });
+    // 2) 톡 튀어나와 바닥으로 낙하 (마지막 살짝 늘어남)
+    var tA = tUp + tFall;
+    add(tA, function (t) { var tt = t * tA, y = hc.y - vUp * tt + 0.5 * g * tt * tt, x = hc.x + (xFallEnd - hc.x) * (tt / tA), v = Math.abs(-vUp + g * tt) / (g * tFall);
+      var k = 1 + 0.16 * Math.min(1, v); put(x, Math.min(y, floorY), 1 / k, k, 1); });
+    // 3) 통통통 — 튀는 동안 오른쪽으로, 닿을 때마다 찌그러짐
+    var bx0 = xFallEnd;
+    add(tBounce, function (t) { var tt = t * tBounce, x = bx0 + (xBounceEnd - bx0) * (tt / tBounce), acc = 0, y = floorY, kx = 1, ky = 1;
+      for (var i = 0; i < 3; i++) { if (tt <= acc + bt[i]) { var u = tt - acc, v0 = Math.sqrt(2 * g * bh[i]); y = floorY - (v0 * u - 0.5 * g * u * u);
+          var near = Math.min(u, bt[i] - u), sq = Math.max(0, 1 - near / 0.07) * (0.32 - i * 0.08); kx = 1 + sq; ky = 1 - sq; break; } acc += bt[i]; }
+      put(x, Math.min(y, floorY), kx, ky, 1); });
+    // 4) 데구루루 굴러 '상' 아래에서 멈춤
+    add(tRoll, function (t) { put(xBounceEnd + (sx - xBounceEnd) * eo(t), floorY, 1, 1, 1); });
+    // 5) 몸을 낮춤
+    add(0.16, function (t) { var s = eio(t) * 0.26; put(sx, floorY, 1 + s, 1 - s, 1); });
+    // 6) 점프 → 제자리 (포물선, 올라갈 때 늘어남)
+    var apex = Math.min(floorY, ty) - 0.42 * em, yc = 2 * apex - 0.5 * (floorY + ty), tJ = 0.5;
+    add(tJ, function (t) { var u = eio(Math.min(1, t)) * 0.35 + t * 0.65, x = sx + (tx - sx) * u, y = (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty;
+      var k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1; put(x, y, 1 / k, k, 1); });
+    // 7) 착지 — 살짝 눌렸다 복원
+    add(0.18, function (t) { var s = Math.sin(Math.PI * t) * 0.2; put(tx, ty, 1 + s, 1 - s, 1); });
+    var t0 = 0, raf = 0;
+    var tick = function (now) {
+      if (!t0) t0 = now; var e = (now - t0) / 1000;
+      for (var i = 0; i < segs.length; i++) { var s = segs[i]; if (e < s.a + s.d) { s.f(Math.max(0, (e - s.a) / s.d)); raf = requestAnimationFrame(tick); return; } }
+      fly.remove(); finish();
+    };
+    put(hc.x, hc.y, 0.25, 0.25, 0); raf = requestAnimationFrame(tick);
+    var abort = function () { cancelAnimationFrame(raf); if (fly.parentNode) fly.remove(); finish(); };
+    window.addEventListener('resize', abort, { once: true });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) abort(); }, { once: true });
+  }
+  var go = function () { setTimeout(run, 1050); };   // 타이틀 올라오는 등장(1s)이 끝난 뒤
+  var ready = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go); };
+  if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
+  setTimeout(function () { if (!finished && !document.querySelector('.kpb-fly')) finish(); }, 7000);   // 안전장치
+})();

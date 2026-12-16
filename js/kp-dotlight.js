@@ -14,17 +14,20 @@
     '@keyframes kplPop{0%{opacity:.12;transform:scale(.55)}55%{opacity:1;transform:scale(1.25)}80%{transform:scale(.94)}100%{opacity:1;transform:scale(1)}}' +
     '.kpl-pulse{animation:kplPulse 2.8s ease-out infinite}' +
     '@keyframes kplPulse{0%{box-shadow:0 0 0 0 rgba(19,181,234,.45)}70%,100%{box-shadow:0 0 0 .5em rgba(19,181,234,0)}}' +
-    '@keyframes kplRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}';
+    '@keyframes kplRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}' +
+    '.kpl-on.kpl-nopop{animation:none;opacity:1;transform:none}';   // 개발자센터: 점이 굴러와 착지한 뒤라 커지는 동작 없이 링만
   document.head.appendChild(st);
   root.classList.add('kpl-wait');
   var done = false;
-  function light() {
+  function light(mode) {
     if (done) return; var d = document.querySelector(SEL); if (!d) return;
-    done = true; d.classList.add('kpl-on'); root.classList.remove('kpl-wait');
+    done = true; d.classList.add('kpl-on'); if (mode === 'glow') d.classList.add('kpl-nopop'); root.classList.remove('kpl-wait');
     setTimeout(function () { d.classList.remove('kpl-on'); d.classList.add('kpl-pulse'); }, 1000);   // then keeps pulsing like the main copy's dot (fPulse 2.8s)
   }
-  var go = function () { setTimeout(light, 450); };
+  var HOLD = !!window.__kpDevBounce && !!document.querySelector('.dv-dot');   // kp-devbounce가 착지 후 직접 켬
+  window.__kpLight = function (mode) { light(mode); root.classList.remove('kpl-wait'); };
+  var go = function () { if (!HOLD) setTimeout(light, 450); };
   var ready = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go); };
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
-  setTimeout(function () { light(); root.classList.remove('kpl-wait'); }, 2600);   // fail-safe: never leave the dot dim
+  setTimeout(function () { light(); root.classList.remove('kpl-wait'); }, HOLD ? 8000 : 2600);   // fail-safe: never leave the dot dim
 })();
