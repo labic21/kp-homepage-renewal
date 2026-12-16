@@ -38,7 +38,7 @@
     try {
       if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C();
         var comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(AC.destination);
-        master = AC.createGain(); master.gain.value = 0.32; master.connect(comp);
+        master = AC.createGain(); master.gain.value = 0.85; master.connect(comp);
         // 홀 잔향 느낌: 짧은 딜레이 두 갈래 + 로우패스
         wet = AC.createGain(); wet.gain.value = 0.22; var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; wet.connect(lp);
         [0.083, 0.131].forEach(function (dt) { var d = AC.createDelay(1), fb = AC.createGain(); d.delayTime.value = dt; fb.gain.value = 0.38; lp.connect(d); d.connect(fb); fb.connect(d); d.connect(master); });
@@ -47,6 +47,8 @@
     } catch (e) { return null; }
     return AC;
   }
+  // 모바일은 touchstart로는 소리가 안 열림 → 실제 사용자 동작(pointerup·touchend·keydown) 때 깨워둠
+  ['pointerdown', 'pointerup', 'touchend', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (sndOn) { var a = ac(); if (a && a.state !== 'running') a.resume(); } }, { passive: true, capture: true }); });
   function out(g, rev) { g.connect(master); if (rev !== false) g.connect(wet); }
   // 벨/차임: 사인 배음 + 지수 감쇠
   function bell(f, dur, vol, when, parts) {
@@ -268,7 +270,7 @@
         if (o.animate) o.animate([{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-75%) scale(.85)' }], { duration: 150, fill: 'forwards' }).onfinish = function () { o.remove(); }; else o.remove(); });
       var p = document.createElement('div'); p.className = 'bg-pop' + (cls ? ' ' + cls : ''); p.innerHTML = html; if (c === RED) { p.classList.add('c'); p.style.setProperty('--pc', c); } floor.appendChild(p);
       if (!p.animate) { setTimeout(function () { p.remove(); }, 900); return; }
-      var big = /big/.test(cls || ''), LS = function (v) { return big ? v : undefined; };
+      var big = /big/.test(cls || ''), LS = function (v) { return big ? v : 'normal'; };
       p.animate([
         { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)', letterSpacing: LS('.32em') },
         { opacity: 1, transform: 'translate(-50%,-50%) scale(.96)', letterSpacing: LS('-.03em'), offset: 0.16 },
