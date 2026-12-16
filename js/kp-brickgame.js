@@ -205,20 +205,24 @@
     // 슬롯 릴 숫자판 (7자리)
     var NDG = 7, dgs = [];
     for (var di = 0; di < NDG; di++) { var dg = document.createElement('div'); dg.className = 'bg-dg z'; var sp = document.createElement('div'); sp.className = 'bg-st'; var h = ''; for (var k = 0; k < 10; k++) h += '<span>' + k + '</span>'; sp.innerHTML = h; dg.appendChild(sp); reelEl.appendChild(dg); dgs.push({ el: dg, st: sp, v: 0 }); }
+    var CELL = mob ? 41 : 62;   // 숫자 칸 높이(px, 정수) — 칸 높이와 굴림 거리가 정확히 같아야 숫자마다 높이가 안 어긋남
     function setReel(v) {
       var s = String(Math.min(9999999, Math.round(v))); while (s.length < NDG) s = '0' + s; var lead = true;
       for (var i = 0; i < NDG; i++) { var d = +s[i]; if (d) lead = false; var o = dgs[i]; o.el.classList.toggle('z', lead && i < NDG - 1);
-        if (o.v !== d) { o.v = d; (function (e) { e.classList.add('up', 'rl'); setTimeout(function () { e.classList.remove('up'); }, 230); clearTimeout(e.__rt); e.__rt = setTimeout(function () { e.classList.remove('rl'); }, 380); })(o.el); o.st.style.transitionDelay = ((NDG - 1 - i) * 0.035) + 's'; o.st.style.transform = 'translateY(' + (-d * 1.18) + 'em)'; } }
+        if (o.v !== d) { o.v = d; (function (e) { e.classList.add('up', 'rl'); setTimeout(function () { e.classList.remove('up'); }, 230); clearTimeout(e.__rt); e.__rt = setTimeout(function () { e.classList.remove('rl'); }, 380); })(o.el); o.st.style.transitionDelay = ((NDG - 1 - i) * 0.035) + 's'; o.st.style.transform = 'translateY(' + (-d * CELL) + 'px)'; } }
     }
     setReel(0);
     // 숫자 세로 가운데: 글꼴마다 윗/아랫 여백이 달라서, 실제 '0' 글자 모양을 재서 칸 정중앙에 오도록 보정
     function centerDigits() {
       try {
-        var sp0 = reelEl.querySelector('.bg-st span'); if (!sp0) return; var cs = getComputedStyle(sp0), fz = parseFloat(cs.fontSize), L = sp0.getBoundingClientRect().height || fz * 1.2;
+        // 칸·숫자 줄 높이를 정수 px로 고정 → 몇 번째 숫자든 같은 위치에 섬
+        var fz = parseFloat(getComputedStyle(reelEl).fontSize); CELL = Math.round(fz * 1.2);
+        dgs.forEach(function (o) { o.el.style.height = CELL + 'px'; [].forEach.call(o.st.children, function (sp) { sp.style.height = sp.style.lineHeight = CELL + 'px'; }); o.st.style.transition = 'none'; o.st.style.transform = 'translateY(' + (-o.v * CELL) + 'px)'; void o.st.offsetWidth; o.st.style.transition = ''; });
+        var sp0 = reelEl.querySelector('.bg-st span'), cs = getComputedStyle(sp0), L = CELL;
         var c = document.createElement('canvas').getContext('2d'); c.font = cs.fontWeight + ' ' + fz + 'px ' + cs.fontFamily; var m = c.measureText('0');
         if (m.fontBoundingBoxAscent == null || !m.actualBoundingBoxAscent) return;
         var fA = m.fontBoundingBoxAscent, fD = m.fontBoundingBoxDescent, base = (L - (fA + fD)) / 2 + fA, mid = base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-        var off = L / 2 - mid; dgs.forEach(function (o) { o.st.style.top = off.toFixed(2) + 'px'; });
+        var off = Math.round(L / 2 - mid); dgs.forEach(function (o) { o.st.style.top = off + 'px'; });
       } catch (e) {}
     }
     centerDigits(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerDigits); window.addEventListener('resize', centerDigits);
