@@ -7,6 +7,7 @@
   if (window.self !== window.top) return;                       // 게임 안(iframe)에서는 다시 열지 않음
   var me = document.currentScript, GAME = (me && me.getAttribute('data-game')) || '404.html';
   var DOT = { x0: 0.124, x1: 0.198, y0: 0.005, y1: 0.392 };    // 로고 이미지 안 시안 점 위치(비율)
+  var FINE = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);   // 마우스 환경
   var css = document.createElement('style');
   css.textContent =
     '.kpg-hot{position:absolute;z-index:5;border-radius:50%;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}' +
@@ -52,7 +53,7 @@
     hot.innerHTML = '<span class="kpg-tip"><b>●</b> Game start?</span>';
     a.appendChild(hot); var tip = hot.querySelector('.kpg-tip');
     var place = function () {   // 시안 점 위에, 누르기 쉽게 최소 22px
-      var w = img.offsetWidth, h = img.offsetHeight, cx = w * (DOT.x0 + DOT.x1) / 2, cy = h * (DOT.y0 + DOT.y1) / 2, s = Math.max(22, w * (DOT.x1 - DOT.x0) * 1.6);
+      var w = img.offsetWidth, h = img.offsetHeight, cx = w * (DOT.x0 + DOT.x1) / 2, cy = h * (DOT.y0 + DOT.y1) / 2, d = Math.min(w * (DOT.x1 - DOT.x0), h * (DOT.y1 - DOT.y0)), s = FINE ? d + 2 : Math.max(26, d * 1.8);   // 마우스는 점 크기 그대로, 터치는 손가락 크기
       hot.style.width = hot.style.height = s + 'px'; hot.style.left = (img.offsetLeft + cx - s / 2) + 'px'; hot.style.top = (img.offsetTop + cy - s / 2) + 'px';
       tip.style.top = (h - (cy - s / 2) + 10) + 'px';   // 안내는 로고 글자를 가리지 않게 로고 아래로
     };
