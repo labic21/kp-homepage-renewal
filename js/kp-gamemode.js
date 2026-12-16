@@ -17,7 +17,7 @@
     if (done) return true; done = true;
     var lb = h1.parentNode.querySelector('.f-mono'); if (lb) lb.innerHTML = '<span style="color:#13B5EA">GAME</span> — 숨은 벽돌깨기';
     h1.innerHTML = '잠깐 쉬어가요'; h1.appendChild(slot);   // 한 줄 — 벽돌 놓을 자리를 넓게
-    var d = document.querySelector('.nf .ct-desc'); if (d) d.innerHTML = '시안 점 벽돌이 숨은 효과예요.<br>멀티볼 · 관통 · 바 확장 · 목숨 +1 · 시간 −3초';
+    var d = document.querySelector('.nf .ct-desc'); if (d) d.innerHTML = '시안 점 벽돌이 숨은 효과예요.<br>멀티볼 · 바 확장 · 슬로우 · 목숨 +1 · 시간 −3초';
     var t = home.firstChild; if (t && t.nodeType === 3) t.textContent = '그만하기'; else home.insertBefore(document.createTextNode('그만하기'), home.firstChild);
     home.setAttribute('href', '#kp-exit'); home.setAttribute('target', '_self');   // 벽돌깨기가 점을 제자리로 돌린 뒤 이 주소로 이동 → 게임 닫기
     var logo = document.querySelector('.f-top-l img[alt="KnowledgePoint"]'), la = logo && logo.closest('a');

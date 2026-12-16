@@ -13,7 +13,7 @@
   var LIST = [
     { t: '개발자센터', href: 'developer.html' }, { t: 'AI 인사이트', href: 'insight.html' }, { t: '포트폴리오', href: 'portfolio.html' }, { t: '날리지포인트', href: 'company.html' }, { t: '프로젝트 문의', href: 'contact.html', hp: 2 },
     { t: 'KT', fx: 'life' }, { t: 'AI', fx: 'wide' }, { t: 'SI' }, { t: '클라우드', fx: 'slow' }, { t: 'UX' },
-    { t: 'LLM' }, { t: 'RAG', fx: 'pierce' }, { t: 'MCP' }, { t: 'AI 에이전트', fx: 'multi' }, { t: '프롬프트', fx: 'time' },
+    { t: 'LLM' }, { t: 'RAG' }, { t: 'MCP' }, { t: 'AI 에이전트', fx: 'multi' }, { t: '프롬프트', fx: 'time' },
     { t: 'WebRTC' }, { t: 'RCS' }, { t: 'OTA' }, { t: 'SDK' }, { t: '레거시', hp: 2 }
   ];
   var FXTXT = { wide: '바 확장!', slow: '슬로우~', multi: '멀티볼 ×3!', pierce: '관통 5초!', life: '목숨 +1', time: '−3초!' };
@@ -296,11 +296,27 @@
 
     // ---- 인트로: 제목 끝 마침표가 톡 떨어져 바 위에 올라탐 ----
     build(); drawLives(); layout(); padX = padTarget = W / 2; putPad(); say('');
+    // 제목 끝 마침표에 잠깐 앉아 있다가 → 통 떨어져 바닥 선 위에서 통통 → 선이 양끝에서 줄어들며 바가 됨
     var s0 = slotLocal(), intro = mkBall(s0.x, s0.y, 0, 0); putBall(intro);
-    var tx = W / 2, ty = padY() - R, Ti = 0.75, ti = performance.now(), ap = s0.y - 40, ycq = 2 * ap - 0.5 * (s0.y + ty);
-    (function fall(now) { var t = Math.min(1, (now - ti) / 1000 / Ti);
-      intro.x = s0.x + (tx - s0.x) * t; intro.y = (1 - t) * (1 - t) * s0.y + 2 * t * (1 - t) * ycq + t * t * ty; putBall(intro);
-      if (t < 1) requestAnimationFrame(fall); else { ringAt(tx, ty, 40, 400); ready(); last = performance.now(); raf = requestAnimationFrame(loop); } })(ti);
+    var G = 2000, ivx = 0, ivy = 0, iph = 'perch', itt = 0, ilast = performance.now(), cx = 0;
+    pad.style.transition = 'none';
+    function lineAt(k) { var w = W - (W - padW0) * k; pad.style.width = w + 'px'; pad.style.height = (1 + (PADH - 1) * k) + 'px'; pad.style.transform = 'translateX(' + ((cx - padW0 / 2) * k).toFixed(1) + 'px)'; }
+    lineAt(0);
+    (function introLoop(now) {
+      var h = Math.min(0.033, (now - ilast) / 1000); ilast = now; itt += h;
+      if (iph === 'perch') { if (itt > (reduce ? 0.2 : 0.9)) { iph = 'drop'; itt = 0; ivx = 40; ivy = -130; } }
+      else if (iph === 'drop') {
+        ivy += G * h; intro.x += ivx * h; intro.y += ivy * h;
+        var ly = H - 1 - R;
+        if (ivy > 0 && intro.y >= ly) { intro.y = ly; if (ivy > 200) { ivy = -ivy * 0.38; ivx *= 0.6; if (intro.el.animate) intro.el.animate([{ borderRadius: '50%', scale: '1.25 .8' }, { scale: '1 1' }], { duration: 160 }); }
+          else { ivy = ivx = 0; cx = Math.max(padW0 / 2, Math.min(W - padW0 / 2, intro.x)); iph = 'shrink'; itt = 0; } }
+      } else if (iph === 'shrink') {
+        var u = Math.min(1, itt / 0.6), e = 1 - Math.pow(1 - u, 3); lineAt(e);
+        intro.x += (cx - intro.x) * Math.min(1, h * 12); intro.y = H - 1 - R - (PADH - 1) * e;
+        if (u >= 1) { pad.style.height = ''; pad.style.transition = ''; padX = padTarget = cx; putPad(); ready(); last = performance.now(); raf = requestAnimationFrame(loop); return; }
+      }
+      putBall(intro); requestAnimationFrame(introLoop);
+    })(ilast);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 60); }); else setTimeout(init, 60);
 })();
