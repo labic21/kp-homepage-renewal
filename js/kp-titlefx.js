@@ -71,6 +71,9 @@
     var floorEl = document.querySelector('.i-tool');
     var E1 = wrapCh('에', 0), E2 = wrapCh('인', 0), E3 = wrapCh('이', 0), TT = wrapCh('트', 0);
     if (!E1 || !E2 || !E3 || !TT || !floorEl) return finish();
+    [E1, E2, E3, TT].forEach(function (e) { e.style.display = 'inline-block'; });
+    var NUD = Math.max(1, parseFloat(getComputedStyle(h1).fontSize) * 0.025), CH = [E1, E2, E3];
+    var nudgeEl = function (el, dx, dy) { if (el.animate) el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: 0.25 }, { transform: 'translate(0,0)' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
     var cs = getComputedStyle(h1), fs = parseFloat(cs.fontSize), em = fs;
     var db = dot.getBoundingClientRect(), D = db.width, R = D / 2, tx = db.left + sx() + R, ty = db.top + sy() + R;
     var floorY = floorEl.getBoundingClientRect().top + sy() - R, tb = TT.getBoundingClientRect(), qx = tb.left + sx() + tb.width * 0.5;
@@ -98,7 +101,7 @@
       if (o.lx !== undefined) o.ang = (o.ang || 0) + (x - o.lx) / R; o.lx = x; o.fl._sp.style.transform = 'rotate(' + (o.ang || 0).toFixed(3) + 'rad)'; };
     // ---- 각 점의 개별 구간 (빼꼼 → 튀어나옴/낙하 → 통통 → 멈춤) ----
     var tFall = 0.5;
-    dots.forEach(function (o) {
+    dots.forEach(function (o, oi) {
       var h = o.h, fallH = floorY - (h.y - G.hop), g = 2 * fallH / (tFall * tFall), vUp = Math.sqrt(2 * g * G.hop), tUp = vUp / g, tA = tUp + tFall;
       var drift = D * 1.2, xLand = h.x + drift, bh = [fallH * 0.2, fallH * 0.07], bt = bh.map(function (v) { return 2 * Math.sqrt(2 * v / g); });
       var xH = h.il - R * 1.05, xHalf = h.il + R * 0.15, S = [], T = o.t0, add = function (d, f) { S.push({ a: T, d: d, f: f }); T += d; };
@@ -106,7 +109,7 @@
       add(0.16, function (t) { peek(o, xHalf + R * 0.25 * Math.sin(t * Math.PI), h.y - R * 0.2 * Math.sin(t * Math.PI), 1, 1); });   // 갸웃
       add(0.1, function (t) { peek(o, lerp(xHalf, h.il + R * 0.05, eio(t)), h.y, 0.86, 1.1); });         // 움찔
       add(0.08, function (t) { peek(o, lerp(h.il + R * 0.05, h.x, t * t), h.y, 1.15, 0.9); });           // 튕기기 직전
-      add(tA, function (t) { var tt = t * tA, y = h.y - vUp * tt + 0.5 * g * tt * tt, v = Math.abs(-vUp + g * tt) / (g * tFall), k = 1 + 0.15 * Math.min(1, v); put(o, lerp(h.x, xLand, tt / tA), Math.min(y, floorY), 1 / k, k); });
+      add(tA, function (t) { if (!o.popped) { o.popped = true; nudgeEl(CH[oi], 0, -NUD); } var tt = t * tA, y = h.y - vUp * tt + 0.5 * g * tt * tt, v = Math.abs(-vUp + g * tt) / (g * tFall), k = 1 + 0.15 * Math.min(1, v); put(o, lerp(h.x, xLand, tt / tA), Math.min(y, floorY), 1 / k, k); });
       add(bt[0] + bt[1], function (t) { var tt = t * (bt[0] + bt[1]), i = tt < bt[0] ? 0 : 1, u = i ? tt - bt[0] : tt, v0 = Math.sqrt(2 * g * bh[i]), near = Math.min(u, bt[i] - u), sq = Math.max(0, 1 - near / 0.07) * (0.28 - i * 0.1);
         put(o, xLand + D * 0.6 * (tt / (bt[0] + bt[1])), Math.min(floorY, floorY - (v0 * u - 0.5 * g * u * u)), 1 + sq, 1 - sq); });
       o.rest = xLand + D * 0.6; o.S = S; o.end = T;
@@ -125,7 +128,7 @@
       o.S.push({ a: Tn, d: 0.13, f: function (t) { var s = eio(t) * 0.26; put(o, x0, floorY, 1 + s, 1 - s); } });                     // 몸 낮춤
       o.S.push({ a: Tn + 0.13, d: 0.46, f: function (t) { var u = eio(t) * 0.35 + t * 0.65, k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1;
         put(o, lerp(x0, tx, u), (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty, 1 / k, k); } });                    // 점프
-      o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); o.fl._mk.style.opacity = (1 - t).toFixed(2); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
+      o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (!o.landed) { o.landed = true; nudgeEl(TT, 0, NUD * (1 + n * 0.3)); } if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); o.fl._mk.style.opacity = (1 - t).toFixed(2); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
       o.S.push({ a: Tn + 0.77, d: 99, f: function () { put(o, tx, ty, 1, 1); } });
       seated = o; Tn += 0.82;
     });

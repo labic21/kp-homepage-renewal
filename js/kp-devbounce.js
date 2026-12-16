@@ -47,8 +47,11 @@
     return { x: X((il + ir) / 2), y: Y((y0 + y1) / 2), il: X(il), ir: X(ir), ol: X(xa), ot: Y(y0), ow: (xb - xa + 1) / K, oh: (y1 - y0 + 1) / K };
   }
 
+  // 점이 부딪히거나 튀어나갈 때 글자도 살짝 반응 (포트폴리오 핀볼과 같은 물리 규칙)
+  var nudge = function (el, dx, dy) { if (el && el.animate) el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: 0.25 }, { transform: 'translate(0,0)' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
   function run() {
     if (finished) return;
+    U.style.display = 'inline-block'; S.style.display = 'inline-block';
     var hc; try { hc = holeCenter(); } catch (e) { hc = null; }
     if (!hc) { finish(); return; }
     root.classList.remove('kpl-wait');   // kp-dotlight 대기 상태(scale .55)를 풀고 재야 최종 점 크기·위치가 정확함 (점은 kpb-wait로 아직 숨김)
@@ -97,8 +100,8 @@
     add(0.10, function (t) { var u = t * t; peek(lerp(il + R * 0.25, hc.x, u), cy, 1 + 0.2 * u, 1 - 0.15 * u); });          // 튕겨 나가기 직전 가운데로
     // 이 뒤부터는 글자 위로 날아다니는 점이 이어받음
     // 2) 톡 튀어나와 바닥으로 낙하 (마지막 살짝 늘어남)
-    var tA = tUp + tFall;
-    add(tA, function (t) { if (pk.parentNode) pk.remove(); var tt = t * tA, y = hc.y - vUp * tt + 0.5 * g * tt * tt, x = hc.x + (xFallEnd - hc.x) * (tt / tA), v = Math.abs(-vUp + g * tt) / (g * tFall);
+    var tA = tUp + tFall, NUD = Math.max(1, em * 0.025), popped = false;
+    add(tA, function (t) { if (!popped) { popped = true; nudge(U, 0, -NUD); } if (pk.parentNode) pk.remove(); var tt = t * tA, y = hc.y - vUp * tt + 0.5 * g * tt * tt, x = hc.x + (xFallEnd - hc.x) * (tt / tA), v = Math.abs(-vUp + g * tt) / (g * tFall);
       var k = 1 + 0.16 * Math.min(1, v); put(x, Math.min(y, floorY), 1 / k, k, 1); });
     // 3) 통통통 — 튀는 동안 오른쪽으로, 닿을 때마다 찌그러짐
     var bx0 = xFallEnd;
@@ -115,7 +118,8 @@
     add(tJ, function (t) { var u = eio(Math.min(1, t)) * 0.35 + t * 0.65, x = sx + (tx - sx) * u, y = (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty;
       var k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1; put(x, y, 1 / k, k, 1); });
     // 7) 착지 — 살짝 눌렸다 복원
-    add(0.18, function (t) { var s = Math.sin(Math.PI * t) * 0.2; put(tx, ty, 1 + s, 1 - s, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 착지하며 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
+    var landed = false;
+    add(0.18, function (t) { if (!landed) { landed = true; nudge(S, 0, NUD); } var s = Math.sin(Math.PI * t) * 0.2; put(tx, ty, 1 + s, 1 - s, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 착지하며 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
     var t0 = 0, raf = 0;
     var tick = function (now) {
       if (!t0) t0 = now; var e = (now - t0) / 1000;
