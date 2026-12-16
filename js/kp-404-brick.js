@@ -18,7 +18,7 @@
     { t: '캐시' }, { t: 'AI', pw: 'wide' }, { t: '로그' }, { t: '클라우드', pw: 'slow' }, { t: '배포' }
   ];
   var BRICKS = [
-    { t: '개발자센터', href: 'developer.html' }, { t: 'AI INSIGHT', href: 'insight.html' }, { t: '포트폴리오', href: 'portfolio.html' },
+    { t: '개발자센터', href: 'developer.html' }, { t: 'AI 인사이트', href: 'insight.html' }, { t: '포트폴리오', href: 'portfolio.html' },
     { t: '날리지포인트', href: 'company.html' }, { t: '프로젝트 문의', href: 'contact.html', hp: 2 },
     { t: 'KT' }, { t: 'AI', pw: 'wide' }, { t: 'SI' }, { t: '클라우드', pw: 'slow' }, { t: '채용', href: 'careers.html' }
   ];

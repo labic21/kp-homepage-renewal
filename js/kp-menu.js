@@ -3,7 +3,7 @@
   if (window.__kpMenu) return; window.__kpMenu = true;
   var ITEMS = [
     ['developer.html', '개발자센터', 'DEVELOPER'],
-    ['insight.html', 'AI INSIGHT', 'INSIGHT'],
+    ['insight.html', 'AI 인사이트', 'INSIGHT'],
     ['portfolio.html', '포트폴리오', 'PORTFOLIO'],
     ['company.html', '날리지포인트', 'COMPANY']
   ];

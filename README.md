@@ -14,7 +14,7 @@
 kp-site/
 ├─ index.html        메인 (스크롤 스토리)
 ├─ developer.html    개발자센터
-├─ insight.html      AI INSIGHT
+├─ insight.html      AI 인사이트
 ├─ portfolio.html    포트폴리오 (상세: portfolio.html#p1 ~ #p6)
 ├─ company.html      회사소개 (날리지포인트)
 ├─ contact.html      프로젝트 문의
@@ -24,7 +24,7 @@ kp-site/
 ├─ terms.html        이용약관 (임시 문안)
 ├─ css/
 │  ├─ common.css     공통: 전 페이지 (폰트, 리셋, 헤더·푸터, 버튼 호버 규칙)
-│  ├─ sub.css        공통: 서브페이지 8종 (메인·AI INSIGHT 제외)
+│  ├─ sub.css        공통: 서브페이지 8종 (메인·AI 인사이트 제외)
 │  ├─ form.css       공통: 폼 계열 5종 (문의·채용·404·개인정보처리방침·이용약관)
 │  ├─ menu.css       공통: 모바일 메뉴 버튼
 │  └─ <페이지>.css   페이지 전용 스타일 (공통 파일 다음에 로드)
