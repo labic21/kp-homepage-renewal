@@ -108,7 +108,7 @@
     var pre = /\/f-[a-z0-9]+\.html$/.test(location.pathname) || /f-404\.html/.test(location.pathname) ? 'f-' : '';
     var mob = window.innerWidth <= 640;
     // 벽돌 사이·위쪽에 공이 지나갈 틈을 둠 (틈으로 파고들면 위에서 와르르)
-    var COLS = mob ? 6 : 8, GAP = mob ? 12 : 18, GAPY = mob ? 11 : 15, BH = mob ? 20 : 24, TOP = mob ? 116 : 120, CEIL = mob ? 30 : 46;
+    var COLS = mob ? 6 : 8, GAP = mob ? 17 : 30, GAPY = mob ? 15 : 22, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 54 : 84;
     var st = document.createElement('style');
     var GT = 'background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 36%,#BDEBFA 60%,#DDF3FB 100%);-webkit-background-clip:text;background-clip:text;color:transparent';
     var GB = 'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 45%,#FFFFFF 56%,#FFFFFF 100%)';
