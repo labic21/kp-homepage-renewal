@@ -16,9 +16,9 @@
     '.kpg-hot.hold::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #13B5EA;animation:kpgHold .6s linear forwards}' +
     '@keyframes kpgHold{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1)}}' +
     'a.kpg-logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
-    '.kpg-ov{position:fixed;inset:0;z-index:99990;background:#0C0A2A;opacity:0;transition:opacity .28s ease}' +
-    '.kpg-ov.on{opacity:1}.kpg-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0C0A2A}' +
-    '.kpg-x{position:absolute;top:18px;right:18px;z-index:2;width:64px;height:64px;border:1.5px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(19,181,234,.25);transition:background-color .25s ease,color .25s ease,transform .2s ease}' +
+    '.kpg-ov{position:fixed;inset:0;z-index:99990;background:#07071A;opacity:0;transition:opacity .28s ease}' +
+    '.kpg-ov.on{opacity:1}.kpg-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07071A}' +
+    '.kpg-x{position:absolute;top:18px;right:18px;z-index:2;width:64px;height:64px;border:1px solid rgba(217,179,108,.6);border-radius:50%;background:rgba(7,7,26,.6);color:#F3DFA8;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(217,179,108,.2);transition:background-color .25s ease,color .25s ease,transform .2s ease}' +
     '.kpg-x:hover{background:#13B5EA;color:#0B0F1A;transform:rotate(90deg)}.kpg-x:focus-visible{outline:3px solid #13B5EA;outline-offset:3px}' +
     '.kpg-x span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 11px/1 "Pretendard",system-ui,sans-serif;color:rgba(255,255,255,.7);white-space:nowrap}' +
     '@media (max-width:640px){.kpg-x{top:12px;right:12px;width:56px;height:56px}}' +
