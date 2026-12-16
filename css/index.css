@@ -278,3 +278,6 @@
 .sx-fin .sx-fin-cta:hover svg,.pf-cta:hover svg{animation:none}
 .f-cta.s,.ct-ghost{transition:border-color .25s ease,background-color .25s ease}
 .f-cta.s:hover,.ct-ghost:hover{border-color:#0B0F1A;background:#fff}
+
+/* 모바일 첫 화면: 가장 긴 줄(서비스로 완성하는)이 좌우 여백 20px 안에 들어오게 54px 상한으로 폭에 맞춤 */
+@media (max-width:640px){.f-h1{font-size:min(54px,calc((100vw - 40px) * .148))!important}}
