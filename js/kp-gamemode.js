@@ -27,7 +27,7 @@
   window.addEventListener('hashchange', function () { if (location.hash === '#kp-exit') exit(); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') exit(); });   // 게임 안에 포커스가 있어도 Esc로 나감
   if (!apply()) { var n = 0, iv = setInterval(function () { if (apply() || ++n > 60) clearInterval(iv); }, 50); }
-  var st = document.createElement('style'); st.textContent = 'html.kp-game,html.kp-game body,html.kp-game .p-root,html.kp-game .f-stick,html.kp-game main.nf{background:#05070F!important}html.kp-game body{color:#fff}' +
+  var st = document.createElement('style'); st.textContent = 'html.kp-game,html.kp-game body{background:#0C0A2A radial-gradient(1400px 800px at 50% 35%,#2B1F86 0%,#17115A 45%,#0C0A2A 100%) fixed!important}html.kp-game .p-root,html.kp-game .f-stick,html.kp-game main.nf{background:transparent!important}html.kp-game body{color:#fff}html.kp-game .nf-h{font-size:56px!important}@media (max-width:640px){html.kp-game .nf-h{font-size:38px!important}}' +
     'html.kp-game .f-top{border-bottom-color:rgba(255,255,255,.1)!important}html.kp-game .f-top-l img{filter:invert(1) hue-rotate(180deg) brightness(1.2)}' +
     'html.kp-game .nf-h{color:#fff!important;text-shadow:0 0 28px rgba(19,181,234,.45)}html.kp-game .nf .f-mono{color:rgba(255,255,255,.7)!important}html.kp-game .nf .ct-desc{color:rgba(255,255,255,.6)!important}' +
     'html.kp-game .nf-slot{box-shadow:0 0 12px #13B5EA}html.kp-game .ct-send{background:#fff!important;color:#05070F!important}html.kp-game .ct-ghost{color:#fff!important;border-color:rgba(255,255,255,.22)!important}html.kp-game .ct-ghost:hover{border-color:#fff!important}' +
