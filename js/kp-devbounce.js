@@ -1,5 +1,5 @@
 /* 날리지포인트 F — 개발자센터 타이틀: 시안닷 통통 연결
-   '우'의 'ㅇ' 안에서 점이 (최종 크기 그대로) 나타나 톡 튀어나와 → 아래 구분선(바닥)으로 떨어지고 → 통통통 튀며 '상' 아래까지 굴러가
+   '우'의 'ㅇ' 안에서 점이 차오르듯 톡 튀어나와 → 아래 구분선(바닥)으로 떨어지고 → 통통통 튀며 '상' 아래까지 굴러가
    → 몸을 낮췄다가 뛰어올라 제자리('상' 옆)에 착지 → 발광(kp-dotlight의 링 + 맥박)
    - 처음 들어올 때 1회 · prefers-reduced-motion 이면 점은 그냥 켜진 상태
    - 위치는 실제 글자(캔버스로 'ㅇ' 구멍 측정)와 구분선에서 계산 → PC·모바일 어느 폭이든 맞음
@@ -45,6 +45,7 @@
     if (finished) return;
     var hc; try { hc = holeCenter(); } catch (e) { hc = null; }
     if (!hc) { finish(); return; }
+    root.classList.remove('kpl-wait');   // kp-dotlight 대기 상태(scale .55)를 풀고 재야 최종 점 크기·위치가 정확함 (점은 kpb-wait로 아직 숨김)
     var fs = parseFloat(getComputedStyle(h1).fontSize), em = fs;
     var db = dot.getBoundingClientRect(), D = db.width, R = D / 2;
     var tx = db.left + window.scrollX + R, ty = db.top + window.scrollY + R;                     // 최종 자리(점 중심)
@@ -64,8 +65,8 @@
     var xBounceEnd = hc.x + Dx * 0.74, tBounce = bt[0] + bt[1] + bt[2], tRoll = 0.42;
     var segs = [], T = 0, add = function (d, f) { segs.push({ a: T, d: d, f: f }); T += d; };
     var eo = function (t) { return 1 - Math.pow(1 - t, 3); }, eio = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-    // 1) 'ㅇ' 안에서 최종 크기 그대로 스르륵 나타남 (크기 변화 없음)
-    add(0.32, function (t) { put(hc.x, hc.y, 1, 1, eo(Math.min(1, t / 0.7))); });
+    // 1) 'ㅇ' 안에서 차오름 (작게 → 살짝 넘쳤다가 → 최종 크기)
+    add(0.34, function (t) { var s = t < .7 ? 0.25 + 0.95 * eo(t / .7) : 1.2 - 0.2 * eo((t - .7) / .3); put(hc.x, hc.y, s, s, Math.min(1, t * 3)); });
     // 2) 톡 튀어나와 바닥으로 낙하 (마지막 살짝 늘어남)
     var tA = tUp + tFall;
     add(tA, function (t) { var tt = t * tA, y = hc.y - vUp * tt + 0.5 * g * tt * tt, x = hc.x + (xFallEnd - hc.x) * (tt / tA), v = Math.abs(-vUp + g * tt) / (g * tFall);
@@ -92,7 +93,7 @@
       for (var i = 0; i < segs.length; i++) { var s = segs[i]; if (e < s.a + s.d) { s.f(Math.max(0, (e - s.a) / s.d)); raf = requestAnimationFrame(tick); return; } }
       fly.remove(); finish();
     };
-    put(hc.x, hc.y, 1, 1, 0); raf = requestAnimationFrame(tick);
+    put(hc.x, hc.y, 0.25, 0.25, 0); raf = requestAnimationFrame(tick);
     var abort = function () { cancelAnimationFrame(raf); if (fly.parentNode) fly.remove(); finish(); };
     window.addEventListener('resize', abort, { once: true });
     document.addEventListener('visibilitychange', function () { if (document.hidden) abort(); }, { once: true });
