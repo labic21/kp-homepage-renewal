@@ -280,7 +280,7 @@
     function putPad() { pad.style.width = padW + 'px'; pad.style.transform = 'translateX(' + (padX - padW / 2).toFixed(1) + 'px)'; }
 
     // ---- 연출 ----
-    function shake(s) { if (reduce || !floor.animate || s <= 0) return; floor.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + s + 'px,' + (-s * 0.6) + 'px)' }, { transform: 'translate(' + (-s) + 'px,' + (s * 0.5) + 'px)' }, { transform: 'translate(' + (s * 0.6) + 'px,' + (-s * 0.3) + 'px)' }, { transform: 'translate(0,0)' }], { duration: 200 + s * 25, easing: 'ease-out' }); }
+    function shake(s) { if (reduce || !floor.animate || s <= 0) return; if (s < 6 && tAll - lastShake < 0.09) return; lastShake = tAll; floor.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + s + 'px,' + (-s * 0.6) + 'px)' }, { transform: 'translate(' + (-s) + 'px,' + (s * 0.5) + 'px)' }, { transform: 'translate(' + (s * 0.6) + 'px,' + (-s * 0.3) + 'px)' }, { transform: 'translate(0,0)' }], { duration: 200 + s * 25, easing: 'ease-out' }); }
     function doFlash(c, k, dur) { if (reduce || !flash.animate) return; flash.style.background = c || '#fff'; flash.animate([{ opacity: 0 }, { opacity: k || 0.5, offset: 0.12 }, { opacity: 0 }], { duration: dur || 380, easing: 'ease-out' }); }
     function pop(html, c, cls, dur) {
       floor.querySelectorAll('.bg-pop').forEach(function (o) { if (o.__out) return; o.__out = 1; if (o.getAnimations) o.getAnimations().forEach(function (an) { if (an.effect && an.effect.getKeyframes && an.effect.getKeyframes().length > 3) an.cancel(); });
@@ -297,7 +297,7 @@
         { opacity: 0, transform: 'translate(-50%,-64%) scale(1.04)', letterSpacing: LS('0em') }
       ], { duration: dur || 1100, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = function () { p.remove(); };
     }
-    function burst(x, y, c, n, sp) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = (sp || 260) * (0.35 + Math.random()); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, l: 0.55 + Math.random() * 0.5, s: 2.5 + Math.random() * 4, r: Math.random() * 6.283, vr: (Math.random() - 0.5) * 18, c: Math.random() < 0.22 ? '#FFFFFF' : c }); } }
+    function burst(x, y, c, n, sp) { if (parts.length > 420) n = Math.min(n, 4); for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = (sp || 260) * (0.35 + Math.random()); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, l: 0.55 + Math.random() * 0.5, s: 2.5 + Math.random() * 4, r: Math.random() * 6.283, vr: (Math.random() - 0.5) * 18, c: Math.random() < 0.22 ? '#FFFFFF' : c }); } }
     function ring(x, y, c, r1, w) { rings.push({ x: x, y: y, r: 6, r1: r1 || 70, l: 1, c: c, w: w || 3 }); }
     function floatTxt(x, y, t, c, big, m) { floats.push({ x: x, y: y, t: t, c: c, l: 1, big: big, m: m || 1 }); }
     function zoomLines(n, c) { if (reduce) return; for (var i = 0; i < n; i++) { var a = Math.random() * 6.283; streaks.push({ a: a, r: 40 + Math.random() * 60, v: 900 + Math.random() * 900, len: 40 + Math.random() * 110, l: 1, c: c || GL }); } }
@@ -306,7 +306,7 @@
     // 불꽃놀이: 아래에서 올라가 금빛·아이보리로 터짐
     function fireworks(n) { for (var i = 0; i < n; i++) (function (k) { setTimeout(function () { rockets.push({ x: W * (0.18 + Math.random() * 0.64), y: H, vx: (Math.random() - 0.5) * 60, vy: -(H * 1.25 + Math.random() * H * 0.35), c: [GL, '#FFFFFF', '#BDEBFA', GD][k % 4] }); }, k * 380); })(i); }
     function rays() {
-      if (reduce) return; var r = document.createElement('div'), sz = Math.max(W, H) * 1.3; r.className = 'bg-rays'; r.style.width = r.style.height = sz + 'px'; floor.appendChild(r);
+      if (reduce) return; var r = document.createElement('div'), sz = Math.min(Math.max(W, H) * 0.95, 1300); r.className = 'bg-rays'; r.style.width = r.style.height = sz + 'px'; floor.appendChild(r);
       if (!r.animate) { r.remove(); return; }
       r.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3) rotate(0deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(25deg)', offset: 0.2 }, { opacity: 0.8, transform: 'translate(-50%,-50%) scale(1.05) rotate(70deg)', offset: 0.7 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.1) rotate(95deg)' }], { duration: 2000, easing: 'ease-out' }).onfinish = function () { r.remove(); };
     }
@@ -397,11 +397,13 @@
         if (mulEl.animate) mulEl.animate([{ transform: 'scale(2.2)', filter: 'brightness(3)' }, { transform: 'scale(1)', filter: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,1.5,.5,1)' }); }
     }
     function addScore(n, x, y, c) {
-      score += n; if (x != null) floatTxt(x, y, '+' + fmt(n), c || '#fff', n >= 600, n >= 1000 ? 1 : mult);
-      if (scw.animate && !reduce) scw.animate([{ transform: 'scale(' + (n >= 1000 ? 1.12 : 1.05) + ')', filter: 'brightness(' + (n >= 1000 ? 2 : 1.4) + ')' }, { transform: 'scale(1)', filter: 'none' }], { duration: n >= 1000 ? 420 : 200 });
-      var g = document.createElement('div'); g.className = 'bg-gain'; g.textContent = '+' + fmt(n); if (n >= 1000) g.style.fontSize = (mob ? 28 : 44) + 'px'; scw.appendChild(g);
-      if (g.animate) g.animate([{ opacity: 0, transform: 'translate(-50%,-6px) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,8px) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translate(-50%,14px) scale(1)', offset: 0.6 }, { opacity: 0, transform: 'translate(-50%,30px) scale(.9)' }], { duration: 750, easing: 'ease-out' }).onfinish = function () { g.remove(); }; else g.remove();
-      if (n >= 1000) bulbBoost = Math.max(bulbBoost, 1.2);
+      score += n; if (n >= 1000) bulbBoost = Math.max(bulbBoost, 1.2); if (x != null) floatTxt(x, y, '+' + fmt(n), c || '#fff', n >= 600, n >= 1000 ? 1 : mult);
+      // 전광판 들썩임은 transform만 (필터 재그리기 없음), 0.12초 안에 들어온 점수는 하나로 합쳐 표시
+      if (scw.animate && !reduce && (n >= 1000 || tAll - gainT > 0.12)) scw.animate([{ transform: 'scale(' + (n >= 1000 ? 1.1 : 1.04) + ')' }, { transform: 'scale(1)' }], { duration: n >= 1000 ? 420 : 200 });
+      if (mob) return;
+      if (gainEl && tAll - gainT < 0.12) { gainAcc += n; gainEl.textContent = '+' + fmt(gainAcc); gainT = tAll; return; }
+      var g = document.createElement('div'); g.className = 'bg-gain'; gainAcc = n; gainEl = g; gainT = tAll; g.textContent = '+' + fmt(n); if (n >= 1000) g.style.fontSize = '44px'; scw.appendChild(g);
+      if (g.animate) g.animate([{ opacity: 0, transform: 'translate(-50%,-6px) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,8px) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translate(-50%,14px) scale(1)', offset: 0.6 }, { opacity: 0, transform: 'translate(-50%,30px) scale(.9)' }], { duration: 750, easing: 'ease-out' }).onfinish = function () { g.remove(); if (gainEl === g) gainEl = null; }; else g.remove();
     }
 
     // ---- 효과 ----
@@ -429,13 +431,13 @@
     // ---- 벽돌 맞음 ----
     function hitBrick(b, ball) {
       var cx = b.x + b.w / 2, cy = b.y + b.h / 2; b.hp--; glints.push({ x: b.x, y: b.y, w: b.w, h: b.h, t: 0 });
-      if (b.hp > 0) { b.el.classList.add('cr'); S.hard(); shake(3); burst(cx, cy, '#fff', 10, 220); ring(cx, cy, b.c, 50); addScore(50 * mult, cx, b.y, '#fff'); freeze = Math.max(freeze, 0.05); return; }
+      if (b.hp > 0) { b.el.classList.add('cr'); S.hard(); shake(3); burst(cx, cy, '#fff', 10, 220); ring(cx, cy, b.c, 50); addScore(50 * mult, cx, b.y, '#fff'); hitStop(0.05); return; }
       b.alive = false; alive--; chain++; combo++; setMult(multOf(chain));
       var fv = eff.fever > 0, pts = (b.d.hp ? 250 : b.d.fx ? 300 : 100) * mult * (fv ? 2 : 1);
       addScore(pts, cx, b.y, fv ? RAIN[combo % RAIN.length] : b.c);
-      S.brick(chain); burst(cx, cy, b.c, mob ? 14 : 20); ring(cx, cy, b.c, mob ? 48 : 64);
-      freeze = Math.max(freeze, 0.026 + Math.min(0.04, chain * 0.003)); shake(1.5 + Math.min(4, chain * 0.25));
-      if (b.el.animate) b.el.animate([{ transform: 'scale(1)', filter: 'brightness(1)', opacity: 1 }, { transform: 'scale(1.22)', filter: 'brightness(4)', opacity: 1, offset: 0.3 }, { transform: 'scale(.3)', filter: 'brightness(2)', opacity: 0 }], { duration: 260, fill: 'forwards' });
+      if (tAll - lastBrickSnd > 0.035) { lastBrickSnd = tAll; S.brick(chain); } burst(cx, cy, b.c, mob ? 14 : 20); ring(cx, cy, b.c, mob ? 48 : 64);
+      hitStop(0.026 + Math.min(0.04, chain * 0.003)); shake(1.5 + Math.min(4, chain * 0.25));
+      if (b.el.animate) b.el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.18)', opacity: 1, offset: 0.3 }, { transform: 'scale(.3)', opacity: 0 }], { duration: 260, fill: 'forwards' });   // 합성만 쓰는 속성(transform·opacity)만 — 여러 장 동시에 깨져도 가볍게
       setTimeout(function () { b.el.remove(); }, 270);
       if (b.d.href) { var g = document.createElement('a'); g.className = 'bg-g'; g.href = pre + b.d.href; g.innerHTML = (mob && b.d.m ? b.d.m : b.d.t) + ' <span>→</span>'; floor.appendChild(g); b.ghost = g; layout(); setTimeout(function () { g.classList.add('on'); }, 260); }
       var nl = Math.min(4, Math.floor((speedMul - 1) / 0.12 + 1e-6)); speedMul = Math.min(1.55, speedMul + 0.0095);
@@ -514,7 +516,6 @@
     // ---- 물리 ----
     function step(dt) {
       if (mode === 'intro') return;
-      padX += (padTarget - padX) * Math.min(1, dt * 20); padX = Math.max(padW / 2, Math.min(W - padW / 2, padX)); putPad();
       var slowK = eff.slow > 0 ? 0.68 : 1;
       for (var i = balls.length - 1; i >= 0; i--) {
         var b = balls[i];
@@ -548,9 +549,18 @@
         putBall(b); b.hist.push([b.x, b.y]); if (b.hist.length > 30) b.hist.shift();
       }
     }
+    // 바는 히트스톱 중에도 항상 따라옴 (멈칫은 공에만)
+    function movePad(dt) {
+      if (mode === 'intro') return;
+      padX += (padTarget - padX) * Math.min(1, dt * 20); padX = Math.max(padW / 2, Math.min(W - padW / 2, padX)); putPad();
+      balls.forEach(function (b) { if (b.onPad) { b.x = padX; b.y = padY() - R; putBall(b); } });
+    }
+    // 한꺼번에 깨질 때 연출이 겹겹이 쌓이지 않게 간격을 둠
+    var lastStop = -9, lastShake = -9, lastBrickSnd = -9, gainAcc = 0, gainEl = null, gainT = -9;
+    function hitStop(t) { if (tAll - lastStop < 0.2) return; lastStop = tAll; freeze = Math.max(freeze, t); }
     function loop(now) {
       var dt = Math.min(0.033, (now - last) / 1000); last = now;
-      if (!document.hidden) { if (freeze > 0) freeze -= dt; else step(dt * tScale); timers(dt); draw(dt); }
+      if (!document.hidden) { movePad(dt); if (freeze > 0) freeze -= dt; else step(dt * tScale); timers(dt); draw(dt); }
       raf = requestAnimationFrame(loop);
     }
 
