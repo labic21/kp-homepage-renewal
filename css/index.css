@@ -281,3 +281,6 @@
 
 /* 모바일 첫 화면: 가장 긴 줄(서비스로 완성하는)이 좌우 여백 20px 안에 들어오게 54px 상한으로 폭에 맞춤 */
 @media (max-width:640px){.f-h1{font-size:min(54px,calc((100vw - 40px) * .148))!important}}
+
+/* 받침이 둥글거나 네모난 글자(폼·징)로 끝나는 줄은 점이 떠 보여서 광학 보정으로 살짝 내림 */
+.sx-d.lo{position:relative;top:.045em}
