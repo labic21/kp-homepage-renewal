@@ -153,7 +153,9 @@
     var m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(m);
     var mb = m.getBoundingClientRect(), eb = el.getBoundingClientRect(); el.removeChild(m);
     var X = function (v) { return eb.left + sx() + (v - pad) / K; }, Y = function (v) { return mb.top + sy() + (v - base) / K; };
-    return { l: X(l), r: X(r + 1), t: Y(t), b: Y(b + 1), cx: X((l + r + 1) / 2) };
+    var rowL = function (yp) { var ry = Math.round(base + (yp - mb.top - sy()) * K); if (ry < 0 || ry >= H) return null; var a = -1; for (var q = 0; q < W; q++) if (d[(ry * W + q) * 4 + 3] > 110) { a = q; break; } return a < 0 ? null : X(a); };
+    var rowR = function (yp) { var ry = Math.round(base + (yp - mb.top - sy()) * K); if (ry < 0 || ry >= H) return null; var a = -1; for (var q = W - 1; q >= 0; q--) if (d[(ry * W + q) * 4 + 3] > 110) { a = q + 1; break; } return a < 0 ? null : X(a); };
+    return { l: X(l), r: X(r + 1), t: Y(t), b: Y(b + 1), cx: X((l + r + 1) / 2), rowL: rowL, rowR: rowR };
   }
   function wrapIn(h1, ch, nth) {
     var cnt = 0, out = null;
@@ -168,7 +170,10 @@
     var floorEl = document.querySelector('.p-bar'), cs = getComputedStyle(h1), em = parseFloat(cs.fontSize);
     var C = {}; ['직', '접', '만', '해', '온', '스'].forEach(function (ch) { C[ch] = wrapIn(h1, ch, 0); });
     if (!floorEl || Object.keys(C).some(function (k) { return !C[k]; })) return finish();
+    Object.keys(C).forEach(function (k) { C[k].style.display = 'inline-block'; });   // 부딪힐 때 글자가 살짝 밀리게 (transform 적용용)
     var I = {}; Object.keys(C).forEach(function (k) { I[k] = inkOf(C[k], k, cs); });
+    var nudge = function (ch, dx, dy) { if (C[ch].animate) C[ch].animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: 0.25 }, { transform: 'translate(0,0)' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
+    var NUD = Math.max(1, em * 0.025);
     var db = dot.getBoundingClientRect(), D = db.width, R = D / 2, tx = db.left + sx() + R, ty = db.top + sy() + R;
     var floorY = floorEl.getBoundingClientRect().top + sy() - R;
     // 공
@@ -186,34 +191,41 @@
     var g = 22 * em, segs = [];
     var squashV = function (tt) { var s = Math.max(0, 1 - tt / 0.08) * 0.28; return [1 + s, 1 - s]; };
     // 포물선: A → B, 더 높은 쪽보다 hA만큼 위가 꼭짓점 (중력 g로 시간 계산)
-    var arc = function (A, B, hA, hitStart) {
+    var arc = function (A, B, hA, hitStart, onCh) {
       var apex = Math.min(A[1], B[1]) - hA, v0 = Math.sqrt(2 * g * Math.max(0.5, A[1] - apex)), t1 = v0 / g, t2 = Math.sqrt(2 * Math.max(0.5, B[1] - apex) / g), d = t1 + t2;
-      segs.push({ d: d, f: function (t) { var tt = t * d, x = A[0] + (B[0] - A[0]) * t, y = A[1] - v0 * tt + 0.5 * g * tt * tt, k = hitStart ? squashV(tt) : [1, 1];
+      var fired = false;
+      segs.push({ d: d, f: function (t) { if (onCh && !fired) { fired = true; nudge(onCh, 0, NUD); } var tt = t * d, x = A[0] + (B[0] - A[0]) * t, y = A[1] - v0 * tt + 0.5 * g * tt * tt, k = hitStart ? squashV(tt) : [1, 1];
         if (!hitStart || tt > 0.08) { var v = Math.abs(-v0 + g * tt) / (g * 0.35), st = 1 + 0.12 * Math.min(1, v); k = [1 / st, st]; }
         put(x, y, k[0], k[1]); } });
     };
-    // 틈 통과: 위에서 아래로 내려가며 양쪽 벽(실제 글자 획 가장자리)에 퉁퉁퉁
+    // 틈 통과: 실제 획 가장자리에 정확히 닿으며 좌우 벽에 퉁퉁퉁 — 일정한 빠른 속도로 벽까지 가서 탁 반사, 닿은 글자는 살짝 밀림
     var gap = function (Lch, Rch, yIn, yOut, dur) {
-      var wl = I[Lch].r + R, wr = I[Rch].l - R, w = wr - wl, hits = 3, dist = (hits + 0.5) * Math.max(0, w);
+      var Y = function (t) { return yIn + (yOut - yIn) * (0.3 * t + 0.7 * t * t); };   // 점점 빨라지는 낙하
+      var wallL = function (y) { var e = I[Lch].rowR(y); return (e === null ? I[Lch].r : e) + R; };    // 왼쪽 글자 오른쪽 가장자리
+      var wallR = function (y) { var e = I[Rch].rowL(y); return (e === null ? I[Rch].l : e) - R; };    // 오른쪽 글자 왼쪽 가장자리
+      var hitsT = [0.22, 0.5, 0.76], side = [1, 0, 1];   // 오른쪽 벽 → 왼쪽 벽 → 오른쪽 벽
+      var pts = [{ t: 0, x: wallL(Y(0)) }]; hitsT.forEach(function (ht, k) { var y = Y(ht), xl = wallL(y), xr = wallR(y); pts.push({ t: ht, x: xr < xl ? (xl + xr) / 2 : (side[k] ? xr : xl), hit: side[k] ? Rch : Lch, dir: side[k] ? 1 : -1 }); });
+      var yEnd = Y(1), mid = (wallL(yEnd) + wallR(yEnd)) / 2; pts.push({ t: 1, x: mid });
+      var fired = {};
       segs.push({ d: dur, f: function (t) {
-        var u = Math.pow(t, 1.5), y = yIn + (yOut - yIn) * u, x, kx = 1, ky = 1, org = '50% 50%';
-        if (w < 1) x = (I[Lch].r + I[Rch].l) / 2;
-        else { var s = dist * t, k = Math.floor(s / w), rem = s - k * w; x = (k % 2 === 0) ? wl + rem : wr - rem;
-          var near = Math.min(rem, w - rem); if (k >= 1 || rem > w * 0.5) { var q = Math.max(0, 1 - (near / w) / 0.18) * 0.3; kx = 1 - q; ky = 1 + q * 0.7; org = (rem < w * 0.5) === (k % 2 === 0) ? '0 50%' : '100% 50%'; } }
+        var k = 0; while (k < pts.length - 2 && t > pts[k + 1].t) k++;
+        var a = pts[k], b = pts[k + 1], u = (t - a.t) / Math.max(1e-4, b.t - a.t), x = a.x + (b.x - a.x) * u, y = Y(t), kx = 1, ky = 1, org = '50% 50%';
+        [a, b].forEach(function (p) { if (!p.hit) return; var dt = Math.abs(t - p.t) * dur; if (dt < 0.06) { var q = (1 - dt / 0.06) * 0.34; kx = 1 - q; ky = 1 + q * 0.6; org = p.dir > 0 ? '100% 50%' : '0 50%'; }
+          if (t >= p.t && !fired[p.t]) { fired[p.t] = 1; nudge(p.hit, p.dir * NUD, 0); } });
         put(x, y, kx, ky, org); } });
-      return [(wl + wr) / 2 + Math.max(0, w) * 0.5, yOut];
+      return [mid, yEnd];
     };
     var top = function (ch) { return [I[ch].cx, I[ch].t - R]; };
     var gap1Top = Math.min(I['접'].t, I['만'].t) + R, gap1Bot = Math.max(I['접'].b, I['만'].b) - R;
     var gap2Top = Math.min(I['해'].t, I['온'].t) + R, gap2Bot = Math.max(I['해'].b, I['온'].b) - R;
     var P0 = [I['직'].l - 1.6 * em, I['직'].t - 1.7 * em];
     arc(P0, top('직'), 0.15 * em, false);                                   // 왼쪽 위에서 날아듦
-    arc(top('직'), top('접'), 0.38 * em, true);                             // '직' 위에서 톡
-    arc(top('접'), [I['접'].r + R, gap1Top], 0.28 * em, true);             // '접' 위에서 톡 → 틈으로
-    var out1 = gap('접', '만', gap1Top, gap1Bot, 0.62);                      // 퉁퉁퉁
+    arc(top('직'), top('접'), 0.38 * em, true, '직');                             // '직' 위에서 톡
+    arc(top('접'), [I['접'].r + R, gap1Top], 0.28 * em, true, '접');             // '접' 위에서 톡 → 틈으로
+    var out1 = gap('접', '만', gap1Top, gap1Bot, 0.5);                      // 퉁퉁퉁
     arc(out1, top('해'), 0.05 * em, false);                                 // 빠져나와 '해' 위로
-    arc(top('해'), [I['해'].r + R, gap2Top], 0.3 * em, true);              // '해' 위에서 톡 → 틈으로
-    var out2 = gap('해', '온', gap2Top, gap2Bot, 0.62);                      // 퉁퉁퉁
+    arc(top('해'), [I['해'].r + R, gap2Top], 0.3 * em, true, '해');              // '해' 위에서 톡 → 틈으로
+    var out2 = gap('해', '온', gap2Top, gap2Bot, 0.5);                      // 퉁퉁퉁
     var sxEnd = I['스'].cx, f1 = [out2[0] + D * 0.8, floorY], f3 = [sxEnd - 0.15 * em, floorY], f2 = [f1[0] + (f3[0] - f1[0]) * 0.55, floorY];
     arc(out2, f1, 0.02 * em, false);                                         // 바닥으로 낙하
     arc(f1, f2, 0.5 * em, true);                                             // 통
