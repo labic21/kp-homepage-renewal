@@ -19,8 +19,9 @@
   .sx-tint{background:linear-gradient(90deg,rgba(246,247,249,.8) 0%,rgba(246,247,249,.6) 36%,rgba(246,247,249,0) 60%),linear-gradient(0deg,rgba(246,247,249,.9) 0%,rgba(246,247,249,0) 24%)!important}
 }
 
-/* 모바일: 02·03은 하단을 블러로 늘린 세로형 이미지로 교체해 아래가 잘려 보이지 않게 */
+/* 모바일: 02·03·04는 하단을 블러로 늘린 세로형 이미지로 교체해 아래가 잘려 보이지 않게 */
 @media (max-width:640px){
   .sx-sc[data-k="1"]{background-image:url(../assets/main_02_rcs_m.jpg)!important;background-size:100% auto;background-position:50% 0}
   .sx-sc[data-k="2"]{background-image:url(../assets/main_03_ota_m.jpg)!important;background-size:100% auto;background-position:50% 0}
+  .sx-sc[data-k="3"]{background-image:url(../assets/main_04_dms_m.jpg)!important;height:104vw;background-size:100% auto;background-position:50% 0}
 }
