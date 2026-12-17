@@ -108,7 +108,7 @@
     var pre = /\/f-[a-z0-9]+\.html$/.test(location.pathname) || /f-404\.html/.test(location.pathname) ? 'f-' : '';
     var mob = window.innerWidth <= 640;
     // 벽돌 사이·위쪽에 공이 지나갈 틈을 둠 (틈으로 파고들면 위에서 와르르)
-    var COLS = mob ? 6 : 8, GAP = mob ? 17 : 30, GAPY = mob ? 15 : 22, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 54 : 84;
+    var COLS = mob ? 6 : 8, GAP = mob ? 17 : 30, GAPY = mob ? 15 : 22, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 54 : 84, CEIL0 = CEIL, GAPY0 = GAPY;
     var st = document.createElement('style');
     var GT = 'background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 36%,#BDEBFA 60%,#DDF3FB 100%);-webkit-background-clip:text;background-clip:text;color:transparent';
     var GB = 'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 45%,#FFFFFF 56%,#FFFFFF 100%)';
@@ -180,8 +180,14 @@
     function fitH() {
       // 보이는 화면 높이에 맞춤 (모바일은 아래 버튼 자리를 빼지 않음 — 바가 먼저 보여야 함)
       var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-      var top = floor.getBoundingClientRect().top + window.scrollY, act = document.querySelector('.nf-a'), ah = mob ? 12 : (act ? act.offsetHeight + 26 : 60) + 26;
-      var need = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY) + (mob ? 140 : 170);
+      var top = floor.getBoundingClientRect().top + window.scrollY, act = document.querySelector('.nf-a'), ah = mob ? 20 : 34;   // 아래 버튼 자리는 빼지 않고, 테두리 전구(판 밖 9~16px + 빛망울)까지만 여유
+      // 화면이 낮으면(노트북) 위쪽 공간·줄 간격·바 위 공간을 조금씩 줄여서 테두리까지 한 화면에 들어오게
+      var rowsN = Math.ceil(LIST.length / COLS), PLAY0 = mob ? 140 : 145, avail = vh - top - ah;
+      CEIL = CEIL0; GAPY = GAPY0; var PLAY = PLAY0, over0 = TOP + CEIL + rowsN * (BH + GAPY) + PLAY - avail;
+      if (over0 > 0) { var cc = Math.min(over0, CEIL0 - (mob ? 40 : 54)); CEIL -= cc; over0 -= cc;
+        if (over0 > 0) { var gy = Math.min(Math.ceil(over0 / rowsN), GAPY0 - (mob ? 12 : 16)); GAPY -= gy; over0 -= gy * rowsN; }
+        if (over0 > 0) PLAY -= Math.min(over0, 20); }
+      var need = TOP + CEIL + rowsN * (BH + GAPY) + PLAY;
       floor.style.setProperty('height', Math.max(need, Math.min(mob ? 700 : 760, vh - top - ah)) + 'px', 'important');
     }
     fitH();
@@ -610,10 +616,11 @@
     build(); drawLives(); layout(); padX = padTarget = W / 2; putPad(); say('');
     // 화면이 낮으면(인앱 브라우저 등) 판 바닥(바)이 보이도록 스크롤을 맞춤
     function showFloor(smooth) {
-      var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight, fb = floor.getBoundingClientRect().bottom, over = fb + (mob ? 10 : 16) - vh;
+      var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight, fb = floor.getBoundingClientRect().bottom, over = fb + (mob ? 20 : 34) - vh;
       if (over > 1) window.scrollTo({ top: window.scrollY + over, behavior: smooth ? 'smooth' : 'auto' });
     }
-    showFloor(false); setTimeout(function () { showFloor(true); }, 400);
+    var refit = function () { fitH(); layout(); placeSlot(); showFloor(true); };   // 글꼴·헤더가 늦게 자리 잡아도 다시 맞춤
+    showFloor(false); setTimeout(refit, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { fitH(); layout(); placeSlot(); showFloor(true); });
     last = performance.now(); raf = requestAnimationFrame(loop);
     var s0 = slotLocal(), intro = mkBall(s0.x, s0.y, 0, 0); putBall(intro);
