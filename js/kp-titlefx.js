@@ -251,11 +251,17 @@
     if (finished) return;
     var h1 = document.querySelector(MODE === 'insight' ? 'h1.i-h1' : 'h1.p-h1'), dot = h1 && h1.querySelector(':scope > i');
     if (!h1 || !dot) return finish();
+    var shown = function () { return h1.getClientRects().length > 0 && h1.getBoundingClientRect().height > 0; };
+    if (!shown()) return finish();                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
     root.classList.remove('kpl-wait');                // 대기 축소(scale .55)를 풀고 재야 정확 (점은 kpx-wait로 숨김)
     var abort; try { abort = MODE === 'insight' ? insight(h1, dot) : portfolio(h1, dot); } catch (e) { finish(); return; }
     if (typeof abort === 'function') {
       window.addEventListener('resize', abort, { once: true });
       document.addEventListener('visibilitychange', function () { if (document.hidden) abort(); }, { once: true });
+      // 목록에서 썸네일을 눌러 상세로 넘어가면(제목이 가려지거나 주소가 바뀌면) 공을 바로 치움
+      var stopped = false, stopAll = function () { if (stopped) return; stopped = true; clearInterval(watch); abort(); };
+      window.addEventListener('hashchange', stopAll, { once: true }); window.addEventListener('popstate', stopAll, { once: true });
+      var watch = setInterval(function () { if (finished) { clearInterval(watch); return; } if (!shown()) stopAll(); }, 80);
     }
   }
   var go = function () { setTimeout(run, MODE === 'insight' ? 1150 : 1050); };     // 타이틀 등장(1s)이 끝난 뒤

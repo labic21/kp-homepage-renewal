@@ -322,4 +322,4 @@
 .f-cta.s:hover,.ct-ghost:hover{border-color:#0B0F1A;background:#fff}
 
 /* 시안 안내: 폼은 실제 전송되지 않음 */
-.ct-demo{position:relative;margin:18px 0 0;padding-left:14px;font-size:13px;line-height:1.6;color:#6B7385;word-break:keep-all}.ct-demo::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:#13B5EA}.ct-demo a{color:#2A3140;text-decoration:underline;text-underline-offset:3px}.ct-demo a:hover{color:#0B0F1A}
+
