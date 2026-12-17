@@ -87,7 +87,7 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
     this.onFontDone = () => { if (!this.playing) return; if (this.t0 && Date.now() - this.t0 < 2100) this.setLine(true); else this.setLine(false); };
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', this.onFontDone);
     const r0 = root();
-    if (window.IntersectionObserver && r0) { this.io = new IntersectionObserver((es) => { const v = es.some((e) => e.isIntersecting && e.intersectionRatio > 0.35); if (v && !inV) { inV = true; tryPlay(); } else if (!v && inV) { inV = false; this.playing = false; this.reset(); } }, { threshold: [0, 0.35, 0.6] }); this.io.observe(r0); } else { inV = true; }
+    if (window.IntersectionObserver && r0) { this.io = new IntersectionObserver((es) => { const v = es.some((e) => e.isIntersecting && e.intersectionRatio > 0.35); if (v && !inV) { inV = true; tryPlay(); } else if (!v && inV) { inV = false; if ((window.__sxP || 0) > 0.02) return; /* 스토리를 지나 아래로 내려갈 땐 첫 화면을 되감지 않음 (버튼·하단줄 위치 고정) */ this.playing = false; this.reset(); } }, { threshold: [0, 0.35, 0.6] }); this.io.observe(r0); } else { inV = true; }
     this.onVis = () => { if (document.visibilityState === 'hidden') { this.playing = false; this.reset(); } else tryPlay(); };
     document.addEventListener('visibilitychange', this.onVis);
     this.onEnter = () => { if (window.__sxP > 0.02) return; if (this.t0 && Date.now() - this.t0 > 6500) this.play(); };

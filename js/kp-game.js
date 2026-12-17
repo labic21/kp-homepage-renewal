@@ -19,10 +19,10 @@
     'a.kpg-logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
     '.kpg-ov{position:fixed;inset:0;z-index:99990;background:#0B0F1A;opacity:0;transition:opacity .28s ease}' +
     '.kpg-ov.on{opacity:1}.kpg-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0B0F1A}' +
-    '.kpg-x{position:absolute;top:18px;right:18px;z-index:2;width:64px;height:64px;border:1.5px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:none;transition:background-color .25s ease,color .25s ease,transform .2s ease}' +
+    '.kpg-x{position:absolute;top:24px;right:40px;z-index:2;width:64px;height:64px;border:1.5px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:none;transition:background-color .25s ease,color .25s ease,transform .2s ease}' +
     '.kpg-x:hover{background:#13B5EA;color:#0B0F1A;transform:rotate(90deg)}.kpg-x:focus-visible{outline:3px solid #13B5EA;outline-offset:3px}' +
     '.kpg-x span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 11px/1 "Pretendard",system-ui,sans-serif;color:rgba(255,255,255,.7);white-space:nowrap}' +
-    '@media (max-width:640px){.kpg-x{top:12px;right:12px;width:56px;height:56px}}' +
+    '@media (max-width:640px){.kpg-x{top:12px;right:16px;width:56px;height:56px}}' +
     'html.kpg-lock,html.kpg-lock body{overflow:hidden}';
   document.head.appendChild(css);
 
@@ -44,10 +44,13 @@
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov) close(); });
   window.addEventListener('message', function (e) { if (e.data && e.data.kpGameExit) close(); });
 
-  function attach() {
-    var img = document.querySelector('.f-top-l img[alt="KnowledgePoint"]'), a = img && img.closest('a');
-    if (!img || !a) return;
-    if (a.querySelector('.kpg-hot')) return;
+  // 로고가 여러 개일 수 있음 (메인은 스크롤하면 복제된 상단바가 나옴) → 모든 로고에 붙임
+  function attachAll() { [].forEach.call(document.querySelectorAll('.f-top-l img[alt="KnowledgePoint"]'), attach); }
+  function attach(img) {
+    var a = img && img.closest('a');
+    if (!img || !a || a.__kpg) return;
+    var old = a.querySelector('.kpg-hot'); if (old) old.remove();   // 복제돼 온 빈 핫스팟(이벤트 없음)은 지우고 새로
+    a.__kpg = true;
     a.classList.add('kpg-logo'); a.style.position = 'relative';
     var hot = document.createElement('span'); hot.className = 'kpg-hot'; hot.setAttribute('role', 'button'); hot.setAttribute('aria-label', '숨은 게임 시작'); hot.tabIndex = 0;
     hot.innerHTML = '<span class="kpg-tip"><b>●</b> Game start?</span>';
@@ -57,7 +60,7 @@
       hot.style.width = hot.style.height = s + 'px'; hot.style.left = (img.offsetLeft + cx - s / 2) + 'px'; hot.style.top = (img.offsetTop + cy - s / 2) + 'px';
       tip.style.top = (h - (cy - s / 2) + 10) + 'px';   // 안내는 로고 글자를 가리지 않게 로고 아래로
     };
-    place(); if (!img.complete) img.addEventListener('load', place); window.addEventListener('resize', place);
+    place(); if (!img.complete) img.addEventListener('load', place); a.addEventListener('mouseenter', place); a.addEventListener('touchstart', place, { passive: true }); window.addEventListener('resize', place);
     var fine = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
     // PC: 클릭 → 게임 (홈 이동 막음)
     hot.addEventListener('click', function (e) { if (hot.__fromTouch) { hot.__fromTouch = false; return; } if (!fine) return; e.preventDefault(); e.stopPropagation(); open(); });
@@ -71,6 +74,7 @@
     hot.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     a.addEventListener('click', function (e) { if (fired) { e.preventDefault(); fired = false; } }, true);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach); else attach();
-  var tries = 0, poll = setInterval(function () { attach(); if (document.querySelector('.kpg-hot') || ++tries > 40) clearInterval(poll); }, 150);   // 늦게 그려지는 헤더 대비
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachAll); else attachAll();
+  var tries = 0, poll = setInterval(function () { attachAll(); if (++tries > 40) clearInterval(poll); }, 150);   // 늦게 그려지는 헤더 대비
+  if (window.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { attachAll(); break; } }).observe(document.body || document.documentElement, { childList: true, subtree: false });
 })();

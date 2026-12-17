@@ -213,7 +213,7 @@
       var band = function (fn, y, pick) { var best = null; for (var yy = y - R; yy <= y + R; yy += 1) { var e = fn(yy); if (e !== null) best = best === null ? e : pick(best, e); } return best; };
       var wallL = function (y) { var e = band(I[Lch].rowR, y, Math.max); e = e === null ? I[Lch].r : Math.max(e, I[Lch].r - LIM); return e + R; };   // 왼쪽 글자 오른쪽 가장자리
       var wallR = function (y) { var e = band(I[Rch].rowL, y, Math.min); e = e === null ? I[Rch].l : Math.min(e, I[Rch].l + LIM); return e - R; };   // 오른쪽 글자 왼쪽 가장자리
-      var hitsT = [0.22, 0.5, 0.76], side = [1, 0, 1];   // 오른쪽 벽 → 왼쪽 벽 → 오른쪽 벽
+      var NH = 6, hitsT = [], side = []; for (var hi = 0; hi < NH; hi++) { hitsT.push(0.1 + 0.8 * hi / (NH - 1)); side.push(hi % 2 ? 0 : 1); }   // 좌우 벽을 6번, 짧은 간격으로 탁탁탁 (긴장감)
       var pts = [{ t: 0, x: wallL(Y(0)) }]; hitsT.forEach(function (ht, k) { var y = Y(ht), xl = wallL(y), xr = wallR(y); pts.push({ t: ht, x: xr < xl ? (xl + xr) / 2 : (side[k] ? xr : xl), hit: side[k] ? Rch : Lch, dir: side[k] ? 1 : -1 }); });
       var yEnd = Y(1), mid = (wallL(yEnd) + wallR(yEnd)) / 2; pts.push({ t: 1, x: mid });
       var fired = {};
@@ -232,10 +232,10 @@
     arc(P0, top('직'), 0.15 * em, false);                                   // 왼쪽 위에서 날아듦
     arc(top('직'), top('접'), 0.38 * em, true, '직');                             // '직' 위에서 톡
     arc(top('접'), [I['접'].r + R, gap1Top], 0.28 * em, true, '접');             // '접' 위에서 톡 → 틈으로
-    var out1 = gap('접', '만', gap1Top, gap1Bot, 0.5);                      // 퉁퉁퉁
+    var out1 = gap('접', '만', gap1Top, gap1Bot, 0.6);                      // 퉁퉁퉁
     arc(out1, top('해'), 0.05 * em, false);                                 // 빠져나와 '해' 위로
     arc(top('해'), [I['해'].r + R, gap2Top], 0.3 * em, true, '해');              // '해' 위에서 톡 → 틈으로
-    var out2 = gap('해', '온', gap2Top, gap2Bot, 0.5);                      // 퉁퉁퉁
+    var out2 = gap('해', '온', gap2Top, gap2Bot, 0.6);                      // 퉁퉁퉁
     var sxEnd = I['스'].cx, f1 = [out2[0] + D * 0.8, floorY], f3 = [sxEnd - 0.15 * em, floorY], f2 = [f1[0] + (f3[0] - f1[0]) * 0.55, floorY];
     arc(out2, f1, 0.02 * em, false);                                         // 바닥으로 낙하
     arc(f1, f2, 0.5 * em, true);                                             // 통

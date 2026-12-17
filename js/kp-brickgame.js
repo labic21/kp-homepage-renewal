@@ -156,6 +156,7 @@
       '.bg-g{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;border:1px dashed rgba(19,181,234,.4);border-radius:6px;color:' + GL + ';font:600 ' + (mob ? 10 : 12.5) + 'px/1 Pretendard,system-ui,sans-serif;text-decoration:none;white-space:nowrap;opacity:0;transition:opacity .4s,background-color .2s,color .2s;z-index:1}' +
       '.bg-g.on{opacity:1}.bg-g:hover{color:#0B0F1A;background:' + GB + ';border-style:solid;border-color:#FFFFFF}' +
       // 바 · 공
+      '.bg-logo{position:absolute;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;filter:brightness(0) invert(1);opacity:.06;-webkit-user-drag:none;user-select:none}' +
       '.bg-line{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(19,181,234,.3),transparent)}' +
       '.bg-pad{position:absolute;left:0;bottom:0;height:4px;background:' + GB + ';border-radius:3px;box-shadow:0 0 14px rgba(19,181,234,.6);will-change:transform,width;z-index:3;transition:width .25s cubic-bezier(.3,.7,.3,1),box-shadow .25s}' +
       '.bg-pad.wide{box-shadow:0 0 22px rgba(255,255,255,.95)}.bg-pad.hitf{background:#FFFFFF}' +
@@ -230,6 +231,8 @@
     var flash = document.createElement('div'); flash.className = 'bg-fl'; document.body.appendChild(flash);
     var hb = document.createElement('div'); hb.className = 'bg-hb'; document.body.appendChild(hb);
     var lineEl = document.createElement('div'); lineEl.className = 'bg-line'; floor.appendChild(lineEl);
+    // 벽돌 뒤 배경: 날리지포인트 로고(모노톤, 은은하게)
+    var bgLogo = document.createElement('img'); bgLogo.className = 'bg-logo'; bgLogo.alt = ''; bgLogo.src = logo.currentSrc || logo.src; floor.insertBefore(bgLogo, floor.firstChild);
 
     // ---- 기하 ----
     var W = 0, H = 0, bricks = [], D = mob ? 10 : Math.max(10, Math.min(13, slot.getBoundingClientRect().width - 2 || 12)), R = D / 2;
@@ -241,7 +244,7 @@
       var r = floor.getBoundingClientRect(); W = r.width; H = r.height;
       cv.style.left = cv.style.top = -M + 'px'; cv.style.width = (W + 2 * M) + 'px'; cv.style.height = (H + 2 * M) + 'px';
       cv.width = Math.round((W + 2 * M) * DPR); cv.height = Math.round((H + 2 * M) * DPR);
-      var bb = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY); msgEl.style.top = Math.round(bb + (H - bb) * 0.28) + 'px';
+      var bb = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY); bgLogo.style.width = Math.round(Math.min(W * (mob ? 0.86 : 0.56), 760)) + 'px'; bgLogo.style.top = Math.round((TOP + CEIL + bb) / 2) + 'px'; msgEl.style.top = Math.round(bb + (H - bb) * 0.28) + 'px';
       var bw = (W - GAP * (COLS - 1)) / COLS;
       bricks.forEach(function (b, i) {
         var row = Math.floor(i / COLS), col = i % COLS, c = ROWC[row % ROWC.length];
