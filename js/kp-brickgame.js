@@ -254,9 +254,36 @@
         if (b.ghost) b.ghost.style.cssText += ';left:' + b.x + 'px;top:' + b.y + 'px;width:' + bw + 'px;height:' + BH + 'px';
       });
     }
+    // 판마다 벽돌 배치 섞기: 맨 윗줄 8장(메뉴·단단한 벽돌)은 고정, 나머지 40장은 무작위
+    // 효과 벽돌은 한 줄에 최대 2장, 위아래로 붙지 않게, 피버는 맨 아랫줄 제외
+    function shuffled() {
+      var FIX = 8, head = LIST.slice(0, FIX), rest = LIST.slice(FIX), fx = rest.filter(function (d) { return d.fx; }), plain = rest.filter(function (d) { return !d.fx; });
+      var N = rest.length, rows = Math.ceil(LIST.length / COLS), rowOf = function (k) { return Math.floor((FIX + k) / COLS); }, colOf = function (k) { return (FIX + k) % COLS; };
+      var mix = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+      for (var tries = 0; tries < 300; tries++) {
+        var slots = mix(Array.from({ length: N }, function (_, k) { return k; })), pick = [], perRow = {}, ok = true;
+        var fxs = mix(fx.slice()); fxs.sort(function (a, b) { return (b.fx === 'fever') - (a.fx === 'fever'); });   // 피버 먼저 자리 잡기
+        for (var f = 0; f < fxs.length; f++) {
+          var found = -1;
+          for (var q = 0; q < slots.length; q++) { var k = slots[q], r = rowOf(k), c = colOf(k);
+            if (pick.some(function (p) { return p.k === k; })) continue;
+            if ((perRow[r] || 0) >= 2) continue;
+            if (fxs[f].fx === 'fever' && r === rows - 1) continue;
+            if (pick.some(function (p) { return colOf(p.k) === c && Math.abs(rowOf(p.k) - r) === 1; })) continue;
+            found = k; break; }
+          if (found < 0) { ok = false; break; }
+          pick.push({ k: found, d: fxs[f] }); perRow[rowOf(found)] = (perRow[rowOf(found)] || 0) + 1;
+        }
+        if (!ok) continue;
+        var out = new Array(N), pl = mix(plain.slice()); pick.forEach(function (p) { out[p.k] = p.d; });
+        for (var i = 0, j = 0; i < N; i++) if (!out[i]) out[i] = pl[j++];
+        return head.concat(out);
+      }
+      return LIST.slice();
+    }
     function build() {
       bricks.forEach(function (b) { b.el.remove(); if (b.ghost) b.ghost.remove(); }); bricks = [];
-      LIST.forEach(function (d, i) {
+      shuffled().forEach(function (d, i) {
         var el = document.createElement('div'); el.className = 'bg-b in' + (d.hp ? ' t2' : '') + (d.fx ? ' fx' : '');
         el.style.animationDelay = (Math.floor(i / COLS) * 0.07 + (i % COLS) * 0.02) + 's'; el.textContent = mob && d.m ? d.m : d.t; floor.appendChild(el);
         bricks.push({ d: d, el: el, hp: d.hp || 1, alive: true });
