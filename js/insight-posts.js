@@ -3,7 +3,7 @@ window.KP_INSIGHT_POSTS = {
   13: {
     cat: '기술 인사이트',
     date: '2026.12.18',
-    img: 'assets/portfolio_rcs.jpg',
+    img: 'assets/insight_13.jpg',
     title: '특이점은 이미 왔다, 이제 고객센터에 전화를 거는 건 AI다',
     tags: ['AI 에이전트', '특이점', '고객 채널'],
     body:
