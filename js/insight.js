@@ -15,7 +15,8 @@ class Page {
       { no: 3, cat: '고객사 구축사례', date: '2026.07.31', img: 'assets/96f1cda62e4c03b62386251526de5e0d.jpg', title: '반도체 가스 용기 추적 관리 시스템 구축기' },
       { no: 2, cat: '기술 인사이트', date: '2026.07.10', img: 'assets/fe08fe0760143b06da00a394881d4d8e.jpg', title: '펌웨어 무결성을 지키는 차량 OTA 배포 구조' },
       { no: 1, cat: '기술 인사이트', date: '2026.06.18', img: 'assets/c57a7a157cd3884a78e17c33504e7349.jpg', title: '화상회의 품질을 좌우하는 네트워크 적응 기술' }];
-    const TG = { 12: ['WebRTC', '화상수업', '대규모 트래픽'], 11: ['차량 OTA', '모빌리티', 'KT'], 10: ['AI 요약', '화상회의'], 9: ['RCS', '비즈메시지', 'KT'], 8: ['WebRTC', '화상상담'], 7: ['생성형 AI', '에듀테크'], 6: ['DMS', '운영 자동화', 'KT'], 5: ['AI 에이전트', '협업'], 4: ['RCS', 'UX'], 3: ['IoT', '추적 관리'], 2: ['차량 OTA', '보안'], 1: ['WebRTC', '네트워크'] };
+      const XP = window.KP_INSIGHT_POSTS || {}; Object.keys(XP).map(Number).sort((a, b) => b - a).forEach((n) => { if (!P.some((q) => q.no === n)) P.unshift({ no: n, cat: XP[n].cat, date: XP[n].date, img: XP[n].img, title: XP[n].title }); });
+    const TG = { 12: ['WebRTC', '화상수업', '대규모 트래픽'], 11: ['차량 OTA', '모빌리티', 'KT'], 10: ['AI 요약', '화상회의'], 9: ['RCS', '비즈메시지', 'KT'], 8: ['WebRTC', '화상상담'], 7: ['생성형 AI', '에듀테크'], 6: ['DMS', '운영 자동화', 'KT'], 5: ['AI 에이전트', '협업'], 4: ['RCS', 'UX'], 3: ['IoT', '추적 관리'], 2: ['차량 OTA', '보안'], 1: ['WebRTC', '네트워크'] }; Object.keys(XP).forEach((n) => { if (XP[n].tags) TG[n] = XP[n].tags; });
     const PER = 10;
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const app = document.getElementById('i-app'); if (!app) return;
@@ -38,6 +39,7 @@ class Page {
       app.innerHTML = '<article class="i-art"><button class="i-back" id="i-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>목록으로</button>'
         + '<div class="i-ah"><h1>' + esc(p.title) + '</h1><div class="i-tags">' + (TG[p.no] || []).map((t) => '<span>#&nbsp;' + esc(t) + '</span>').join('') + '</div>'+ '<div class="i-mt"><span class="no">NO. ' + String(p.no).padStart(2, '0') + '</span><span>' + p.cat + '</span><i></i><span>' + p.date + '</span></div></div>'
         + '<div class="i-ab"><img src="' + p.img + '" alt="">'
+        + (XP[p.no] && XP[p.no].body ? XP[p.no].body : ''
         + '<p>날리지포인트는 통신 · 영상 · 모빌리티 영역에서 대고객 서비스를 설계하고 운영해 왔습니다. 이 글에서는 프로젝트를 진행하며 마주한 문제와, 이를 해결하기 위해 선택한 기술적 접근을 정리합니다. 수치와 구조는 실제 운영 환경을 기준으로 하되, 고객사 보안 정책에 따라 일부 내용은 일반화해 소개합니다.</p>'
         + '<p>서비스 규모가 커질수록 안정성과 사용자 경험 사이의 균형이 중요해집니다. 우리는 실제 운영 데이터를 기준으로 구조를 단순하게 유지하고, 필요한 곳에만 AI와 자동화를 더하는 방식을 택했습니다. 기능을 늘리기보다 장애가 나지 않는 구조를 먼저 만들고, 그 위에 사용자가 체감하는 개선을 하나씩 쌓아 올렸습니다.</p>'
         + '<h2>문제 정의: 무엇이 병목이었나</h2>'
@@ -50,7 +52,7 @@ class Page {
         + '<h2>결과와 다음 단계</h2>'
         + '<p>전환 이후 피크 시간대 접속 실패율과 첫 연결 시간이 눈에 띄게 줄었고, 장애가 발생해도 영향 범위가 한 구간 안에서 멈추게 됐습니다. 운영팀은 같은 인력으로 더 많은 서비스를 안정적으로 관리할 수 있게 됐고, 고객사는 신규 기능을 더 빠른 주기로 배포할 수 있는 기반을 갖추게 됐습니다.</p>'
         + '<p>날리지포인트는 이 경험을 바탕으로 영상, 메시징, 모빌리티 서비스 전반에 같은 운영 원칙을 적용하고 있습니다. 앞으로는 축적된 운영 데이터를 활용해 장애를 미리 예측하고, 상담 · 요약 · 업무 자동화를 돕는 AI 에이전트로 서비스 운영의 다음 단계를 준비하고 있습니다.</p>'
-        + '<p>자세한 구축 사례와 도입 문의는 아래 문의하기를 통해 남겨 주세요. 담당자가 영업일 기준 1일 안에 회신드립니다.</p>'
+        + '<p>자세한 구축 사례와 도입 문의는 아래 문의하기를 통해 남겨 주세요. 담당자가 영업일 기준 1일 안에 회신드립니다.</p>')
         + '</div>'
         + '<div class="i-pn"><button id="i-pv"' + (pv ? '' : ' disabled') + '><span class="f-mono">← Prev</span><b>' + (pv ? esc(pv.title) : '이전 글이 없습니다') + '</b></button><button id="i-ls" class="ls"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button><button id="i-nx"' + (nx ? '' : ' disabled') + '><span class="f-mono">Next →</span><b>' + (nx ? esc(nx.title) : '다음 글이 없습니다') + '</b></button></div></article>';
       const back = () => { list(); try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }; document.getElementById('i-back').onclick = back; document.getElementById('i-ls').onclick = back;

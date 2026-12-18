@@ -146,3 +146,13 @@
 .sx-fin .sx-fin-cta:hover svg,.pf-cta:hover svg{animation:none}
 .f-cta.s,.ct-ghost{transition:border-color .25s ease,background-color .25s ease}
 .f-cta.s:hover,.ct-ghost:hover{border-color:#0B0F1A;background:#fff}
+.i-art p.i-lead{font-size:19px;line-height:1.8;color:#0B0F1A;font-weight:500}
+.i-art .i-ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.i-art .i-ul li{position:relative;padding:18px 20px 18px 44px;border:1px solid rgba(11,15,26,.1);border-radius:10px;background:#fff;font-size:16px;line-height:1.75;color:#2A3140}
+.i-art .i-ul li:before{content:'';position:absolute;left:20px;top:28px;width:8px;height:8px;border-radius:50%;background:#13B5EA}
+.i-art .i-ul li b{display:block;margin-bottom:2px;font-size:17px;font-weight:700;color:#0B0F1A}
+.i-art .i-src{margin-top:64px;padding-top:24px;border-top:1px solid rgba(11,15,26,.12);font-size:13px;color:#6B7385}
+.i-art .i-src b{display:block;margin-bottom:10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.06em;color:#0B0F1A}
+.i-art .i-src ol{margin:0;padding-left:18px;display:grid;gap:6px}
+.i-art .i-src a{color:#6B7385;text-decoration:underline;text-underline-offset:3px}.i-art .i-src a:hover{color:#13B5EA}
+@media (max-width:640px){.i-art p.i-lead{font-size:16px}.i-art .i-ul li{padding:16px 16px 16px 38px;font-size:14px}.i-art .i-ul li:before{left:16px;top:25px}.i-art .i-ul li b{font-size:15px}}
