@@ -49,7 +49,7 @@ try { const pc = document.querySelector('.pwc'); if (pc) { const go = () => { pc
           + '<div class="pd-img"><img src="' + p.img + '" alt=""></div>'
           + '<div class="pd-body"><ul class="pd-info">' + (INFO[p.title] ? INFO[p.title].map((r) => '<li><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></li>').join('') : '<li><span>고객사</span><span>' + esc(p.client) + '</span></li><li><span>수행 연도</span><span>' + p.year + '</span></li>') + '</ul>'
           + '<div class="pd-txt">' + (BODY[p.title] ? BODY[p.title] : '<div class="pd-wip"><span class="f-mono">Updating</span><p>상세 내용을 업데이트 중입니다.</p></div>')
-          + '<div class="pd-tags">' + tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div></div></div>'
+          + (BODY[p.title] ? '<div class="pd-tags">' + tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>' : '') + '</div></div>'
           + '<div class="pd-pn"><button class="pv" data-go="' + pv.id + '"><img src="' + pv.img + '" alt=""><span><span class="f-mono">← Prev</span><b>' + esc(pv.title) + '</b></span></button><button class="ls" data-list><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button><button class="nx" data-go="' + nx.id + '"><span><span class="f-mono">Next →</span><b>' + esc(nx.title) + '</b></span><img src="' + nx.img + '" alt=""></button></div>';
         root.classList.remove('det'); void root.offsetWidth; root.classList.add('det');
         det.querySelectorAll('[data-list]').forEach((b) => { b.onclick = toList; });
