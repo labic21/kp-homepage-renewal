@@ -2,21 +2,9 @@
 (function () {
 class Page {
   componentDidMount() { this.navInit = () => { try { const nav = document.querySelector('.f-nav'); if (!nav) return; let ind = nav.querySelector('.f-ind'); if (!ind) { ind = document.createElement('span'); ind.className = 'f-ind'; nav.appendChild(ind); } const cur = nav.querySelector('a.cur'); const put = (a, anim) => { if (!a) { ind.style.opacity = '0'; return; } if (!anim) { const t = ind.style.transition; ind.style.transition = 'none'; ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px'; void ind.offsetWidth; ind.style.transition = t; } else { ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px'; } ind.style.opacity = '1'; }; put(cur, false); this.navOver = (e) => { const a = e.target.closest && e.target.closest('.f-nav a'); if (a) put(a, ind.style.opacity === '1'); }; this.navOut = () => put(cur, true); nav.addEventListener('mouseover', this.navOver); nav.addEventListener('mouseleave', this.navOut); this.navEl = nav; } catch (e) {} }; this.navInit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const n = document.querySelector('.f-nav a.cur'); if (n) { const i = document.querySelector('.f-ind'); if (i) { i.style.left = n.offsetLeft + 'px'; i.style.width = n.offsetWidth + 'px'; } } });
-    const P = [
-      { no: 12, cat: '고객사 구축사례', date: '2026.12.01', img: 'assets/fb56b10732fd6ecf1389438202d20de0.jpg', title: '130만 명이 쓰는 밀크T 화상수업, 대규모 접속을 견디는 구조' },
-      { no: 11, cat: '고객사 구축사례', date: '2026.11.28', img: 'assets/fe08fe0760143b06da00a394881d4d8e.jpg', title: '차량 OTA 캠페인 관리 시스템 구축기' },
-      { no: 10, cat: '기술 인사이트', date: '2026.11.25', img: 'assets/a352dc7ae30815305711ccaadefc63c3.jpg', title: '화상회의의 생산성을 높이는 AI 요약 기술 동향' },
-      { no: 9, cat: '고객사 구축사례', date: '2026.11.12', img: 'assets/16e132123c352d1d61619730fbc8582c.jpg', title: 'KT RCS 비즈메시지 플랫폼 고도화 사례' },
-      { no: 8, cat: '기술 인사이트', date: '2026.10.30', img: 'assets/3ad2a6f1eb5aaba5941e744a2dbe5b25.jpg', title: '설치 없이 URL 하나로 연결하는 WebRTC 화상상담' },
-      { no: 7, cat: '기술 인사이트', date: '2026.10.14', img: 'assets/999f24a8a51353e8f5e66fffb191eb42.jpg', title: '개인 맞춤형 교육을 위한 생성형 AI의 역할' },
-      { no: 6, cat: '고객사 구축사례', date: '2026.09.24', img: 'assets/a0f710bb70eeafcaa1527edeec239570.jpg', title: '통신 단말 원격관리(DMS) 운영 자동화 사례' },
-      { no: 5, cat: '기술 인사이트', date: '2026.09.03', img: 'assets/7fbc0018cef728cc96b8d31c100fcbdf.jpg', title: '날리지포인트가 설계하는 AI 지능형 협업 모델' },
-      { no: 4, cat: '기술 인사이트', date: '2026.08.20', img: 'assets/c57a7a157cd3884a78e17c33504e7349.jpg', title: 'RCS 시대의 브랜드 메시지 UX 설계 원칙' },
-      { no: 3, cat: '고객사 구축사례', date: '2026.07.31', img: 'assets/96f1cda62e4c03b62386251526de5e0d.jpg', title: '반도체 가스 용기 추적 관리 시스템 구축기' },
-      { no: 2, cat: '기술 인사이트', date: '2026.07.10', img: 'assets/fe08fe0760143b06da00a394881d4d8e.jpg', title: '펌웨어 무결성을 지키는 차량 OTA 배포 구조' },
-      { no: 1, cat: '기술 인사이트', date: '2026.06.18', img: 'assets/c57a7a157cd3884a78e17c33504e7349.jpg', title: '화상회의 품질을 좌우하는 네트워크 적응 기술' }];
+    const P = [];   // 예시 글 1~12 삭제 — 실제 글은 insight-posts.js
       const XP = window.KP_INSIGHT_POSTS || {}; Object.keys(XP).map(Number).sort((a, b) => b - a).forEach((n) => { if (!P.some((q) => q.no === n)) P.unshift({ no: n, cat: XP[n].cat, date: XP[n].date, img: XP[n].img, title: XP[n].title }); });
-    const TG = { 12: ['WebRTC', '화상수업', '대규모 트래픽'], 11: ['차량 OTA', '모빌리티', 'KT'], 10: ['AI 요약', '화상회의'], 9: ['RCS', '비즈메시지', 'KT'], 8: ['WebRTC', '화상상담'], 7: ['생성형 AI', '에듀테크'], 6: ['DMS', '운영 자동화', 'KT'], 5: ['AI 에이전트', '협업'], 4: ['RCS', 'UX'], 3: ['IoT', '추적 관리'], 2: ['차량 OTA', '보안'], 1: ['WebRTC', '네트워크'] }; Object.keys(XP).forEach((n) => { if (XP[n].tags) TG[n] = XP[n].tags; });
+    const TG = {}; Object.keys(XP).forEach((n) => { if (XP[n].tags) TG[n] = XP[n].tags; });
     const PER = 10;
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const app = document.getElementById('i-app'); if (!app) return;
