@@ -24,6 +24,10 @@
     if (la) la.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); exit(); }, true);
     return true;
   }
+  // 모바일 길게 누르기: 로고·벽돌 링크·이미지에서 브라우저 메뉴(열기 · 링크 복사)가 게임 위로 뜨지 않게
+  var tc = document.createElement('style'); tc.textContent = 'html.kp-game,html.kp-game *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent}html.kp-game img,html.kp-game a{-webkit-user-drag:none}'; document.head.appendChild(tc);
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);
+  document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
   window.addEventListener('hashchange', function () { if (location.hash === '#kp-exit') exit(); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') exit(); });   // 게임 안에 포커스가 있어도 Esc로 나감
   if (!apply()) { var n = 0, iv = setInterval(function () { if (apply() || ++n > 60) clearInterval(iv); }, 50); }
