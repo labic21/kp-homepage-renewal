@@ -126,3 +126,10 @@
 .sx-fin .sx-fin-cta:hover svg,.pf-cta:hover svg{animation:none}
 .f-cta.s,.ct-ghost{transition:border-color .25s ease,background-color .25s ease}
 .f-cta.s:hover,.ct-ghost:hover{border-color:#0B0F1A;background:#fff}
+
+.pd-ul{margin:0;padding:0;list-style:none}
+.pd-ul li{position:relative;padding-left:16px;font-size:15px;line-height:1.85;color:#2A3140}
+.pd-ul li:before{content:'';position:absolute;left:2px;top:.76em;width:5px;height:5px;border-radius:50%;background:#13B5EA}
+.pd-dl li+li{margin-top:12px}
+.pd-dl b{display:block;font-weight:600;color:#0B0F1A}
+.pd-dl span{display:block;color:#5A6273}
