@@ -209,10 +209,10 @@
     var gap = function (Lch, Rch, yIn, yOut, dur) {
       var Y = function (t) { return yIn + (yOut - yIn) * (0.3 * t + 0.7 * t * t); };   // 점점 빨라지는 낙하
       // 벽 = 점이 닿는 높이(±반지름) 안에서 가장 바깥 획. 글자 안쪽 오목한 틈(예: '만'의 ㅁ과 ㄴ 사이)으로는 못 들어가게 막음
-      var LIM = 0.1 * em;
+      var LIM = 0.1 * em, OV = Math.max(2, 0.1 * em);   // OV: 벽 쪽으로 더 벌려서 획에 확실히 닿게 (글자 가장자리 안티에일리어싱·밀림만큼 보정)
       var band = function (fn, y, pick) { var best = null; for (var yy = y - R; yy <= y + R; yy += 1) { var e = fn(yy); if (e !== null) best = best === null ? e : pick(best, e); } return best; };
-      var wallL = function (y) { var e = band(I[Lch].rowR, y, Math.max); e = e === null ? I[Lch].r : Math.max(e, I[Lch].r - LIM); return e + R; };   // 왼쪽 글자 오른쪽 가장자리
-      var wallR = function (y) { var e = band(I[Rch].rowL, y, Math.min); e = e === null ? I[Rch].l : Math.min(e, I[Rch].l + LIM); return e - R; };   // 오른쪽 글자 왼쪽 가장자리
+      var wallL = function (y) { var e = band(I[Lch].rowR, y, Math.max); e = e === null ? I[Lch].r : Math.max(e, I[Lch].r - LIM); return e + R - OV; };   // 왼쪽 글자 오른쪽 가장자리
+      var wallR = function (y) { var e = band(I[Rch].rowL, y, Math.min); e = e === null ? I[Rch].l : Math.min(e, I[Rch].l + LIM); return e - R + OV; };   // 오른쪽 글자 왼쪽 가장자리
       var NH = 6, hitsT = [], side = []; for (var hi = 0; hi < NH; hi++) { hitsT.push(0.1 + 0.8 * hi / (NH - 1)); side.push(hi % 2 ? 0 : 1); }   // 좌우 벽을 6번, 짧은 간격으로 탁탁탁 (긴장감)
       var pts = [{ t: 0, x: wallL(Y(0)) }]; hitsT.forEach(function (ht, k) { var y = Y(ht), xl = wallL(y), xr = wallR(y); pts.push({ t: ht, x: xr < xl ? (xl + xr) / 2 : (side[k] ? xr : xl), hit: side[k] ? Rch : Lch, dir: side[k] ? 1 : -1 }); });
       var yEnd = Y(1), mid = (wallL(yEnd) + wallR(yEnd)) / 2; pts.push({ t: 1, x: mid });
