@@ -29,7 +29,7 @@
   var ov = null;
   function open() {
     if (ov) return;
-    ov = document.createElement('div'); ov.className = 'kpg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '숨은 게임: 벽돌깨기');
+    ov = document.createElement('div'); ov.className = 'kpg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '게임: 벽돌깨기');
     ov.innerHTML = '<iframe src="' + GAME + (GAME.indexOf('?') < 0 ? '?' : '&') + 'game=1&t=' + Date.now() + '" title="벽돌깨기"></iframe>' +
       '<button class="kpg-x" type="button" aria-label="게임 나가기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>나가기</span></button>';
     document.body.appendChild(ov); document.documentElement.classList.add('kpg-lock');

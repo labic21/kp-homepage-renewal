@@ -9,13 +9,13 @@
     var sc = document.createElement('script'); sc.src = src; sc.defer = true; document.head.appendChild(sc); })();
   var exit = function () { try { parent.postMessage({ kpGameExit: 1 }, '*'); } catch (e) {} };
   var base = document.createElement('base'); base.target = '_top'; document.head.appendChild(base);   // 링크는 게임 밖에서
-  try { document.title = '숨은 게임 — 날리지포인트'; } catch (e) {}
+  try { document.title = '벽돌깨기 — 날리지포인트'; } catch (e) {}
   var done = false;
   function apply() {
     var home = document.getElementById('nf-home'), h1 = document.querySelector('.nf-h'), slot = h1 && h1.querySelector('.nf-slot');
     if (!home || !h1 || !slot) return false;
     if (done) return true; done = true;
-    var lb = h1.parentNode.querySelector('.f-mono'); if (lb) lb.innerHTML = '<span style="color:#13B5EA">GAME</span> — 숨은 벽돌깨기';
+    var lb = h1.parentNode.querySelector('.f-mono'); if (lb) lb.innerHTML = '<span style="color:#13B5EA">GAME</span> — 벽돌깨기';
     h1.style.display = 'none';   // 제목 없이 — 공은 로고의 점에서 나옴   // 한 줄 — 벽돌 놓을 자리를 넓게
     var d = document.querySelector('.nf .ct-desc'); if (d) d.innerHTML = '시안 점 벽돌에 효과가 숨어 있어요.<br>멀티볼 · 바 확장 · 슬로우 · 피버 ×2 · 보너스 +1';
     var t = home.firstChild; if (t && t.nodeType === 3) t.textContent = '그만하기'; else home.insertBefore(document.createTextNode('그만하기'), home.firstChild);
