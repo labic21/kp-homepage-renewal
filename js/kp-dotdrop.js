@@ -53,6 +53,15 @@
     var p = (sp != null ? sp : 68).toFixed(2) + '%';
     if (tg.kind === 'glyph') { if (on) tg.el.style.setProperty('background-image', 'linear-gradient(180deg,' + NAVY + ' 0,' + NAVY + ' ' + p + ',transparent ' + p + ',transparent 100%)', 'important'); else tg.el.style.removeProperty('background-image'); }
     else tg.el.style.visibility = on ? 'hidden' : '';
+    if (tg.kind === 'glyph' && glow) { glow.style.display = on ? 'none' : ''; if (!on) placeGlow(); }
+  }
+  // '?'의 시안 점도 다른 페이지 타이틀 점처럼 은은하게 발광 (글자 점 위에 같은 크기의 링을 겹침)
+  var glow = null, glowTg = null;
+  function placeGlow() { if (!glow || !glowTg) return; var D = measure(glowTg); if (!D) return; var s = (D.w + D.h) / 2; glow.style.width = glow.style.height = s + 'px'; glow.style.left = (D.cx - s / 2) + 'px'; glow.style.top = (D.cy - s / 2) + 'px'; }
+  function makeGlow(tg) {
+    glowTg = tg; var st = document.createElement('style'); st.textContent = '.kpd-glow{position:absolute;z-index:2;border-radius:50%;pointer-events:none;animation:kpdGlow 2.8s ease-out 1.2s infinite}@keyframes kpdGlow{0%{box-shadow:0 0 0 0 rgba(19,181,234,.45)}70%,100%{box-shadow:0 0 0 .5em rgba(19,181,234,0)}}@media (prefers-reduced-motion:reduce){.kpd-glow{animation:none}}'; document.head.appendChild(st);
+    glow = document.createElement('i'); glow.className = 'kpd-glow'; glow.setAttribute('aria-hidden', 'true'); glow.style.fontSize = getComputedStyle(tg.el).fontSize; document.body.appendChild(glow); placeGlow();
+    var t = 0, re = function () { clearTimeout(t); t = setTimeout(function () { glow.style.fontSize = getComputedStyle(tg.el).fontSize; placeGlow(); }, 120); }; window.addEventListener('resize', re); setTimeout(placeGlow, 600);
   }
 
 
@@ -326,7 +335,7 @@
 
   function arm() {
     var tg = findTarget(); if (!tg) return;
-    if (document.querySelector('.ct-q')) armForm();
+    if (document.querySelector('.ct-q')) { armForm(); if (tg.kind === 'glyph') makeGlow(tg); }
     tg.h1.addEventListener('dblclick', function (e) { var r = tg.el.getBoundingClientRect(); if (Math.abs(e.clientX - (r.left + r.width / 2)) < 60 && Math.abs(e.clientY - (r.top + r.height / 2)) < 70) play(); });
     var go = function () {
       var r = tg.h1.getBoundingClientRect();
