@@ -110,7 +110,7 @@
     var pre = /\/f-[a-z0-9]+\.html$/.test(location.pathname) || /f-404\.html/.test(location.pathname) ? 'f-' : '';
     var mob = window.innerWidth <= 640;
     // 벽돌 사이·위쪽에 공이 지나갈 틈을 둠 (틈으로 파고들면 위에서 와르르)
-    var COLS = mob ? 6 : 8, GAP = mob ? 17 : 30, GAPY = mob ? 15 : 22, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 54 : 84, CEIL0 = CEIL, GAPY0 = GAPY;
+    var COLS = mob ? 6 : 8, GAP = mob ? 10 : 16, GAPY = mob ? 10 : 14, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 54 : 84, CEIL0 = CEIL, GAPY0 = GAPY;
     var st = document.createElement('style');
     var GT = 'background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 36%,#BDEBFA 60%,#DDF3FB 100%);-webkit-background-clip:text;background-clip:text;color:transparent';
     var GB = 'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 45%,#FFFFFF 56%,#FFFFFF 100%)';
@@ -187,7 +187,7 @@
       var rowsN = Math.ceil(LIST.length / COLS), PLAY0 = mob ? 140 : 145, avail = vh - top - ah;
       CEIL = CEIL0; GAPY = GAPY0; var PLAY = PLAY0, over0 = TOP + CEIL + rowsN * (BH + GAPY) + PLAY - avail;
       if (over0 > 0) { var cc = Math.min(over0, CEIL0 - (mob ? 40 : 54)); CEIL -= cc; over0 -= cc;
-        if (over0 > 0) { var gy = Math.min(Math.ceil(over0 / rowsN), GAPY0 - (mob ? 12 : 16)); GAPY -= gy; over0 -= gy * rowsN; }
+        if (over0 > 0) { var gy = Math.min(Math.ceil(over0 / rowsN), Math.max(0, GAPY0 - (mob ? 8 : 10))); GAPY -= gy; over0 -= gy * rowsN; }
         if (over0 > 0) PLAY -= Math.min(over0, 20); }
       var need = TOP + CEIL + rowsN * (BH + GAPY) + PLAY;
       floor.style.setProperty('height', Math.max(need, Math.min(mob ? 700 : 760, vh - top - ah)) + 'px', 'important');
@@ -638,10 +638,14 @@
           if (b.y - R > H + 4) { gone = true; break; }
           for (var j = 0; j < bricks.length; j++) {
             var q = bricks[j]; if (!q.alive) continue;
-            var nx = Math.max(q.x, Math.min(b.x, q.x + q.w)), ny = Math.max(q.y, Math.min(b.y, q.y + q.h)), dx = b.x - nx, dy = b.y - ny;
+            // 판정 상자는 틈의 일부를 메워 공이 벽돌 사이로 빠져나가지 못하게 함 (눈에 보이는 틈은 그대로)
+            var ex = Math.max(0, (GAP - R) / 2), ey = Math.max(0, (GAPY - R) / 2), L = q.x - ex, Rt = q.x + q.w + ex, T = q.y - ey, B = q.y + q.h + ey;
+            var nx = Math.max(L, Math.min(b.x, Rt)), ny = Math.max(T, Math.min(b.y, B)), dx = b.x - nx, dy = b.y - ny;
             if (dx * dx + dy * dy > R * R) continue;
-            if (Math.abs(dx) > Math.abs(dy)) { b.vx = dx > 0 ? Math.abs(b.vx) : -Math.abs(b.vx); b.x = dx > 0 ? q.x + q.w + R : q.x - R; }
-            else { b.vy = dy > 0 ? Math.abs(b.vy) : -Math.abs(b.vy); b.y = dy > 0 ? q.y + q.h + R : q.y - R; }
+            // 직전 위치로 어느 면에 맞았는지 판단: 옆에서 왔을 때만 옆면, 모서리·겹침은 위아래로 튕김 (모서리에서 그대로 뚫고 올라가는 것 방지)
+            var px = b.x - b.vx * h, pyy = b.y - b.vy * h, fromX = px + R <= L || px - R >= Rt, fromY = pyy + R <= T || pyy - R >= B;
+            if (fromX && !fromY) { var lf = px < (L + Rt) / 2; b.vx = lf ? -Math.abs(b.vx) : Math.abs(b.vx); b.x = lf ? L - R : Rt + R; }
+            else { var up = pyy < (T + B) / 2; b.vy = up ? -Math.abs(b.vy) : Math.abs(b.vy); b.y = up ? T - R : B + R; }
             if (Math.abs(b.vy) < sp * 0.22) b.vy = (b.vy < 0 ? -1 : 1) * sp * 0.22;
             hitBrick(q, b); break;
           }
