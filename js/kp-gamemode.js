@@ -41,5 +41,5 @@
     'html.kp-game .f-stick{position:relative!important;top:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
     'html.kp-game{scrollbar-width:none}html.kp-game::-webkit-scrollbar{display:none}' +
     '@media (max-height:900px){html.kp-game .nf .ct-hd{display:none!important}}' +
-    '@media (max-width:640px){html.kp-game .nf .ct-hd{display:none!important}html.kp-game main.nf{padding-top:14px!important}html.kp-game .nf .ct-desc{font-size:13px;margin-top:8px}html.kp-game .nf-a .ct-ghost{display:none}}'; document.head.appendChild(st);   // 게임 화면은 로고(나가기)만 — 오른쪽 위는 큰 X 자리
+    '@media (max-width:640px){html.kp-game .nf .ct-hd{display:none!important}html.kp-game main.nf{padding-top:14px!important}html.kp-game .nf .ct-desc{font-size:13px;margin-top:8px}}html.kp-game .nf-a{display:none!important}'; document.head.appendChild(st);   // 아래 버튼(그만하기 · 프로젝트 문의)은 PC·모바일 모두 숨김 — 나가기 X · Esc · 로고로 닫음   // 게임 화면은 로고(나가기)만 — 오른쪽 위는 큰 X 자리
 })();
