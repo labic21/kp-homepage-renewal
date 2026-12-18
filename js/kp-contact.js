@@ -13,7 +13,7 @@
     if (ta && cnt) ta.addEventListener('input', function () { cnt.textContent = ta.value.length; });
     if (file && ft) file.addEventListener('change', function () {
       var fs = Array.prototype.slice.call(file.files || []);
-      if (!fs.length) { ft.textContent = '기획서·RFP 등 · 최대 20MB'; return; }
+      if (!fs.length) { ft.textContent = '기획서 · RFP 등 · 최대 20MB'; return; }
       var size = fs.reduce(function (a, f) { return a + f.size; }, 0);
       if (size > 20 * 1024 * 1024) { ft.textContent = '20MB를 넘었어요. 파일을 줄여주세요.'; ft.style.color = '#E5484D'; file.value = ''; return; }
       ft.style.color = '';
