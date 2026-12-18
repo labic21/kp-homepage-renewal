@@ -539,12 +539,15 @@
           addScore(1000, lx, ly - 30, '#FFFFFF'); S.bonus(k); shake(last ? 7 : 4); doFlash('#13B5EA', last ? 0.28 : 0.14, 360); bulbBoost = Math.max(bulbBoost, last ? 2.4 : 1.4);
           lb.textContent = '×' + (k + 1); lb.animate([{ transform: 'scale(1.8)', color: '#BDEBFA' }, { transform: 'scale(1)', color: '#FFFFFF' }], { duration: 380, easing: 'cubic-bezier(.3,1.6,.5,1)' });
           // 빛줄기: 터진 자리에서 점수판으로 짧게 쏘아 올림
-          var sx = ob.x, sy = cy, tx = t.left + t.width * (0.45 + k * 0.12), ty = t.top + t.height / 2, ang = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI, len = Math.hypot(tx - sx, ty - sy);
-          var beam = document.createElement('div'); beam.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;left:' + sx + 'px;top:' + (sy - 2) + 'px;width:' + len + 'px;height:4px;transform-origin:0 50%;transform:rotate(' + ang + 'deg);border-radius:4px;background:linear-gradient(90deg,rgba(19,181,234,0),#BDEBFA 70%,#FFFFFF);box-shadow:0 0 12px rgba(19,181,234,.9)';
-          document.body.appendChild(beam); beam.animate([{ clipPath: 'inset(0 100% 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.45 }, { clipPath: 'inset(0 0 0 100%)', opacity: 0.2 }], { duration: 420, easing: 'ease-out' }).onfinish = function () { beam.remove(); };
+          var sx = ob.x, sy = cy, tx = t.left + t.width * (0.45 + k * 0.12), ty = t.top + t.height / 2, ang = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI;
+          // 혜성: 작은 빛 구슬이 짧은 꼬리를 달고 점수판으로 날아감
+          var cm = document.createElement('div'), TL = 70; cm.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;left:' + sx + 'px;top:' + sy + 'px;width:0;height:0';
+          cm.innerHTML = '<i style="position:absolute;right:4px;top:-3px;width:' + TL + 'px;height:6px;border-radius:6px;background:linear-gradient(90deg,rgba(19,181,234,0),rgba(127,216,245,.75));filter:blur(1px)"></i><b style="position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFFFF,#7FD8F5 55%,#13B5EA);box-shadow:0 0 14px 4px rgba(19,181,234,.85)"></b>';
+          document.body.appendChild(cm);
+          cm.animate([{ transform: 'translate(0,0) rotate(' + ang + 'deg) scale(.6)', opacity: 0 }, { transform: 'translate(' + (tx - sx) * 0.15 + 'px,' + (ty - sy) * 0.15 + 'px) rotate(' + ang + 'deg) scale(1)', opacity: 1, offset: 0.2 }, { transform: 'translate(' + (tx - sx) + 'px,' + (ty - sy) + 'px) rotate(' + ang + 'deg) scale(.7)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).onfinish = function () { cm.remove(); };
           setTimeout(function () { if (scw.animate) scw.animate([{ transform: 'scale(' + (last ? 1.12 : 1.07) + ')' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.3,1.6,.5,1)' });
             var hf = document.createElement('div'); hf.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (tx - 40) + 'px;top:' + (ty - 40) + 'px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(19,181,234,.5) 40%,rgba(19,181,234,0) 70%)';
-            document.body.appendChild(hf); hf.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 380, easing: 'ease-out' }).onfinish = function () { hf.remove(); }; }, 170);
+            document.body.appendChild(hf); hf.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 380, easing: 'ease-out' }).onfinish = function () { hf.remove(); }; }, 300);
           if (last) setTimeout(function () { lab.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-10px)' }], { duration: 500, delay: 500, fill: 'forwards' }).onfinish = function () { lab.remove(); }; }, 0);
         }, 900 + k * gap);
       });
