@@ -156,3 +156,8 @@
 .i-art .i-src ol{margin:0;padding-left:18px;display:grid;gap:6px}
 .i-art .i-src a{color:#6B7385;text-decoration:underline;text-underline-offset:3px}.i-art .i-src a:hover{color:#13B5EA}
 @media (max-width:640px){.i-art p.i-lead{font-size:16px}.i-art .i-ul li{padding:16px 16px 16px 38px;font-size:14px}.i-art .i-ul li:before{left:16px;top:25px}.i-art .i-ul li b{font-size:15px}}
+
+/* 상단 고정바 배경을 화면 양끝까지 (콘텐츠 여백 밖도 블러) */
+html,body{overflow-x:clip}
+.i-bar{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.i-bar::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;z-index:-1;pointer-events:none;background:rgba(246,247,249,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
