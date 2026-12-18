@@ -513,6 +513,42 @@
         say('SCORE <b>' + fmt(score) + '</b> <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; return; }
       pop('앗!', RED); mkBall(padX, padY() - R, 0, 0); ready();
     }
+    // PC 보너스 무대: 남은 공을 화면 가운데로 크게 불러내 하나씩 터뜨리며 점수판에 꽂음
+    function bonusStage(n, gap) {
+      var fr = floor.getBoundingClientRect(), dots = [].slice.call(lvBox.querySelectorAll('i:not(.off)')).slice(-n), SZ = 56, sp = 120;
+      var cy = fr.top + H * 0.71, cx0 = fr.left + W / 2 - (n - 1) * sp / 2, t = reelEl.getBoundingClientRect();
+      var lab = document.createElement('div'); lab.innerHTML = 'BONUS <b></b>';
+      lab.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (fr.left + W / 2) + 'px;top:' + (cy + SZ / 2 + 26) + 'px;transform:translateX(-50%);font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.32em;color:#13B5EA;white-space:nowrap;text-shadow:0 0 14px rgba(19,181,234,.7)';
+      document.body.appendChild(lab); var lb = lab.querySelector('b'); lb.style.cssText = 'display:inline-block;margin-left:8px;letter-spacing:0;font:800 30px/1 Pretendard,system-ui,sans-serif;color:#FFFFFF';
+      lab.animate([{ opacity: 0, transform: 'translate(-50%,10px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 400, fill: 'forwards' });
+      var orbs = dots.map(function (d, k) {
+        var a = d.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = cx0 + k * sp, o = document.createElement('div');
+        o.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (x1 - SZ / 2) + 'px;top:' + (cy - SZ / 2) + 'px;width:' + SZ + 'px;height:' + SZ + 'px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#7FD8F5 35%,#13B5EA 65%,#0A6E99);box-shadow:0 0 24px 6px rgba(19,181,234,.75),0 0 60px rgba(19,181,234,.45),inset 0 -6px 12px rgba(0,40,70,.35)';
+        document.body.appendChild(o); setTimeout(function () { d.classList.add('off'); }, k * 90);
+        o.animate([{ transform: 'translate(' + (x0 - x1) + 'px,' + (y0 - cy) + 'px) scale(.22)', opacity: 0.9 }, { transform: 'translate(0,-24px) scale(1.15)', offset: 0.75 }, { transform: 'translate(0,0) scale(1)' }], { duration: 640, delay: k * 90, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+        o.__float = o.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 1100, delay: 640 + k * 90, iterations: Infinity, easing: 'ease-in-out' });
+        return { el: o, x: x1 };
+      });
+      S.launch();
+      orbs.forEach(function (ob, k) {
+        setTimeout(function () {
+          var last = k === n - 1, lx = ob.x - fr.left, ly = cy - fr.top;
+          if (ob.el.__float) ob.el.__float.cancel();
+          ob.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)', offset: 0.35 }, { transform: 'scale(0)', opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { ob.el.remove(); };
+          burst(lx, ly, '#BDEBFA', last ? 40 : 26, last ? 420 : 320); burst(lx, ly, '#FFFFFF', 10, 260); ring(lx, ly, '#13B5EA', last ? 150 : 100, 4); ring(lx, ly, '#FFFFFF', last ? 90 : 60, 2);
+          addScore(1000, lx, ly - 30, '#FFFFFF'); S.bonus(k); shake(last ? 7 : 4); doFlash('#13B5EA', last ? 0.28 : 0.14, 360); bulbBoost = Math.max(bulbBoost, last ? 2.4 : 1.4);
+          lb.textContent = '×' + (k + 1); lb.animate([{ transform: 'scale(1.8)', color: '#BDEBFA' }, { transform: 'scale(1)', color: '#FFFFFF' }], { duration: 380, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+          // 빛줄기: 터진 자리에서 점수판으로 짧게 쏘아 올림
+          var sx = ob.x, sy = cy, tx = t.left + t.width * (0.45 + k * 0.12), ty = t.top + t.height / 2, ang = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI, len = Math.hypot(tx - sx, ty - sy);
+          var beam = document.createElement('div'); beam.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;left:' + sx + 'px;top:' + (sy - 2) + 'px;width:' + len + 'px;height:4px;transform-origin:0 50%;transform:rotate(' + ang + 'deg);border-radius:4px;background:linear-gradient(90deg,rgba(19,181,234,0),#BDEBFA 70%,#FFFFFF);box-shadow:0 0 12px rgba(19,181,234,.9)';
+          document.body.appendChild(beam); beam.animate([{ clipPath: 'inset(0 100% 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.45 }, { clipPath: 'inset(0 0 0 100%)', opacity: 0.2 }], { duration: 420, easing: 'ease-out' }).onfinish = function () { beam.remove(); };
+          setTimeout(function () { if (scw.animate) scw.animate([{ transform: 'scale(' + (last ? 1.12 : 1.07) + ')' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+            var hf = document.createElement('div'); hf.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (tx - 40) + 'px;top:' + (ty - 40) + 'px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(19,181,234,.5) 40%,rgba(19,181,234,0) 70%)';
+            document.body.appendChild(hf); hf.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 380, easing: 'ease-out' }).onfinish = function () { hf.remove(); }; }, 170);
+          if (last) setTimeout(function () { lab.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-10px)' }], { duration: 500, delay: 500, fill: 'forwards' }).onfinish = function () { lab.remove(); }; }, 0);
+        }, 900 + k * gap);
+      });
+    }
     function flyLife(k, lastOne) {
       var lit = lvBox.querySelectorAll('i:not(.off)'), dot = lit[lit.length - 1];
       var land = function () { addScore(1000, null); S.bonus(k); bulbBoost = Math.max(bulbBoost, 1.4); if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); };
@@ -541,10 +577,11 @@
       // 보너스 합산: 숫자판이 한 번 더 굴러감
       setTimeout(function () { addScore(tb, W / 2, H * 0.4, YE); say('TIME BONUS <b>+' + fmt(tb) + '</b>'); S.ui(); }, 1300);
       // 남은 보너스 공: 하나씩 점수판으로 날아가 +1,000씩 꽂히며 숫자판이 굴러감
-      var nL = lives, t0 = 2200, gapL = mob ? 520 : 560;
-      if (nL > 0) { setTimeout(function () { say('BONUS ×' + nL + ' <b>+' + fmt(lb) + '</b>'); }, t0);
+      var nL = lives, t0 = 2200, gapL = mob ? 520 : 620, tEnd;
+      if (!mob && nL > 0 && !reduce && document.body.animate) { setTimeout(function () { say(''); bonusStage(nL, gapL); }, t0); tEnd = t0 + 900 + nL * gapL + 1100; }
+      else { if (nL > 0) { setTimeout(function () { say('BONUS ×' + nL + ' <b>+' + fmt(lb) + '</b>'); }, t0);
         for (var li = 0; li < nL; li++) (function (k) { setTimeout(function () { flyLife(k, k === nL - 1); }, t0 + 180 + k * gapL); })(li); }
-      var tEnd = Math.max(3200, t0 + 180 + nL * gapL + 900);
+        tEnd = Math.max(3200, t0 + 180 + nL * gapL + 900); }
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); say('SCORE <b>' + fmt(total) + '</b>' + (nb ? ' · 최고 기록!' : '') + ' <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; bulbBoost = 2; }, tEnd);
       var keep = lastBall && balls.indexOf(lastBall) >= 0 ? lastBall : balls[0];
       balls.slice().forEach(function (b) { if (b !== keep) killBall(b); });
