@@ -245,7 +245,7 @@
     var PADH = 5, padW0 = mob ? 84 : 124, padW = padW0, padX = 0, padTarget = 0;
     var pad = document.createElement('div'); pad.className = 'bg-pad'; floor.appendChild(pad);
     var gauge = document.createElement('div'); gauge.className = 'bg-gauge'; floor.appendChild(gauge);
-    var M = 40, cv = document.createElement('canvas'); cv.className = 'bg-cv'; floor.appendChild(cv); var cx2 = cv.getContext('2d'), DPR = Math.min(2, window.devicePixelRatio || 1);
+    var M = 40, cv = document.createElement('canvas'); cv.className = 'bg-cv'; floor.appendChild(cv); var cx2 = cv.getContext('2d'), DPR = Math.min(mob ? 1.5 : 2, window.devicePixelRatio || 1);   // 모바일은 1.5배로 그려 연속 파괴 때 프레임 여유 확보
     function layout() {
       var r = floor.getBoundingClientRect(); W = r.width; H = r.height;
       cv.style.left = cv.style.top = -M + 'px'; cv.style.width = (W + 2 * M) + 'px'; cv.style.height = (H + 2 * M) + 'px';
@@ -299,7 +299,7 @@
 
     // ---- 상태 ----
     var balls = [], lives = 3, MAXL = 6, mode = 'intro', t0 = 0, combo = 0, chain = 0, mult = 1, alive = LIST.length;
-    var score = 0, disp = 0, dispT = 0, recent = [], lastJack = -9, freeze = 0, tScale = 1, tAll = 0, beatT = 0, tickT = 0, bulbBoost = 0, lvl = 0;
+    var lastBig = -9, score = 0, disp = 0, dispT = 0, recent = [], lastJack = -9, freeze = 0, tScale = 1, tAll = 0, beatT = 0, tickT = 0, bulbBoost = 0, lvl = 0;
     var BASE = mob ? 430 : 540, speedMul = 1, eff = { wide: 0, slow: 0, fever: 0 }, EFFDUR = { wide: 10, slow: 7, fever: 8 };
     var parts = [], rings = [], floats = [], streaks = [], stars = [], rockets = [], sparks = [], flares = [], glints = [];
     function drawLives() {
@@ -333,7 +333,7 @@
         { opacity: 0, transform: 'translate(-50%,-64%) scale(1.04)', letterSpacing: LS('0em') }
       ], { duration: dur || 1100, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = function () { p.remove(); };
     }
-    function burst(x, y, c, n, sp) { if (parts.length > 420) n = Math.min(n, 4); for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = (sp || 260) * (0.35 + Math.random()); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, l: 0.55 + Math.random() * 0.5, s: 2.5 + Math.random() * 4, r: Math.random() * 6.283, vr: (Math.random() - 0.5) * 18, c: Math.random() < 0.22 ? '#FFFFFF' : c }); } }
+    function burst(x, y, c, n, sp) { if (parts.length > (mob ? 160 : 420)) n = Math.min(n, mob ? 2 : 4); for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = (sp || 260) * (0.35 + Math.random()); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, l: 0.55 + Math.random() * 0.5, s: 2.5 + Math.random() * 4, r: Math.random() * 6.283, vr: (Math.random() - 0.5) * 18, c: Math.random() < 0.22 ? '#FFFFFF' : c }); } }
     function ring(x, y, c, r1, w) { rings.push({ x: x, y: y, r: 6, r1: r1 || 70, l: 1, c: c, w: w || 3 }); }
     function floatTxt(x, y, t, c, big, m) { floats.push({ x: x, y: y, t: t, c: c, l: 1, big: big, m: m || 1 }); }
     function zoomLines(n, c) { if (reduce) return; for (var i = 0; i < n; i++) { var a = Math.random() * 6.283; streaks.push({ a: a, r: 40 + Math.random() * 60, v: 900 + Math.random() * 900, len: 40 + Math.random() * 110, l: 1, c: c || GL }); } }
@@ -444,10 +444,10 @@
 
     // ---- 효과 ----
     function applyFx(fx, bx, by) {
-      var c = FXC[fx]; S.fx(); pop(FXTXT[fx], fx === 'fever' ? null : c, fx === 'fever' ? 'rb' : ''); doFlash(c, 0.3, 420); shake(5); ring(bx, by, c, mob ? 110 : 170, 4); ring(bx, by, '#fff', mob ? 70 : 110, 2); burst(bx, by, c, 30, 380); bulbBoost = Math.max(bulbBoost, 0.8);
+      var c = FXC[fx], big = !mob || tAll - lastBig > 1.2; lastBig = tAll; S.fx(); pop(FXTXT[fx], fx === 'fever' ? null : c, fx === 'fever' ? 'rb' : ''); if (big) doFlash(c, 0.3, 420); shake(5); ring(bx, by, c, mob ? 110 : 170, 4); ring(bx, by, '#fff', mob ? 70 : 110, 2); burst(bx, by, c, mob ? 14 : 30, 380); bulbBoost = Math.max(bulbBoost, 0.8);
       if (fx === 'wide') { eff.wide = EFFDUR.wide; padW = padW0 * 1.6; pad.classList.add('wide'); }
       else if (fx === 'slow') { eff.slow = EFFDUR.slow; }
-      else if (fx === 'fever') { eff.fever = EFFDUR.fever; floor.classList.add('fever'); zoomLines(50); }
+      else if (fx === 'fever') { eff.fever = EFFDUR.fever; floor.classList.add('fever'); zoomLines(mob ? 22 : 50); }
       else if (fx === 'bonus') { lives = Math.min(MAXL, lives + 1); drawLives(); var ls = lvBox.querySelectorAll('i'); if (ls[lives - 1]) ls[lives - 1].classList.add('new'); }
       else if (fx === 'multi') {
         var src = balls.filter(function (b) { return !b.onPad; }); if (!src.length) src = balls.slice(0, 1);
@@ -458,20 +458,20 @@
       }
     }
     function jackpot(x, y) {
-      lastJack = tAll; var bonus = 2000 * mult * (eff.fever > 0 ? 2 : 1);
-      S.jack(); rays(); pop('BRILLIANT!<small>+' + fmt(bonus) + '</small>', null, 'big rb', 1800); doFlash(GL, 0.35, 600); shake(7); bulbBoost = 2.2;
-      stardust(mob ? 30 : 50, -10, H * 0.6); zoomLines(50, GL); addScore(bonus, x, y, YE);
+      lastJack = tAll; var bonus = 2000 * mult * (eff.fever > 0 ? 2 : 1), big = !mob || tAll - lastBig > 1.2; lastBig = tAll;
+      S.jack(); if (big) rays(); pop('BRILLIANT!<small>+' + fmt(bonus) + '</small>', null, 'big rb', 1800); if (big) doFlash(GL, 0.35, 600); shake(7); bulbBoost = 2.2;
+      stardust(mob ? 14 : 50, -10, H * 0.6); zoomLines(mob ? 22 : 50, GL); addScore(bonus, x, y, YE);
       scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1600);
     }
 
     // ---- 벽돌 맞음 ----
     function hitBrick(b, ball) {
-      var cx = b.x + b.w / 2, cy = b.y + b.h / 2; b.hp--; glints.push({ x: b.x, y: b.y, w: b.w, h: b.h, t: 0 });
+      var cx = b.x + b.w / 2, cy = b.y + b.h / 2; b.hp--; if (!mob || glints.length < 2) glints.push({ x: b.x, y: b.y, w: b.w, h: b.h, t: 0 });
       if (b.hp > 0) { b.el.classList.add('cr'); S.hard(); shake(3); burst(cx, cy, '#fff', 10, 220); ring(cx, cy, b.c, 50); addScore(50 * mult, cx, b.y, '#fff'); hitStop(0.05); return; }
       b.alive = false; alive--; chain++; combo++; setMult(multOf(chain));
       var fv = eff.fever > 0, pts = (b.d.hp ? 250 : b.d.fx ? 300 : 100) * mult * (fv ? 2 : 1);
       addScore(pts, cx, b.y, fv ? RAIN[combo % RAIN.length] : b.c);
-      if (tAll - lastBrickSnd > 0.035) { lastBrickSnd = tAll; S.brick(chain); } burst(cx, cy, b.c, mob ? 14 : 20); ring(cx, cy, b.c, mob ? 48 : 64);
+      if (tAll - lastBrickSnd > 0.035) { lastBrickSnd = tAll; S.brick(chain); } burst(cx, cy, b.c, mob ? (chain > 2 ? 5 : 8) : 20); ring(cx, cy, b.c, mob ? 48 : 64);
       hitStop(0.026 + Math.min(0.04, chain * 0.003)); shake(1.5 + Math.min(4, chain * 0.25));
       if (b.el.animate) b.el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.18)', opacity: 1, offset: 0.3 }, { transform: 'scale(.3)', opacity: 0 }], { duration: 260, fill: 'forwards' });   // 합성만 쓰는 속성(transform·opacity)만 — 여러 장 동시에 깨져도 가볍게
       setTimeout(function () { b.el.remove(); }, 270);
@@ -593,10 +593,10 @@
     }
     // 한꺼번에 깨질 때 연출이 겹겹이 쌓이지 않게 간격을 둠
     var lastStop = -9, lastShake = -9, lastBrickSnd = -9, gainAcc = 0, gainEl = null, gainT = -9;
-    function hitStop(t) { if (tAll - lastStop < 0.2) return; lastStop = tAll; freeze = Math.max(freeze, t); }
+    function hitStop(t) { if (tAll - lastStop < 0.2) return; if (mob && recent.length && tAll - recent[recent.length - 1] < 0.3) return; lastStop = tAll; freeze = Math.max(freeze, mob ? t * 1.4 : t); }   // 모바일: 연속 파괴 중엔 생략, 멈춤 대신 짧은 슬로모션
     function loop(now) {
       var dt = Math.min(0.033, (now - last) / 1000); last = now;
-      if (!document.hidden) { movePad(dt); if (freeze > 0) freeze -= dt; else step(dt * tScale); timers(dt); draw(dt); }
+      if (!document.hidden) { movePad(dt); if (freeze > 0) { freeze -= dt; if (mob) step(dt * tScale * 0.3); } else step(dt * tScale); timers(dt); draw(dt); }
       raf = requestAnimationFrame(loop);
     }
 
