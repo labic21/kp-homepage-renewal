@@ -42,6 +42,7 @@
     setTimeout(function () { o.remove(); }, 300);
   }
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov) close(); });
+  document.addEventListener('contextmenu', function (e) { if (ov) e.preventDefault(); }, true);
   window.addEventListener('message', function (e) { if (e.data && e.data.kpGameExit) close(); });
 
   // 로고가 여러 개일 수 있음 (메인은 스크롤하면 복제된 상단바가 나옴) → 모든 로고에 붙임
@@ -67,12 +68,15 @@
     hot.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); } });
     // 모바일: 길게 누르기 → 게임 · 짧은 탭은 홈으로 그대로
     var timer = 0, fired = false;
-    hot.addEventListener('touchstart', function () { fired = false; hot.classList.add('hold'); timer = setTimeout(function () { fired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600); }, { passive: true });
-    var cancel = function () { clearTimeout(timer); hot.classList.remove('hold'); };
+    // 누르고 있는 동안은 로고 링크의 href를 잠시 빼 둠 → 길게 누를 때 브라우저 링크 메뉴(열기 · 링크 복사)가 게임 위로 뜨지 않음
+    var hrefBak = null, unlink = function () { if (hrefBak == null && a.hasAttribute('href')) { hrefBak = a.getAttribute('href'); a.removeAttribute('href'); } }, relink = function () { if (hrefBak != null) { a.setAttribute('href', hrefBak); hrefBak = null; } };
+    hot.addEventListener('touchstart', function () { unlink(); fired = false; hot.classList.add('hold'); timer = setTimeout(function () { fired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600); }, { passive: true });
+    var cancel = function () { clearTimeout(timer); hot.classList.remove('hold'); relink(); };
     hot.addEventListener('touchend', function (e) { cancel(); if (fired) { e.preventDefault(); hot.__fromTouch = true; } }, { passive: false });
     hot.addEventListener('touchmove', cancel, { passive: true }); hot.addEventListener('touchcancel', cancel, { passive: true });
     hot.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     a.addEventListener('click', function (e) { if (fired) { e.preventDefault(); fired = false; } }, true);
+    a.addEventListener('contextmenu', function (e) { if (!FINE) e.preventDefault(); }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachAll); else attachAll();
   var tries = 0, poll = setInterval(function () { attachAll(); if (++tries > 40) clearInterval(poll); }, 150);   // 늦게 그려지는 헤더 대비
