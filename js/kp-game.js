@@ -50,18 +50,19 @@
   function attach(img) {
     var a = img && img.closest('a');
     if (!img || !a || a.__kpg) return;
-    var old = a.querySelector('.kpg-hot'); if (old) old.remove();   // 복제돼 온 빈 핫스팟(이벤트 없음)은 지우고 새로
+    // 핫스팟은 로고 링크 '밖'(형제)에 둠 → 길게 눌러도 브라우저가 링크로 인식하지 않아 '열기 · 링크 복사' 메뉴가 안 뜸 (인앱 브라우저 포함)
+    var host = a.parentNode; [].forEach.call(host.querySelectorAll(':scope > .kpg-hot'), function (o) { o.remove(); }); var old = a.querySelector('.kpg-hot'); if (old) old.remove();
     a.__kpg = true;
-    a.classList.add('kpg-logo'); a.style.position = 'relative';
+    a.classList.add('kpg-logo'); if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var hot = document.createElement('span'); hot.className = 'kpg-hot'; hot.setAttribute('role', 'button'); hot.setAttribute('aria-label', '숨은 게임 시작'); hot.tabIndex = 0;
     hot.innerHTML = '<span class="kpg-tip"><b>●</b> Game start?</span>';
-    a.appendChild(hot); var tip = hot.querySelector('.kpg-tip');
+    host.appendChild(hot); var tip = hot.querySelector('.kpg-tip');
     var place = function () {   // 시안 점 위에, 누르기 쉽게 최소 22px
       var w = img.offsetWidth, h = img.offsetHeight, cx = w * (DOT.x0 + DOT.x1) / 2, cy = h * (DOT.y0 + DOT.y1) / 2, d = Math.min(w * (DOT.x1 - DOT.x0), h * (DOT.y1 - DOT.y0)), s = FINE ? d + 2 : Math.max(26, d * 1.8);   // 마우스는 점 크기 그대로, 터치는 손가락 크기
-      hot.style.width = hot.style.height = s + 'px'; hot.style.left = (img.offsetLeft + cx - s / 2) + 'px'; hot.style.top = (img.offsetTop + cy - s / 2) + 'px';
+      var ir = img.getBoundingClientRect(), hr = host.getBoundingClientRect(); hot.style.width = hot.style.height = s + 'px'; hot.style.left = (ir.left - hr.left + cx - s / 2) + 'px'; hot.style.top = (ir.top - hr.top + cy - s / 2) + 'px';
       tip.style.top = (h - (cy - s / 2) + 10) + 'px';   // 안내는 로고 글자를 가리지 않게 로고 아래로
     };
-    place(); if (!img.complete) img.addEventListener('load', place); a.addEventListener('mouseenter', place); a.addEventListener('touchstart', place, { passive: true }); window.addEventListener('resize', place);
+    place(); if (!img.complete) img.addEventListener('load', place); a.addEventListener('mouseenter', place); hot.addEventListener('mouseenter', place); a.addEventListener('touchstart', place, { passive: true }); window.addEventListener('resize', place);
     var fine = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
     // PC: 클릭 → 게임 (홈 이동 막음)
     hot.addEventListener('click', function (e) { if (hot.__fromTouch) { hot.__fromTouch = false; return; } if (!fine) return; e.preventDefault(); e.stopPropagation(); open(); });
@@ -69,14 +70,15 @@
     // 모바일: 길게 누르기 → 게임 · 짧은 탭은 홈으로 그대로
     var timer = 0, fired = false;
     // 누르고 있는 동안은 로고 링크의 href를 잠시 빼 둠 → 길게 누를 때 브라우저 링크 메뉴(열기 · 링크 복사)가 게임 위로 뜨지 않음
-    var hrefBak = null, unlink = function () { if (hrefBak == null && a.hasAttribute('href')) { hrefBak = a.getAttribute('href'); a.removeAttribute('href'); } }, relink = function () { if (hrefBak != null) { a.setAttribute('href', hrefBak); hrefBak = null; } };
-    hot.addEventListener('touchstart', function () { unlink(); fired = false; hot.classList.add('hold'); timer = setTimeout(function () { fired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600); }, { passive: true });
-    var cancel = function () { clearTimeout(timer); hot.classList.remove('hold'); relink(); };
-    hot.addEventListener('touchend', function (e) { cancel(); if (fired) { e.preventDefault(); hot.__fromTouch = true; } }, { passive: false });
-    hot.addEventListener('touchmove', cancel, { passive: true }); hot.addEventListener('touchcancel', cancel, { passive: true });
+    var moved = false;
+    hot.addEventListener('touchstart', function () { fired = false; moved = false; hot.classList.add('hold'); timer = setTimeout(function () { fired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600); }, { passive: true });
+    var cancel = function () { clearTimeout(timer); hot.classList.remove('hold'); };
+    hot.addEventListener('touchend', function (e) { cancel(); e.preventDefault(); hot.__fromTouch = true; if (!fired && !moved && a.href) location.href = a.href; }, { passive: false });   // 짧은 탭은 로고처럼 홈으로
+    hot.addEventListener('touchmove', function () { moved = true; cancel(); }, { passive: true }); hot.addEventListener('touchcancel', cancel, { passive: true });
     hot.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     a.addEventListener('click', function (e) { if (fired) { e.preventDefault(); fired = false; } }, true);
     a.addEventListener('contextmenu', function (e) { if (!FINE) e.preventDefault(); }, true);
+    hot.addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachAll); else attachAll();
   var tries = 0, poll = setInterval(function () { attachAll(); if (++tries > 40) clearInterval(poll); }, 150);   // 늦게 그려지는 헤더 대비
