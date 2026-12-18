@@ -40,9 +40,7 @@ try { const pc = document.querySelector('.pwc'); if (pc) { const go = () => { pc
           + '<div class="pd-hd"><div><div class="pd-meta f-mono"><span>NO. ' + p.no + '</span><span>' + esc(p.client) + '</span><span>' + p.year + '</span></div><h1>' + esc(p.title) + '</h1></div><p>' + esc(p.desc) + '</p></div>'
           + '<div class="pd-img"><img src="' + p.img + '" alt=""></div>'
           + '<div class="pd-body"><ul class="pd-info"><li><span>고객사</span><span>' + esc(p.client) + '</span></li><li><span>수행 연도</span><span>' + p.year + '</span></li><li><span>수행 범위</span><span>기획 · 디자인 · 개발 · 운영</span></li><li><span>형태</span><span>구축 및 유지운영</span></li></ul>'
-          + '<div class="pd-txt">' + (BODY[p.title] ? BODY[p.title] : '<h2>과제</h2><p>' + esc(p.client) + '의 ' + esc(p.title) + ' 프로젝트는 많은 사용자가 동시에 쓰는 서비스로, 안정성과 사용 편의성을 함께 확보하는 것이 핵심 과제였습니다. 기존 구조의 한계를 분석하고, 운영 데이터를 기준으로 개선 우선순위를 정했습니다.</p>'
-          + '<h2>해결</h2><p>' + esc(p.desc) + '를 목표로 핵심 기능을 독립된 구조로 나누고, 장애가 전체로 번지지 않도록 설계했습니다. 기획·디자인·개발이 같은 지표를 보고 일하며 화면과 시스템을 함께 다듬었습니다.</p>'
-          + '<h2>결과</h2><p>서비스 안정성과 응답 속도가 개선됐고, 운영팀은 같은 인력으로 더 많은 요청을 처리할 수 있게 됐습니다. 지금도 날리지포인트가 직접 운영하며 기능을 확장하고 있습니다.</p>')
+          + '<div class="pd-txt">' + (BODY[p.title] ? BODY[p.title] : '<div class="pd-wip"><span class="f-mono">Updating</span><p>상세 내용을 업데이트 중입니다.</p></div>')
           + '<div class="pd-tags">' + tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div></div></div>'
           + '<div class="pd-pn"><button class="pv" data-go="' + pv.id + '"><img src="' + pv.img + '" alt=""><span><span class="f-mono">← Prev</span><b>' + esc(pv.title) + '</b></span></button><button class="ls" data-list><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button><button class="nx" data-go="' + nx.id + '"><span><span class="f-mono">Next →</span><b>' + esc(nx.title) + '</b></span><img src="' + nx.img + '" alt=""></button></div>';
         root.classList.remove('det'); void root.offsetWidth; root.classList.add('det');

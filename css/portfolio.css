@@ -133,3 +133,7 @@
 .pd-dl li+li{margin-top:12px}
 .pd-dl b{display:block;font-weight:600;color:#0B0F1A}
 .pd-dl span{display:block;color:#5A6273}
+.pd-wip{padding:40px 0;border-top:1px solid rgba(11,15,26,.12);border-bottom:1px solid rgba(11,15,26,.12);margin-bottom:28px}
+.pd-wip span{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#13B5EA;letter-spacing:.06em}
+.pd-wip span:before{content:'';width:7px;height:7px;border-radius:50%;background:#13B5EA}
+.pd-wip p{margin:12px 0 0;font-size:17px;color:#2A3140}
