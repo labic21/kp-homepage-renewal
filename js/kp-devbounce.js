@@ -1,6 +1,6 @@
 /* 날리지포인트 F — 개발자센터 타이틀: 시안닷 핸드셰이크 랠리
-   '연'의 'ㅇ' 안에서 점이 빼꼼 → 두리번 → 톡 나와 바닥으로 떨어져 통통 5번 → '상'의 ㅇ 속으로 쏙
-   → 대포처럼 웅크렸다 슝! 큰 포물선으로 '연'의 ㅇ까지(이때만 궤적 점선) → 다시 떨어져 통통 5번 → '상' 옆 제자리에 착지 → 발광(kp-dotlight)
+   '연'의 'ㅇ' 안에서 점이 빼꼼 → 두리번 → 대포처럼 웅크렸다 슝! '상'의 ㅇ 속으로(대포 때만 궤적 점선)
+   → '상'에서 떨어져 바닥에 통통 5번 → '연'의 ㅇ 속으로 쏙 → 다시 대포로 슝! '상' 옆 제자리에 착지 → 발광(kp-dotlight)
    - 처음 들어올 때 1회 · prefers-reduced-motion 이면 점은 그냥 켜진 상태
    - 위치는 실제 글자(캔버스로 'ㅇ' 구멍 측정)에서 계산 → PC·모바일 어느 폭이든 맞음
    - 마크업: <h1 class="dv-h">브라<span class="kpb-u">우</span>저 …<br>연결되는 영<span class="kpb-s">상</span><i class="dv-dot"></i></h1> ('연'은 스크립트가 감쌈) */
@@ -142,19 +142,24 @@
       for (var i = 0; i < 4; i++) para(C[i], C[i + 1], hh[i] * em, { hit: 0.3 - i * 0.04 });
       para(C[4], Q, 0.34 * em, { hit: 0.22 });
     };
-    // ① '연'의 ㅇ에서 톡 나와 떨어져 통통 5번 → '상'의 ㅇ 속으로 쏙
-    bounceTo(A, Bp, function () { if (pk.parentNode) pk.remove(); nudge(Yn, 0, -NUD); });
+    // 대포: Q 자리에서 잔뜩 웅크려 힘을 모았다가 → 슝! 큰 포물선 (궤적 점선 · 발사 반동으로 글자가 뒤로 밀림)
+    var cannon = function (P, Q, el, h, before) {
+      add(0.32, function (t) { if (before) { before(); before = null; } var u = eio(t), q = 0.3 * u, wob = u > 0.6 ? Math.sin(t * 60) * R * 0.08 : 0; put(P[0] + wob, P[1], 1 + q, 1 - q, 1); });
+      var back = Q[0] > P[0] ? -1 : 1;
+      para(P, Q, h, { gk: 1.8, stretch: 0.3, trail: true, start: function () { nudge(el, back * NUD * 3, 0); ring(P[0], P[1], ringS * 2.4, 2.5, 0.85, 520); } });
+    };
+    // ① '연'의 ㅇ에서 대포 → '상'의 ㅇ 속으로
+    cannon(A, Bp, Yn, 1.2 * em, function () { if (pk.parentNode) pk.remove(); put(A[0], A[1], 1, 1, 1); });
     var inS = false;
-    add(0.12, function (t) { if (!inS) { inS = true; nudge(S, NUD, 0); } var q = Math.sin(Math.PI * t) * 0.2; put(Bp[0], Bp[1], 1 + q, 1 - q, 1); });
-    // ② 대포: '상'의 ㅇ 안에서 잔뜩 웅크려 힘을 모았다가 → 슝! 큰 포물선으로 '연'의 ㅇ까지 (궤적 점선 · 발사 반동으로 '상'이 뒤로 밀림)
-    add(0.32, function (t) { var u = eio(t), q = 0.3 * u, wob = u > 0.6 ? Math.sin(t * 60) * R * 0.08 : 0; put(Bp[0] + wob, Bp[1], 1 + q, 1 - q, 1); });
-    para(Bp, A, 1.5 * em, { gk: 1.8, stretch: 0.3, trail: true, start: function () { nudge(S, NUD * 3, 0); ring(Bp[0], Bp[1], ringS * 2.4, 2.5, 0.85, 520); } });
+    add(0.12, function (t) { if (!inS) { inS = true; nudge(S, NUD * 2, 0); ring(Bp[0], Bp[1], ringS * 1.9, 2, 0.7, 460); } var q = Math.sin(Math.PI * t) * 0.24; put(Bp[0], Bp[1], 1 + q, 1 - q, 1); });
+    // ② '상'의 ㅇ에서 떨어져 바닥에 통통 5번 → 왼쪽으로 와서 '연'의 ㅇ 속으로 쏙
+    bounceTo(Bp, A);
     var inY = false;
-    add(0.1, function (t) { if (!inY) { inY = true; nudge(Yn, -NUD * 2, 0); ring(A[0], A[1], ringS * 1.9, 2, 0.7, 460); } var q = Math.sin(Math.PI * t) * 0.26; put(A[0], A[1], 1 + q, 1 - q, 1); });
-    // ③ '연'의 ㅇ에서 다시 떨어져 통통 5번 → 점프해서 '상' 옆 제자리에 착지
-    bounceTo(A, [tx, ty]);
+    add(0.12, function (t) { if (!inY) { inY = true; nudge(Yn, -NUD, 0); } var q = Math.sin(Math.PI * t) * 0.2; put(A[0], A[1], 1 + q, 1 - q, 1); });
+    // ③ 다시 '연'의 ㅇ에서 대포 → '상' 옆 제자리에 착지
+    cannon(A, [tx, ty], Yn, 1.2 * em);
     var landed = false;
-    add(0.2, function (t) { if (!landed) { landed = true; nudge(S, 0, NUD); } var s2 = Math.sin(Math.PI * t) * 0.22; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
+    add(0.22, function (t) { if (!landed) { landed = true; nudge(S, NUD * 2, 0); ring(tx, ty, D * 3.4, 2, 0.7, 460); } var s2 = Math.sin(Math.PI * t) * 0.26; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
     var t0 = 0, raf = 0;
     var tick = function (now) {
       if (!t0) t0 = now; var e = (now - t0) / 1000;
