@@ -142,12 +142,12 @@
       for (var i = 0; i < 4; i++) para(C[i], C[i + 1], hh[i] * em, { hit: 0.3 - i * 0.04 });
       para(C[4], Q, 0.34 * em, { hit: 0.22 });
     };
-    // 포구 폭죽: 쏘는 방향(ang)으로 부채꼴(±50°)에 작은 점이 짧게 튀었다 사라짐
+    // 포구 폭죽: 쏘는 방향(ang)으로 부채꼴(±75°)에 점 16개가 튀어 잠깐 머물렀다 살짝 떨어지며 사라짐
     var muzzle = function (x, y, ang) {
-      for (var i = 0; i < 8; i++) { var a = ang + (i / 7 - 0.5) * 1.75 + (Math.random() - 0.5) * 0.2, dd = em * (0.35 + Math.random() * 0.35), sz = Math.max(2, R * (0.3 + Math.random() * 0.3));
+      for (var i = 0; i < 16; i++) { var a = ang + (i / 15 - 0.5) * 2.6 + (Math.random() - 0.5) * 0.25, dd = em * (0.6 + Math.random() * 0.7), sz = Math.max(3.5, R * (0.55 + Math.random() * 0.45));
         var p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + (i % 3 ? '#13B5EA' : '#7FD8F5') + ';z-index:39;pointer-events:none';
         document.body.appendChild(p); fx.push(p);
-        if (p.animate) p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * dd).toFixed(1) + 'px,' + (Math.sin(a) * dd).toFixed(1) + 'px) scale(.3)', opacity: 0 }], { duration: 380 + Math.random() * 140, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' }).onfinish = (function (q) { return function () { q.remove(); }; })(p); else p.remove(); }
+        if (p.animate) p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * dd * 0.8).toFixed(1) + 'px,' + (Math.sin(a) * dd * 0.8).toFixed(1) + 'px) scale(1)', opacity: 1, offset: 0.55 }, { transform: 'translate(' + (Math.cos(a) * dd).toFixed(1) + 'px,' + (Math.sin(a) * dd + em * 0.15).toFixed(1) + 'px) scale(.4)', opacity: 0 }], { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' }).onfinish = (function (q) { return function () { q.remove(); }; })(p); else p.remove(); }
     };
     // 대포: Q 자리에서 잔뜩 웅크려 힘을 모았다가 → 슝! 큰 포물선 (궤적 점선 · 발사 반동으로 글자가 뒤로 밀림)
     var cannon = function (P, Q, el, h, before) {
