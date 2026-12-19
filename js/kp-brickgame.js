@@ -127,7 +127,7 @@
       '.bg-sb{position:absolute;inset:0;border-radius:13px;overflow:hidden;pointer-events:none;z-index:3}.bg-sb i{position:absolute;top:-20%;bottom:-20%;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-100%) skewX(-18deg);opacity:0}' +
       '.bg-scw.hot{box-shadow:0 0 0 4px #0B0F1A,0 0 0 5px ' + GD + ',0 20px 50px rgba(0,0,0,.55),0 0 80px rgba(19,181,234,.45)}.bg-scw.hot .bg-sb i,.fever .bg-sb i{opacity:1;animation:bgSheen 1.1s ease-in-out infinite}@keyframes bgSheen{to{transform:translateX(560%) skewX(-18deg)}}' +
       '.bg-scw .bg-k{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;font-size:' + (mob ? 8 : 9) + 'px}' +
-      '.bg-reel{display:flex;gap:' + (mob ? 4 : 4) + 'px;font:600 ' + (mob ? 50 : 52) + 'px/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}' +
+      '.bg-reel{display:flex;gap:' + (mob ? 4 : 4) + 'px;font:600 ' + (mob ? Math.max(30, Math.min(42, Math.floor(((window.innerWidth || 390) - 150) / 4.9))) : 52) + 'px/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}' +
       '.bg-dg{position:relative;width:.74em;height:1.2em;overflow:hidden;border-radius:4px;background:linear-gradient(180deg,#070A12 0%,#141B2D 48%,#0B1020 52%,#070A12 100%);box-shadow:inset 0 0 0 1px rgba(19,181,234,.22),inset 0 8px 10px -6px rgba(255,255,255,.08)}' +
       '.bg-dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.7)}' +
       '.bg-st{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;transition:transform .55s cubic-bezier(.25,1.35,.45,1)}.bg-st span{display:block;width:100%;height:1.2em;line-height:1.2em;text-align:center;' + GT + ';filter:drop-shadow(0 0 6px rgba(19,181,234,.35))}' +
@@ -138,7 +138,7 @@
       '.bg-co.tl{top:-10px;left:-10px;border-right:0;border-bottom:0}.bg-co.tl::after{top:-3px;left:-3px}.bg-co.tr{top:-10px;right:-10px;border-left:0;border-bottom:0}.bg-co.tr::after{top:-3px;right:-3px}' +
       '.bg-co.bl{bottom:-10px;left:-10px;border-right:0;border-top:0}.bg-co.bl::after{bottom:-3px;left:-3px}.bg-co.br{bottom:-10px;right:-10px;border-left:0;border-top:0}.bg-co.br::after{bottom:-3px;right:-3px}' +
       '.bg-rays{position:absolute;left:50%;top:58%;border-radius:50%;pointer-events:none;z-index:6;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.14) 0deg 3deg,transparent 3deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 25%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 25%,transparent 62%);will-change:transform,opacity;opacity:0}' +
-      '.bg-mul{display:inline-flex;align-items:center;justify-content:center;width:' + (mob ? 50 : 60) + 'px;height:' + (mob ? 50 : 60) + 'px;border-radius:50%;font:700 ' + (mob ? 18 : 21) + 'px/1 Pretendard,system-ui,sans-serif;color:rgba(19,181,234,.35);border:1px solid rgba(19,181,234,.35);box-shadow:inset 0 0 0 3px #0B0F1A,inset 0 0 0 4px rgba(19,181,234,.18);transition:all .25s}' +
+      '.bg-mul{display:inline-flex;align-items:center;justify-content:center;width:' + (mob ? 50 : 60) + 'px;height:' + (mob ? 50 : 60) + 'px;flex-shrink:0;border-radius:50%;font:700 ' + (mob ? 18 : 21) + 'px/1 Pretendard,system-ui,sans-serif;color:rgba(19,181,234,.35);border:1px solid rgba(19,181,234,.35);box-shadow:inset 0 0 0 3px #0B0F1A,inset 0 0 0 4px rgba(19,181,234,.18);transition:all .25s}' +
       '.bg-mul.on{color:#0B0F1A;background:' + GB + ';border-color:#FFFFFF;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 0 22px rgba(19,181,234,.6)}.bg-mul.rb{background:radial-gradient(circle at 35% 30%,#FFFFFF,#FFFFFF 40%,#BDEBFA);box-shadow:0 0 34px rgba(255,255,255,.9),0 0 70px rgba(19,181,234,.6)}' +
       (mob ? '.bg-gain{display:none}' : '') + '.bg-gain{position:absolute;left:50%;top:100%;font:700 ' + (mob ? 18 : 24) + 'px/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;' + GT + ';filter:drop-shadow(0 2px 8px rgba(0,0,0,.6));opacity:0}' +
       '.bg-r{display:flex;align-items:center;gap:10px;min-width:' + (mob ? 0 : 220) + 'px;justify-content:flex-end}.bg-best{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;' + GT + '}' +
@@ -211,12 +211,12 @@
     sndBtn.addEventListener('click', function (e) { e.stopPropagation(); sndOn = !sndOn; try { localStorage.setItem(SKEY, sndOn ? '1' : '0'); } catch (er) {} drawSnd(); if (sndOn) S.ui(); });
     sndBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
 
-    // 슬롯 릴 숫자판 (5자리 — 실제 점수는 보통 1~3만 점대, 넘치면 99,999에서 멈춤)
-    var NDG = 5, dgs = [];
+    // 슬롯 릴 숫자판 (6자리 — 잘하면 8만 점대도 나옴, 넘치면 999,999에서 멈춤)
+    var NDG = 6, dgs = [];
     for (var di = 0; di < NDG; di++) { var dg = document.createElement('div'); dg.className = 'bg-dg z'; var sp = document.createElement('div'); sp.className = 'bg-st'; var h = ''; for (var k = 0; k < 10; k++) h += '<span>' + k + '</span>'; sp.innerHTML = h; dg.appendChild(sp); reelEl.appendChild(dg); dgs.push({ el: dg, st: sp, v: 0 }); }
-    var CELL = mob ? 60 : 62;   // 숫자 칸 높이(px, 정수) — 칸 높이와 굴림 거리가 정확히 같아야 숫자마다 높이가 안 어긋남
+    var CELL = mob ? 50 : 62;   // 숫자 칸 높이(px, 정수) — 칸 높이와 굴림 거리가 정확히 같아야 숫자마다 높이가 안 어긋남
     function setReel(v) {
-      var s = String(Math.min(99999, Math.round(v))); while (s.length < NDG) s = '0' + s; var lead = true;
+      var s = String(Math.min(999999, Math.round(v))); while (s.length < NDG) s = '0' + s; var lead = true;
       for (var i = 0; i < NDG; i++) { var d = +s[i]; if (d) lead = false; var o = dgs[i]; o.el.classList.toggle('z', lead && i < NDG - 1);
         if (o.v !== d) { o.v = d; (function (e) { e.classList.add('up', 'rl'); setTimeout(function () { e.classList.remove('up'); }, 230); clearTimeout(e.__rt); e.__rt = setTimeout(function () { e.classList.remove('rl'); }, 380); })(o.el); o.st.style.transitionDelay = ((NDG - 1 - i) * 0.035) + 's'; o.st.style.transform = 'translateY(' + (-d * CELL) + 'px)'; } }
     }
