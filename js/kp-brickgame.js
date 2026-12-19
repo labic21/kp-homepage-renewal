@@ -211,12 +211,12 @@
     sndBtn.addEventListener('click', function (e) { e.stopPropagation(); sndOn = !sndOn; try { localStorage.setItem(SKEY, sndOn ? '1' : '0'); } catch (er) {} drawSnd(); if (sndOn) S.ui(); });
     sndBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
 
-    // 슬롯 릴 숫자판 (6자리 — 실제 점수는 보통 2~4만 점대라 백만 단위는 과함)
-    var NDG = 6, dgs = [];
+    // 슬롯 릴 숫자판 (5자리 — 실제 점수는 보통 1~3만 점대, 넘치면 99,999에서 멈춤)
+    var NDG = 5, dgs = [];
     for (var di = 0; di < NDG; di++) { var dg = document.createElement('div'); dg.className = 'bg-dg z'; var sp = document.createElement('div'); sp.className = 'bg-st'; var h = ''; for (var k = 0; k < 10; k++) h += '<span>' + k + '</span>'; sp.innerHTML = h; dg.appendChild(sp); reelEl.appendChild(dg); dgs.push({ el: dg, st: sp, v: 0 }); }
     var CELL = mob ? 41 : 62;   // 숫자 칸 높이(px, 정수) — 칸 높이와 굴림 거리가 정확히 같아야 숫자마다 높이가 안 어긋남
     function setReel(v) {
-      var s = String(Math.min(999999, Math.round(v))); while (s.length < NDG) s = '0' + s; var lead = true;
+      var s = String(Math.min(99999, Math.round(v))); while (s.length < NDG) s = '0' + s; var lead = true;
       for (var i = 0; i < NDG; i++) { var d = +s[i]; if (d) lead = false; var o = dgs[i]; o.el.classList.toggle('z', lead && i < NDG - 1);
         if (o.v !== d) { o.v = d; (function (e) { e.classList.add('up', 'rl'); setTimeout(function () { e.classList.remove('up'); }, 230); clearTimeout(e.__rt); e.__rt = setTimeout(function () { e.classList.remove('rl'); }, 380); })(o.el); o.st.style.transitionDelay = ((NDG - 1 - i) * 0.035) + 's'; o.st.style.transform = 'translateY(' + (-d * CELL) + 'px)'; } }
     }
