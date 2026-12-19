@@ -142,11 +142,18 @@
       for (var i = 0; i < 4; i++) para(C[i], C[i + 1], hh[i] * em, { hit: 0.3 - i * 0.04 });
       para(C[4], Q, 0.34 * em, { hit: 0.22 });
     };
+    // 포구 폭죽: 쏘는 방향(ang)으로 부채꼴(±50°)에 작은 점이 짧게 튀었다 사라짐
+    var muzzle = function (x, y, ang) {
+      for (var i = 0; i < 8; i++) { var a = ang + (i / 7 - 0.5) * 1.75 + (Math.random() - 0.5) * 0.2, dd = em * (0.35 + Math.random() * 0.35), sz = Math.max(2, R * (0.3 + Math.random() * 0.3));
+        var p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + (i % 3 ? '#13B5EA' : '#7FD8F5') + ';z-index:39;pointer-events:none';
+        document.body.appendChild(p); fx.push(p);
+        if (p.animate) p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * dd).toFixed(1) + 'px,' + (Math.sin(a) * dd).toFixed(1) + 'px) scale(.3)', opacity: 0 }], { duration: 380 + Math.random() * 140, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' }).onfinish = (function (q) { return function () { q.remove(); }; })(p); else p.remove(); }
+    };
     // 대포: Q 자리에서 잔뜩 웅크려 힘을 모았다가 → 슝! 큰 포물선 (궤적 점선 · 발사 반동으로 글자가 뒤로 밀림)
     var cannon = function (P, Q, el, h, before) {
       add(0.32, function (t) { if (before) { before(); before = null; } var u = eio(t), q = 0.3 * u, wob = u > 0.6 ? Math.sin(t * 60) * R * 0.08 : 0; put(P[0] + wob, P[1], 1 + q, 1 - q, 1); });
       var back = Q[0] > P[0] ? -1 : 1;
-      para(P, Q, h, { gk: 1.8, stretch: 0.3, trail: true, start: function () { nudge(el, back * NUD * 3, 0); ring(P[0], P[1], ringS * 2.4, 2.5, 0.85, 520); } });
+      para(P, Q, h, { gk: 1.8, stretch: 0.3, trail: true, start: function () { nudge(el, back * NUD * 3, 0); ring(P[0], P[1], ringS * 2.4, 2.5, 0.85, 520); muzzle(P[0], P[1], Math.atan2(-1.6, Q[0] > P[0] ? 1 : -1)); } });
     };
     // ① '연'의 ㅇ에서 대포 → '상'의 ㅇ 속으로
     cannon(A, Bp, Yn, 1.2 * em, function () { if (pk.parentNode) pk.remove(); put(A[0], A[1], 1, 1, 1); });
