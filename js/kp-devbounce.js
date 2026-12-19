@@ -119,7 +119,7 @@
     var lastDrop = null, GAPD = Math.max(6, D * 0.9);
     var drop = function (x, y) {
       if (lastDrop && Math.hypot(x - lastDrop[0], y - lastDrop[1]) < GAPD) return; lastDrop = [x, y];
-      var sz = Math.max(2, R * 0.45), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
+      var sz = Math.max(2.6, R * 0.6), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
       document.body.appendChild(p); fx.push(p);
       if (p.animate) p.animate([{ opacity: 0.6 }, { opacity: 0.6, offset: 0.5 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' }).onfinish = function () { p.remove(); }; else p.remove();
     };
