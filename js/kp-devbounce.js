@@ -1,7 +1,6 @@
 /* 날리지포인트 F — 개발자센터 타이틀: 시안닷 핸드셰이크 랠리
-   '연'의 'ㅇ' 안에서 점이 빼꼼 → 두리번 → '연'의 ㅇ ↔ '상'의 ㅇ 사이를 랠리 (갈수록 빨라지고 낮아짐, 닿을 때마다 링)
-   → 마지막에 '연'에서 힘을 모았다가 스매시 → 멈칫(히트스톱) + 두 ㅇ 동시 충격파 + 불꽃 + 글자 튕김(연결 성공)
-   → '상'에서 높이 튀어 올라 제자리에 착지 → 발광(kp-dotlight)
+   '연'의 'ㅇ' 안에서 점이 빼꼼 → 두리번 → '연'의 ㅇ ↔ '상'의 ㅇ 사이를 탁구처럼 똑딱똑딱 8번 (같은 박자, 궤적은 점선으로 남았다 사라짐)
+   → 두 ㅇ에 링이 동시에 퍼짐(연결) → '상'에서 톡 튀어 제자리에 착지 → 발광(kp-dotlight)
    - 처음 들어올 때 1회 · prefers-reduced-motion 이면 점은 그냥 켜진 상태
    - 위치는 실제 글자(캔버스로 'ㅇ' 구멍 측정)에서 계산 → PC·모바일 어느 폭이든 맞음
    - 마크업: <h1 class="dv-h">브라<span class="kpb-u">우</span>저 …<br>연결되는 영<span class="kpb-s">상</span><i class="dv-dot"></i></h1> ('연'은 스크립트가 감쌈) */
@@ -114,42 +113,34 @@
       document.body.appendChild(r); fx.push(r);
       if (r.animate) r.animate([{ transform: 'scale(.35)', opacity: op }, { transform: 'scale(1)', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.15,.85,.25,1)', fill: 'forwards' }).onfinish = function () { r.remove(); }; else r.remove();
     };
-    var sparks = function (x, y, n, dist0) {
-      for (var i = 0; i < n; i++) { var a = (i / n) * Math.PI * 2 + Math.random() * 0.4, dd = dist0 * (0.6 + Math.random() * 0.6), sz = Math.max(2, R * (0.35 + Math.random() * 0.35));
-        var p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + (i % 3 ? '#13B5EA' : '#7FD8F5') + ';z-index:39;pointer-events:none';
-        document.body.appendChild(p); fx.push(p);
-        if (p.animate) p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * dd).toFixed(1) + 'px,' + (Math.sin(a) * dd).toFixed(1) + 'px) scale(.2)', opacity: 0 }], { duration: 520 + Math.random() * 260, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' }).onfinish = (function (q) { return function () { q.remove(); }; })(p); else p.remove(); }
-    };
-    var pop = function (el, k) { if (el && el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + k + ')', offset: 0.3 }, { transform: 'scale(.97)', offset: 0.65 }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
     var arcPt = function (P, Q, hgt, u) { var x = P[0] + (Q[0] - P[0]) * u, y = P[1] + (Q[1] - P[1]) * u - 4 * hgt * u * (1 - u); return [x, y]; };
-    var NP = 8, ringS = Math.max(hc.ow, hs.ow);
+    // 궤적 점선: 지나간 자리에 작은 점을 남기고, 잠시 뒤 스르륵 사라짐 (최근 궤적만 보임)
+    var lastDrop = null, GAPD = Math.max(6, D * 0.9);
+    var drop = function (x, y) {
+      if (lastDrop && Math.hypot(x - lastDrop[0], y - lastDrop[1]) < GAPD) return; lastDrop = [x, y];
+      var sz = Math.max(2, R * 0.45), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
+      document.body.appendChild(p); fx.push(p);
+      if (p.animate) p.animate([{ opacity: 0.6 }, { opacity: 0.6, offset: 0.5 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' }).onfinish = function () { p.remove(); }; else p.remove();
+    };
+    // 탁구처럼 똑딱똑딱 — 같은 박자·같은 높이로 8번 왕복, 닿을 때마다 톡 찌그러지고 작은 링
+    var NP = 8, ringS = Math.max(hc.ow, hs.ow), dur = 0.44, hgt = 0.6 * em;
     for (var k = 0; k < NP; k++) (function (k) {
-      var P = k % 2 ? Bp : A, Q = k % 2 ? A : Bp, tgt = k % 2 ? Yn : S, dir = Q[0] > P[0] ? 1 : -1, f = k / (NP - 1);
-      var dur = 0.56 * Math.pow(0.85, k), hgt = em * (0.75 - 0.5 * f), first = k === 0, hit = false;
+      var P = k % 2 ? Bp : A, Q = k % 2 ? A : Bp, tgt = k % 2 ? Yn : S, dir = Q[0] > P[0] ? 1 : -1, first = k === 0, hit = false;
       add(dur, function (t) {
         if (first && pk.parentNode) { pk.remove(); nudge(Yn, -NUD, 0); }
-        var u = first ? t * t * 0.35 + t * 0.65 : t, pt = arcPt(P, Q, hgt, u), st = 1 + (0.08 + 0.12 * f) * Math.sin(Math.PI * t);   // 빠를수록 더 늘어남
-        put(pt[0], pt[1], st, 1 / st, 1);
+        if (t === 0) lastDrop = null;
+        var pt = arcPt(P, Q, hgt, t), st = 1 + 0.06 * Math.sin(Math.PI * t);
+        put(pt[0], pt[1], st, 1 / st, 1); drop(pt[0], pt[1]);
       });
-      // 도착: ㅇ 안에서 탁 — 찌그러지고, 글자 밀림, 링 (갈수록 크고 진하게)
-      var hd = 0.07 - 0.02 * f;
-      add(hd, function (t) { if (!hit) { hit = true; nudge(tgt, dir * NUD * (1 + f), 0); ring(Q[0], Q[1], ringS * (1.3 + 0.9 * f), 1.5, 0.35 + 0.35 * f, 380); } var q = Math.sin(Math.PI * t) * (0.22 + 0.12 * f); put(Q[0], Q[1], 1 - q, 1 + q * 0.7, 1); });
+      add(0.09, function (t) { if (!hit) { hit = true; nudge(tgt, dir * NUD, 0); ring(Q[0], Q[1], ringS * 1.4, 1.5, 0.45, 360); } var q = Math.sin(Math.PI * t) * 0.2; put(Q[0], Q[1], 1 - q, 1 + q * 0.7, 1); });
     })(k);
-    // 3) 스매시 — '연'에서 몸을 잔뜩 웅크렸다가(기 모으기) 일직선으로 쾅
-    add(0.2, function (t) { var u = eio(t), q = 0.32 * u, wob = Math.sin(t * Math.PI * 6) * 0.6 * u; put(A[0] - R * 0.25 * u + wob, A[1], 1 + q, 1 - q, 1); });
-    var smashed = false;
-    add(0.11, function (t) { var u = t * t, x = A[0] + (Bp[0] - A[0]) * u, y = A[1] + (Bp[1] - A[1]) * u, st = 1.6; put(x, y, st, 1 / st, 1); });
-    // 4) 연결 성공 — 멈칫(히트스톱) → 두 ㅇ 동시 충격파 + 불꽃 + 글자 튕김 + 제목 흔들림
-    add(0.1, function (t) { if (!smashed) { smashed = true; put(Bp[0], Bp[1], 0.55, 1.4, 1); } });
-    var boomed = false;
-    add(0.28, function (t) { if (!boomed) { boomed = true;
-        ring(Bp[0], Bp[1], ringS * 4.2, 3, 1, 760); ring(Bp[0], Bp[1], ringS * 2.4, 2, 0.8, 520); ring(A[0], A[1], ringS * 3.2, 2.5, 0.9, 700);
-        sparks(Bp[0], Bp[1], 14, em * 1.1); sparks(A[0], A[1], 8, em * 0.7); pop(S, 1.18); pop(Yn, 1.12); nudge(S, NUD * 3, 0);
-        if (h1.animate) h1.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + (NUD * 3) + 'px,0)', offset: 0.2 }, { transform: 'translate(' + (-NUD * 2) + 'px,0)', offset: 0.45 }, { transform: 'translate(' + NUD + 'px,0)', offset: 0.7 }, { transform: 'translate(0,0)' }], { duration: 300, easing: 'ease-out' }); }
-      var q = (1 - t) * 0.25; put(Bp[0], Bp[1], 1 + q, 1 - q, 1); });
+    // 연결 — 두 ㅇ에 같은 링이 동시에 퍼짐 (차분하게)
+    var linked = false;
+    add(0.36, function (t) { if (!linked) { linked = true; ring(A[0], A[1], ringS * 2.2, 2, 0.8, 640); ring(Bp[0], Bp[1], ringS * 2.2, 2, 0.8, 640); }
+      put(Bp[0], Bp[1], 1, 1, 1); });
     // 5) '상'에서 높이 튀어 올라 제자리로 (포물선, 올라갈 때 늘어남)
-    var apex = Math.min(Bp[1], ty) - 0.9 * em, yc = 2 * apex - 0.5 * (Bp[1] + ty), tJ = 0.5;
-    add(tJ, function (t) { var x = Bp[0] + (tx - Bp[0]) * t, y = (1 - t) * (1 - t) * Bp[1] + 2 * t * (1 - t) * yc + t * t * ty, k = t < .5 ? 1 + 0.18 * (1 - t * 2) : 1; put(x, y, 1 / k, k, 1); });
+    var apex = Math.min(Bp[1], ty) - 0.5 * em, yc = 2 * apex - 0.5 * (Bp[1] + ty), tJ = 0.44; lastDrop = null;
+    add(tJ, function (t) { var x = Bp[0] + (tx - Bp[0]) * t, y = (1 - t) * (1 - t) * Bp[1] + 2 * t * (1 - t) * yc + t * t * ty, k = t < .5 ? 1 + 0.1 * (1 - t * 2) : 1; put(x, y, 1 / k, k, 1); drop(x, y); });
     // 6) 착지 — 살짝 눌렸다 복원
     var landed = false;
     add(0.2, function (t) { if (!landed) { landed = true; nudge(S, 0, NUD); ring(tx, ty, D * 3, 1.5, 0.6, 420); } var s2 = Math.sin(Math.PI * t) * 0.22; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
