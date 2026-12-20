@@ -288,3 +288,6 @@
 /* 모바일 메인: 서브페이지와 같은 하단 카피라이트 줄 (PC는 숫자 줄 오른쪽 f-info가 담당) */
 .pf-copy-m{display:none}
 @media (max-width:640px){.pf-copy-m{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:10px;margin-top:40px;padding-top:20px;border-top:1px solid rgba(11,15,26,.12);font-family:'JetBrains Mono','Pretendard',ui-monospace,monospace;font-size:12px;letter-spacing:.04em;color:#6B7385}.pf-copy-m nav{display:flex;gap:20px}.pf-copy-m a{color:#4A5263;text-decoration:none;font-family:'Pretendard',system-ui,sans-serif;font-size:12px;letter-spacing:0}.pf-copy-m a:first-child{font-weight:600;color:#0B0F1A}}
+
+.m-br{display:none}
+@media (max-width:640px){.m-br{display:inline}}
