@@ -23,7 +23,7 @@
 @media (max-width:640px){
   .sx-sc[data-k="1"]{background-image:url(../assets/main_02_rcs_m.jpg)!important;background-size:100% auto;background-position:50% 0}
   .sx-sc[data-k="2"]{background-image:url(../assets/main_03_ota_m.jpg)!important;background-size:100% auto;background-position:50% 0}
-  /* 04: 머리가 상단 페이드에 묻히지 않게 이미지를 내리고 페이드는 머리 위에서 끝냄 */
-  .sx-sc[data-k="3"]{background-image:url(../assets/main_04_dms_m.jpg)!important;height:130vw;background-size:100% auto;background-position:50% 26vw;
-    -webkit-mask-image:linear-gradient(180deg,transparent 19vw,#000 26vw);mask-image:linear-gradient(180deg,transparent 19vw,#000 26vw)}
+  /* 04: 이미지 상단을 블러로 늘려 붙이고(240px=20vw) 그 확장 구간에서 페이드 — 머리는 선명하게 유지 */
+  .sx-sc[data-k="3"]{background-image:url(../assets/main_04_dms_m.jpg?v=2)!important;height:130vw;background-size:100% auto;background-position:50% 6vw;
+    -webkit-mask-image:linear-gradient(180deg,transparent 6vw,rgba(0,0,0,.35) 15vw,#000 25vw);mask-image:linear-gradient(180deg,transparent 6vw,rgba(0,0,0,.35) 15vw,#000 25vw)}
 }
