@@ -293,3 +293,6 @@
 
 .m-br{display:none}
 @media (max-width:640px){.m-br{display:inline}}
+
+/* 모바일: 오프닝 장면(카드 없음)도 서비스 장면과 같은 높이로 헤드라인 고정 */
+@media (max-width:640px){ .sx-mid .f-h1{translate:0 var(--sxDy,clamp(24px,6svh,48px))!important} }
