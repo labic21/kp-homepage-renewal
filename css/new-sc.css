@@ -23,5 +23,6 @@
 @media (max-width:640px){
   .sx-sc[data-k="1"]{background-image:url(../assets/main_02_rcs_m.jpg)!important;background-size:100% auto;background-position:50% 0}
   .sx-sc[data-k="2"]{background-image:url(../assets/main_03_ota_m.jpg)!important;background-size:100% auto;background-position:50% 0}
-  .sx-sc[data-k="3"]{background-image:url(../assets/main_04_dms_m.jpg)!important;height:104vw;background-size:100% auto;background-position:50% 0}
+  .sx-sc[data-k="3"]{background-image:url(../assets/main_04_dms_m.jpg)!important;height:122vw;background-size:100% auto;background-position:50% 18vw;
+    -webkit-mask-image:linear-gradient(180deg,transparent 17vw,#000 34vw);mask-image:linear-gradient(180deg,transparent 17vw,#000 34vw)}
 }
