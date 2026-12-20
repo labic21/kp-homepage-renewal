@@ -121,6 +121,7 @@
     var go = function (e) { if (e && e.target && e.target.closest && e.target.closest('a')) return; if (missing) { pend = true; setTimeout(tryBack, 250); } else if (running) wantBack = true; };   // plays when the title is on screen
     form.addEventListener('focusin', go); form.addEventListener('pointerdown', go); form.addEventListener('change', go);
   }
+  function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.5; }   // 타이틀이 절반 이상 화면 밖(상단바 포함)이면 true
   function play() {
     if (running || back) return;
     if (missing) { comeBack(); return; }
@@ -183,6 +184,7 @@
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; acc += dt;
       while (acc >= 1 / 240) { step(1 / 240); acc -= 1 / 240; }
       if (ended) return;
+      if (kpOff(tg.h1)) { stage.style.display = 'none'; finish(); return; }   // 모션 중 스크롤로 벗어나면 점을 '?'에 바로 되돌림
       line.style.transform = 'rotate(' + lineAng.toFixed(5) + 'rad)';
       dot.style.opacity = op; dot.style.transform = 'translate(' + (x - D.w / 2).toFixed(2) + 'px,' + (y - D.h / 2).toFixed(2) + 'px)';
       hl.style.opacity = onLine ? 0.5 : 0; hl.style.transform = 'rotate(' + roll.toFixed(3) + 'rad)';

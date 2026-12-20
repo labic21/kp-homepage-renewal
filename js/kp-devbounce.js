@@ -63,8 +63,10 @@
 
   // 점이 부딪히거나 튀어나갈 때 글자도 살짝 반응 (포트폴리오 핀볼과 같은 물리 규칙)
   var nudge = function (el, dx, dy) { if (el && el.animate) el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: 0.25 }, { transform: 'translate(0,0)' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
+  function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.5; }   // 타이틀이 절반 이상 화면 밖(상단바 포함)이면 true
   function run() {
     if (finished) return;
+    if (kpOff(h1)) { finish(); return; }   // 모션 전에 이미 스크롤로 벗어났으면 건너뜀
     Yn.style.display = 'inline-block'; S.style.display = 'inline-block';
     var hc, hs; try { hc = holeOf(Yn, '연', false); hs = holeOf(S, '상', true); } catch (e) { hc = null; }
     if (!hc || !hs) { finish(); return; }
@@ -177,6 +179,7 @@
     var abort = function () { cancelAnimationFrame(raf); if (fly.parentNode) fly.remove(); if (pk.parentNode) pk.remove(); fx.forEach(function (e) { e.remove(); }); finish(); };
     window.addEventListener('resize', abort, { once: true });
     document.addEventListener('visibilitychange', function () { if (document.hidden) abort(); }, { once: true });
+    var watch = setInterval(function () { if (finished) { clearInterval(watch); return; } if (kpOff(h1)) { clearInterval(watch); abort(); } }, 80);   // 모션 중 스크롤로 벗어나면 바로 최종 상태
   }
   var go = function () { setTimeout(function () {   // 타이틀 올라오는 등장(1s)이 끝난 뒤 — 아직 움직이는 중이면 끝날 때까지 기다렸다가 잼(위치가 어긋나지 않게)
     var hd = h1.closest('.dv-hd'), an = hd && hd.getAnimations ? hd.getAnimations() : [];
