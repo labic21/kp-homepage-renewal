@@ -30,7 +30,8 @@
 
 /* 모바일 01: 소녀·여자 영상 — 오른쪽 크롭 + 상단 확장한 세로형 영상(1080x1094)을 전체 폭으로, 다른 장면과 같은 크기감 */
 @media (max-width:640px){
-  .sx-ov #sx-v,.sx-ov #sx-v2{top:2vw;left:0;width:100%;height:101.3vw;object-fit:cover;object-position:50% 0;
+  .sx-ov #sx-v,.sx-ov #sx-v2{top:-2.3vw;left:0;width:100%;height:101.3vw;object-fit:cover;object-position:50% 0;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8vw,#000 17vw,#000 68vw,transparent 101vw);
     mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8vw,#000 17vw,#000 68vw,transparent 101vw)}
+  .sx-ov #sx-v2{top:-2.8vw} /* 머리 윗선을 04 DMS 남자 머리(약 21vw)에 맞춤 */
 }
