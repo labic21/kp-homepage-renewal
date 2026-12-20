@@ -16,7 +16,7 @@
     '.kpg-hot:hover .kpg-tip,.kpg-hot.hold .kpg-tip{opacity:1;transform:translate(0,0)}' +
     '.kpg-hot.hold::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #13B5EA;animation:kpgHold .6s linear forwards}' +
     '@keyframes kpgHold{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1)}}' +
-    'a.kpg-logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
+    'a.kpg-logo,a.kpg-logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}' +
     '.kpg-ov{position:fixed;inset:0;z-index:99990;background:#0B0F1A;opacity:0;transition:opacity .28s ease}' +
     '.kpg-ov.on{opacity:1}.kpg-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0B0F1A}' +
     '.kpg-x{position:absolute;top:24px;right:40px;z-index:2;width:64px;height:64px;border:1.5px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:none;transition:background-color .25s ease,color .25s ease,transform .2s ease}' +
@@ -79,6 +79,19 @@
     a.addEventListener('click', function (e) { if (fired) { e.preventDefault(); fired = false; } }, true);
     a.addEventListener('contextmenu', function (e) { if (!FINE) e.preventDefault(); }, true);
     hot.addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);
+    // 모바일: 로고 어디를 길게 눌러도 게임 — 누르는 동안 href를 빼 둬서 인앱 브라우저(카카오톡 등)의 '열기 · 링크 복사' 메뉴가 뜨지 않게 함
+    if (!FINE) {
+      var href0 = '', lt = 0, lFired = false, lMoved = false;
+      var restore = function () { if (href0 && !a.getAttribute('href')) a.setAttribute('href', href0); };
+      var lCancel = function () { clearTimeout(lt); hot.classList.remove('hold'); };
+      a.addEventListener('touchstart', function () {
+        href0 = a.getAttribute('href') || href0; a.removeAttribute('href'); lFired = false; lMoved = false; hot.classList.add('hold');
+        lt = setTimeout(function () { lFired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600);
+      }, { passive: true });
+      a.addEventListener('touchmove', function () { lMoved = true; lCancel(); restore(); }, { passive: true });
+      a.addEventListener('touchcancel', function () { lCancel(); restore(); }, { passive: true });
+      a.addEventListener('touchend', function (e) { lCancel(); e.preventDefault(); restore(); if (!lFired && !lMoved && href0) location.href = a.href; }, { passive: false });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachAll); else attachAll();
   var tries = 0, poll = setInterval(function () { attachAll(); if (++tries > 40) clearInterval(poll); }, 150);   // 늦게 그려지는 헤더 대비
