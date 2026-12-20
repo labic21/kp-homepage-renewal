@@ -192,7 +192,7 @@
 .f-side .f-cta svg{width:15px;height:15px}
 .f-side .f-cta{white-space:nowrap}
 @media (max-width:380px){.f-side .f-cta{font-size:12.5px;padding:0 8px;gap:5px}.f-side .f-cta svg{width:14px;height:14px}}
-.f-bot{grid-template-columns:repeat(4,1fr);gap:8px;padding-top:14px}
+.f-bot{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;padding-top:14px}
 .f-stat:nth-child(5),.f-info{display:none}
 .f-stat .f-mono{font-size:12px}
 .f-stat b{font-size:22px;margin-top:6px}
