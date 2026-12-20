@@ -31,6 +31,7 @@
 .sx-row.on{opacity:1;transform:none}
 .sx-row div{display:flex;flex-direction:column;gap:10px}
 .sx-row .f-mono{font-size:12px;color:rgba(11,15,26,.42);transition:color .35s}
+.sx-row .sx-n{font-style:normal}
 .sx-row b{font-size:22px;font-weight:600;letter-spacing:-.03em;color:rgba(11,15,26,.34);transition:color .35s}
 .sx-row div.on .f-mono{color:#13B5EA}
 .sx-row div.on b{color:#0B0F1A}
@@ -206,6 +207,7 @@
 .sx-sc[data-k="3"]{bottom:auto;height:115vw;background-size:200% auto;background-position:78% 18vw;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 17vw,#000 34vw,#000 60%,transparent);mask-image:linear-gradient(180deg,transparent 17vw,#000 34vw,#000 60%,transparent)}
 .sx-row{left:20px;right:20px;bottom:20px;gap:8px!important;padding-top:14px}
 .sx-row .f-mono{font-size:12px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-row .sx-n{display:none}
 .sx-row b{display:none}
 .sx-row i{top:-15px}
 .sx-card{left:20px;right:20px;width:auto;bottom:70px}
