@@ -125,5 +125,5 @@
 @media (max-width:640px){.dv-desc{margin:0!important;font-size:15px!important;line-height:1.7!important;font-weight:400!important;letter-spacing:normal!important;color:#4A5263!important}}
 
 /* 제목(설명) ↔ 아래 구분선 간격 통일: PC 48px · 모바일 32px */
-@media (min-width:641px){.dv{justify-content:flex-start!important}.dv-rows{margin-top:48px!important}.dv-cols{margin-top:auto!important;padding-top:72px}}
+@media (min-width:641px){.dv{justify-content:flex-start!important}.dv-rows{margin-top:48px!important}.dv-cols{margin-top:80px!important}}
 @media (max-width:640px){.dv-rows{margin-top:32px!important}}
