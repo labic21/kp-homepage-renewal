@@ -26,7 +26,7 @@
   ];
   var FXTXT = { wide: '바 확장!', slow: '슬로우~', multi: '멀티볼!', fever: 'FEVER ×2', bonus: '보너스 +1' };
   var FXC = { wide: GL, slow: GL, multi: GL, fever: GL, bonus: GL };
-  var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TL = 200, TPT = 500;   // 제한 시간(초) · 남은 1초당 점수
+  var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TLIM = 200, TPT = 500;   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
@@ -110,7 +110,7 @@
     var pre = /\/f-[a-z0-9]+\.html$/.test(location.pathname) || /f-404\.html/.test(location.pathname) ? 'f-' : '';
     var mob = window.innerWidth <= 640;
     // 벽돌 사이·위쪽에 공이 지나갈 틈을 둠 (틈으로 파고들면 위에서 와르르)
-    var COLS = mob ? 6 : 8, GAP = mob ? 10 : 16, GAPY = mob ? 10 : 14, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 54 : 84, CEIL0 = CEIL, GAPY0 = GAPY;
+    var COLS = mob ? 6 : 8, GAP = mob ? 10 : 16, GAPY = mob ? 10 : 14, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 110 : 84, CEIL0 = CEIL, GAPY0 = GAPY;
     var st = document.createElement('style');
     var GT = 'background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 36%,#BDEBFA 60%,#DDF3FB 100%);-webkit-background-clip:text;background-clip:text;color:transparent';
     var GB = 'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 45%,#FFFFFF 56%,#FFFFFF 100%)';
@@ -186,7 +186,7 @@
       // 화면이 낮으면(노트북) 위쪽 공간·줄 간격·바 위 공간을 조금씩 줄여서 테두리까지 한 화면에 들어오게
       var rowsN = Math.ceil(LIST.length / COLS), PLAY0 = mob ? 140 : 145, avail = vh - top - ah;
       CEIL = CEIL0; GAPY = GAPY0; var PLAY = PLAY0, over0 = TOP + CEIL + rowsN * (BH + GAPY) + PLAY - avail;
-      if (over0 > 0) { var cc = Math.min(over0, CEIL0 - (mob ? 40 : 54)); CEIL -= cc; over0 -= cc;
+      if (over0 > 0) { var cc = Math.min(over0, CEIL0 - (mob ? 96 : 54)); CEIL -= cc; over0 -= cc;
         if (over0 > 0) { var gy = Math.min(Math.ceil(over0 / rowsN), Math.max(0, GAPY0 - (mob ? 8 : 10))); GAPY -= gy; over0 -= gy * rowsN; }
         if (over0 > 0) PLAY -= Math.min(over0, 20); }
       var need = TOP + CEIL + rowsN * (BH + GAPY) + PLAY;
@@ -196,11 +196,25 @@
 
     // ---- HUD ----
     var hud = document.createElement('div'); hud.className = 'bg-hud';
-    hud.innerHTML = '<div class="bg-lft"><div class="bg-lv"><span class="bg-k">BONUS</span></div><div class="bg-tm"><span class="bg-k">TIME</span><b class="bg-tmv">' + TL + '</b></div></div>' +
-      '<div class="bg-scw"><div class="bg-sb"><i></i></div><span class="bg-k">SCORE</span><div class="bg-reel"></div><b class="bg-mul">×1</b></div>' +
+    var CLK = '<div class="bg-clk"><span class="bg-ck">TIME</span><b class="bg-tcv"><i></i><s>:</s><i></i><s>:</s><i></i><s>:</s><i></i></b></div>';
+    hud.innerHTML = '<div class="bg-lft"><div class="bg-lv"><span class="bg-k">BONUS</span></div>' + (mob ? '' : CLK) + '</div>' +
+      '<div class="bg-scw"><div class="bg-sb"><i></i></div><span class="bg-k">SCORE</span><div class="bg-reel"></div><b class="bg-mul">×1</b></div>' + (mob ? CLK : '') +
       '<div class="bg-r"><span class="bg-k" style="margin-right:0">BEST</span><b class="bg-best">0</b><button type="button" class="bg-snd"></button></div>';
-    floor.appendChild(hud); var ts0 = document.createElement('style'); ts0.textContent = '.bg-lft{display:flex;align-items:center;gap:' + (mob ? 14 : 28) + 'px;min-width:' + (mob ? 0 : 220) + 'px}.bg-lft .bg-lv{min-width:0}.bg-tm{display:flex;align-items:center}.bg-tm .bg-k{margin-right:' + (mob ? 6 : 10) + 'px}.bg-tmv{min-width:' + (mob ? 26 : 30) + 'px;font-size:' + (mob ? 14 : 15) + 'px;font-weight:700;font-variant-numeric:tabular-nums;color:#FFFFFF;transition:color .3s}.bg-tm.low .bg-tmv{color:' + RED + ';animation:bgTmLow 1s steps(2,end) infinite}.bg-tm.zero .bg-tmv{color:rgba(255,255,255,.35)}@keyframes bgTmLow{50%{opacity:.35}}' + (mob ? '.bg-snd{padding:0 9px!important;gap:0!important}' : ''); document.head.appendChild(ts0); if (mob) { var hs = document.createElement('style'); hs.textContent = '.bg-r{gap:6px}.bg-r .bg-k{margin-right:4px!important}.bg-lv{gap:6px}.bg-lv .bg-k{margin-right:6px}.bg-best{font-size:14px}'; document.head.appendChild(hs); }   // 모바일: 점수 ×10로 BEST가 길어져 하단 줄 간격만 조임
-    var tmBox = hud.querySelector('.bg-tm'), tmVal = hud.querySelector('.bg-tmv'), tmShown = TL, tmFrozen = false; var lvBox = hud.querySelector('.bg-lv'), reelEl = hud.querySelector('.bg-reel'), mulEl = hud.querySelector('.bg-mul'), scw = hud.querySelector('.bg-scw'), bestEl = hud.querySelector('.bg-best'), sndBtn = hud.querySelector('.bg-snd');
+    floor.appendChild(hud); var ts0 = document.createElement('style'); ts0.textContent = '.bg-lft{display:flex;flex-direction:' + (mob ? 'row' : 'column') + ';align-items:' + (mob ? 'center' : 'flex-start') + ';gap:12px;min-width:' + (mob ? 0 : 250) + 'px}.bg-lft .bg-lv{min-width:0}' + (mob ? '' : '.bg-r{min-width:250px!important}') +
+      '.bg-clk{display:inline-flex;align-items:center;gap:' + (mob ? 10 : 12) + 'px;padding:' + (mob ? '9px 16px 9px 12px' : '8px 16px 8px 10px') + ';border-radius:10px;border:1px solid rgba(19,181,234,.5);background:linear-gradient(180deg,#121828,#0B0F1A);box-shadow:0 0 0 3px #0B0F1A,0 0 0 4px rgba(19,181,234,.18),0 0 28px rgba(19,181,234,.1);transition:border-color .3s,box-shadow .3s,opacity .4s' + (mob ? ';order:-1;width:100%;justify-content:center;box-sizing:border-box' : '') + '}' +
+      '.bg-ck{writing-mode:vertical-rl;transform:rotate(180deg);font:600 8px/1 Pretendard,system-ui,sans-serif;letter-spacing:.3em;color:' + GD + '}' +
+      '.bg-tcv{display:flex;align-items:baseline;font:700 ' + (mob ? 28 : 27) + 'px/1 "JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#FFFFFF;text-shadow:0 0 14px rgba(19,181,234,.4);transition:color .3s}' +
+      '.bg-tcv i{font-style:normal;transition:color .3s}.bg-tcv i.z{color:rgba(255,255,255,.2);text-shadow:none}.bg-tcv i:last-child{color:rgba(255,255,255,.78)}.bg-tcv s{text-decoration:none;color:rgba(19,181,234,.75);margin:0 1px;animation:bgColon 1s steps(2,end) infinite}.bg-clk.idle .bg-tcv s,.bg-clk.zero .bg-tcv s{animation:none}@keyframes bgColon{50%{opacity:.35}}' +
+      '.bg-clk.low{border-color:' + RED + ';box-shadow:0 0 0 3px #0B0F1A,0 0 0 4px rgba(255,90,90,.3),0 0 34px rgba(255,90,90,.35)}.bg-clk.low .bg-ck,.bg-clk.low .bg-tcv s{color:' + RED + '}.bg-clk.low .bg-tcv{color:' + RED + ';text-shadow:0 0 16px rgba(255,90,90,.6)}.bg-clk.low .bg-tcv i:last-child{color:' + RED + '}.bg-clk.low .bg-tcv i.z{color:rgba(255,90,90,.25)}' +
+      '.bg-clk.zero .bg-tcv,.bg-clk.zero .bg-tcv i:last-child{color:rgba(255,255,255,.3);text-shadow:none}.bg-clk.zero{border-color:rgba(19,181,234,.25)}.bg-clk.dim{opacity:.25}' + (mob ? '.bg-snd{padding:0 9px!important;gap:0!important}' : ''); document.head.appendChild(ts0); if (mob) { var hs = document.createElement('style'); hs.textContent = '.bg-r{gap:6px}.bg-r .bg-k{margin-right:4px!important}.bg-lv{gap:6px}.bg-lv .bg-k{margin-right:6px}.bg-best{font-size:14px}'; document.head.appendChild(hs); }   // 모바일: 점수 ×10로 BEST가 길어져 하단 줄 간격만 조임
+    var clkEl = hud.querySelector('.bg-clk'), remMs = TLIM * 1000, tmFrozen = false, tmLast = 0, tmSec = TLIM, setClk = mkClock(clkEl.querySelector('.bg-tcv'));
+    function mkClock(cv) {   // 00:00:00:00 (시:분:초:1/100초) — 앞쪽 0 자리는 흐리게
+      var g = cv.querySelectorAll('i'), prev = -1;
+      return function (ms) { var c = Math.max(0, Math.floor(ms / 10)); if (c === prev) return; prev = c;
+        var v = [Math.floor(c / 360000), Math.floor(c / 6000) % 60, Math.floor(c / 100) % 60, c % 100], lead = true;
+        for (var k = 0; k < 4; k++) { g[k].textContent = (v[k] < 10 ? '0' : '') + v[k]; if (v[k] || k === 3) lead = false; g[k].className = lead && c ? 'z' : ''; } };
+    }
+    setClk(remMs); clkEl.classList.add('idle'); var lvBox = hud.querySelector('.bg-lv'), reelEl = hud.querySelector('.bg-reel'), mulEl = hud.querySelector('.bg-mul'), scw = hud.querySelector('.bg-scw'), bestEl = hud.querySelector('.bg-best'), sndBtn = hud.querySelector('.bg-snd');
     var msgEl = document.createElement('div'); msgEl.className = 'bg-msg'; floor.appendChild(msgEl);
     var say = function (h) { msgEl.innerHTML = h; };
     var HINT = mob ? '탭해서 <em>발사</em> · 드래그로 바 이동' : '클릭해서 <em>발사</em> · 마우스로 바 이동';
@@ -572,24 +586,56 @@
         document.body.appendChild(g); g.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-26px) scale(1.15)', opacity: 1, offset: 0.3 }, { transform: 'translate(-50%,-44px) scale(1)', opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = function () { g.remove(); };
       };
     }
-    function drainTime(sec, dur) {
-      var fr = floor.getBoundingClientRect(), lab = document.createElement('div'); lab.innerHTML = 'TIME <b>' + sec + '</b><span></span>';
-      lab.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (fr.left + W / 2) + 'px;top:' + (fr.top + H * 0.62) + 'px;transform:translateX(-50%);font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.32em;color:#13B5EA;white-space:nowrap;text-shadow:0 0 14px rgba(19,181,234,.7)';
-      document.body.appendChild(lab); var lb = lab.querySelector('b'), lp = lab.querySelector('span');
-      lb.style.cssText = 'display:inline-block;min-width:1.6em;margin-left:8px;letter-spacing:0;font:800 30px/1 Pretendard,system-ui,sans-serif;color:#FFFFFF;text-align:right';
-      lp.style.cssText = 'margin-left:14px;letter-spacing:0;font:700 18px/1 Pretendard,system-ui,sans-serif;color:#FFFFFF;opacity:.85';
-      if (lab.animate) lab.animate([{ opacity: 0, transform: 'translate(-50%,10px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 300, fill: 'forwards' });
-      var t0 = performance.now(), given = 0, lastTick = -1;
-      (function f(now) {
-        var p = Math.min(1, (now - t0) / dur), left = Math.round(sec * (1 - p)), got = sec - left;
-        if (got > given) { addScore((got - given) * TPT, null); given = got; if (got - lastTick >= (sec > 60 ? 3 : 1)) { S.count(); lastTick = got; } }
-        lb.textContent = left; lp.textContent = '+' + fmt(given * TPT); tmVal.textContent = left; tmShown = left;
-        if (p < 1) requestAnimationFrame(f); else { tmBox.classList.add('zero'); bulbBoost = Math.max(bulbBoost, 1.4); if (lab.animate) lab.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: 500, delay: 450, fill: 'forwards' }).onfinish = function () { lab.remove(); }; else lab.remove(); }
-      })(t0);
+    // 남은 시간 보상: HUD 시계가 가운데로 커져 나와 00:00:00:00까지 줄며, 줄어든 시간만큼 점수판으로 빛이 흘러 들어감
+    function timeBonus(ms, tb) {
+      var fr = floor.getBoundingClientRect(), hb = hud.getBoundingClientRect().bottom + (mob ? 14 : 24), cx = fr.left + W / 2, cy = hb + (fr.bottom - hb) * 0.46, big = mob ? 40 : 64, ck = clkEl.getBoundingClientRect(), tr = reelEl.getBoundingClientRect();
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + cx + 'px;top:' + cy + 'px;transform:translate(-50%,-50%);width:max-content;display:flex;flex-direction:column;align-items:center;gap:' + (mob ? 12 : 16) + 'px;white-space:nowrap';
+      wrap.innerHTML = '<div class="tb-k">TIME BONUS</div>' + CLK + '<div class="tb-s">+0</div><div class="tb-r">남은 시간 1초 = ' + fmt(TPT) + '점</div>';
+      var scrim = document.createElement('div'); scrim.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;left:' + (fr.left - 6) + 'px;width:' + (fr.width + 12) + 'px;top:' + hb + 'px;height:' + (fr.bottom - hb + 6) + 'px;border-radius:14px;background:radial-gradient(ellipse at 50% 46%,rgba(11,15,26,.96),rgba(11,15,26,.84) 70%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)';
+      document.body.appendChild(scrim); if (scrim.animate) scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: 'both' });
+      document.body.appendChild(wrap);
+      var k = wrap.querySelector('.tb-k'), bc = wrap.querySelector('.bg-clk'), sum = wrap.querySelector('.tb-s'), rate = wrap.querySelector('.tb-r'), bcv = bc.querySelector('.bg-tcv'), setBig = mkClock(bcv);
+      k.style.cssText = 'font:700 ' + (mob ? 12 : 14) + 'px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.42em;color:#13B5EA;text-shadow:0 0 14px rgba(19,181,234,.7);opacity:0';
+      bc.style.cssText = 'width:auto;padding:' + (mob ? '12px 22px 12px 14px' : '16px 30px 16px 18px') + ';border-radius:16px;border-color:#13B5EA;box-shadow:0 0 0 4px #0B0F1A,0 0 0 5px rgba(19,181,234,.35),0 24px 60px rgba(0,0,0,.6),0 0 70px rgba(19,181,234,.3)';
+      bcv.style.fontSize = big + 'px'; bc.querySelector('.bg-ck').style.fontSize = (mob ? 9 : 11) + 'px';
+      sum.style.cssText = 'font:800 ' + (mob ? 34 : 48) + 'px/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#FFFFFF;text-shadow:0 0 22px rgba(19,181,234,.75);opacity:0';
+      rate.style.cssText = 'font:500 ' + (mob ? 12 : 13) + 'px/1 Pretendard,system-ui,sans-serif;color:rgba(255,255,255,.55);letter-spacing:.04em;opacity:0';
+      setBig(ms); say(''); clkEl.classList.add('dim');
+      var b0 = bc.getBoundingClientRect(), sc = ck.width / b0.width, dx = (ck.left + ck.width / 2) - (b0.left + b0.width / 2), dy = (ck.top + ck.height / 2) - (b0.top + b0.height / 2);
+      var anim = !!(bc.animate && !reduce), IN = anim ? 650 : 0, WAIT = 280, dur = Math.max(1300, Math.min(3000, ms * 0.016));
+      if (anim) { bc.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: IN, easing: 'cubic-bezier(.2,.9,.25,1.12)', fill: 'both' });
+        [k, rate, sum].forEach(function (e, n) { e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: IN - 200 + n * 90, fill: 'forwards' }); }); }
+      else [k, rate, sum].forEach(function (e) { e.style.opacity = 1; });
+      S.ui();
+      setTimeout(function () {
+        var t0 = performance.now(), given = 0, lastFx = 0;
+        (function f(now) {
+          var p = Math.min(1, (now - t0) / dur), left = p >= 1 ? 0 : ms * (1 - p), got = p >= 1 ? tb : Math.min(tb, Math.floor((ms - left) / 100) * TPT / 10);
+          setBig(left); setClk(left);
+          if (got > given) { addScore(got - given, null); given = got; sum.textContent = '+' + fmt(given); }
+          if (now - lastFx > (mob ? 85 : 60) && p < 1) { lastFx = now;
+            bell(900 + 2200 * p, 0.09, 0.022, 0, [[1, 1], [2, 0.15]]);
+            if (anim) { var b = bc.getBoundingClientRect(), o = document.createElement('i'), sx = b.left + b.width * (0.3 + Math.random() * 0.6), sy = b.top + b.height / 2, ex = tr.left + tr.width * (0.55 + Math.random() * 0.35), ey = tr.top + tr.height / 2, sz = mob ? 5 : 7;
+              o.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (sx - sz / 2) + 'px;top:' + (sy - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 10px 3px rgba(19,181,234,.9)';
+              document.body.appendChild(o);
+              o.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + (ex - sx) * 0.5 + 'px,' + ((ey - sy) * 0.5 - 60) + 'px) scale(1.2)', opacity: 1, offset: .5 }, { transform: 'translate(' + (ex - sx) + 'px,' + (ey - sy) + 'px) scale(.4)', opacity: .2 }], { duration: 520, easing: 'cubic-bezier(.5,0,.6,1)' }).onfinish = function () { o.remove(); }; } }
+          if (p < 1) return requestAnimationFrame(f);
+          // 0초 도달: 시계 꺼지고 합계가 도장처럼 찍힘
+          bc.classList.add('zero'); clkEl.classList.remove('dim', 'low'); clkEl.classList.add('zero');
+          S.mul(5); bulbBoost = Math.max(bulbBoost, 1.8);
+          var sr = sum.getBoundingClientRect(); ring(sr.left + sr.width / 2 - fr.left, sr.top + sr.height / 2 - fr.top, GD, mob ? 110 : 170, 3); burst(sr.left + sr.width / 2 - fr.left, sr.top + sr.height / 2 - fr.top, GD, mob ? 18 : 32);
+          if (anim) { sum.animate([{ transform: 'scale(1.45)', color: '#13B5EA' }, { transform: 'scale(1)', color: '#FFFFFF' }], { duration: 560, easing: 'cubic-bezier(.3,1.7,.5,1)' });
+            if (scw.animate) scw.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+            wrap.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-56%)' }], { duration: 450, delay: 1100, fill: 'forwards' }).onfinish = function () { wrap.remove(); }; scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 1150, fill: 'forwards' }).onfinish = function () { scrim.remove(); }; }
+          else setTimeout(function () { wrap.remove(); scrim.remove(); }, 1300);
+        })(t0);
+      }, IN + WAIT);
+      return IN + WAIT + dur + 1600;
     }
     function win(lastBall) {
-      var tm = (performance.now() - tStart) / 1000, remS = Math.max(0, Math.ceil(TL - tm)), tb = remS * TPT, lb = lives * 10000, total = score + tb + lb;
-      tmFrozen = true; tmShown = remS; tmVal.textContent = remS; tmBox.classList.remove('low');
+      tmFrozen = true; var remT = remMs, tb = Math.floor(remT / 100) * TPT / 10, lb = lives * 10000, total = score + tb + lb;
+      clkEl.classList.remove('low'); if (clkEl.animate && !reduce) clkEl.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' });
       var nb = total > best; if (nb) { best = total; try { localStorage.setItem(KEY, String(total)); } catch (e) {} }
       pop(nb ? 'NEW RECORD!' : 'CLEAR!', null, 'big rb', 2200); rays(); fireworks(mob ? 4 : 5); setTimeout(function () { stardust(mob ? 40 : 70, -10, H * 0.3); }, 600); S.win(); endEffects();
       say('');
@@ -601,9 +647,7 @@
         tEnd = Math.max(3200, t0 + 180 + nL * gapL + 900); }
       if (nL <= 0) tEnd = t0;
       // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 500점씩 숫자판으로
-      var dStart = tEnd, dDur = remS > 0 ? Math.max(700, Math.min(2400, remS * 28)) : 0;
-      if (remS > 0) setTimeout(function () { drainTime(remS, dDur); }, dStart);
-      tEnd = dStart + dDur + (remS > 0 ? 700 : 0);
+      if (tb > 0) { var dStart = tEnd; tEnd = dStart + Math.max(1300, Math.min(3000, remT * 0.016)) + 650 + 280 + 1600 + 100; setTimeout(function () { timeBonus(remT, tb); }, dStart); }
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); say('SCORE <b>' + fmt(total) + '</b>' + (nb ? ' · 최고 기록!' : '') + ' <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; bulbBoost = 2; }, tEnd);
       var keep = lastBall && balls.indexOf(lastBall) >= 0 ? lastBall : balls[0];
       balls.slice().forEach(function (b) { if (b !== keep) killBall(b); });
@@ -616,14 +660,19 @@
     function restart() {
       S.ui(); balls.slice().forEach(killBall); bricks.forEach(function (b) { if (b.ghost) b.ghost.remove(); b.el.remove(); });
       floor.querySelectorAll('.bg-g').forEach(function (g) { g.remove(); });
-      lives = 3; score = 0; disp = 0; setReel(0); tStart = 0; tmFrozen = false; tmShown = TL; tmVal.textContent = TL; tmBox.classList.remove('low', 'zero'); speedMul = 1; alive = LIST.length; chain = combo = 0; tScale = 1; recent = []; endEffects(); setMult(1);
+      lives = 3; score = 0; disp = 0; setReel(0); tStart = 0; tmFrozen = false; remMs = TLIM * 1000; tmSec = TLIM; setClk(remMs); clkEl.classList.remove('low', 'zero', 'dim'); clkEl.classList.add('idle'); speedMul = 1; alive = LIST.length; chain = combo = 0; tScale = 1; recent = []; endEffects(); setMult(1);
       hb.style.opacity = 0; drawLives(); slot.classList.remove('on'); build(); padX = padTarget = W / 2; putPad(); mkBall(padX, padY() - R, 0, 0); ready();
     }
 
     // ---- 타이머 (효과 · 심장 · 피버 틱 · 숫자판) ----
     function timers(dt) {
       tAll += dt;
-      if (!tmFrozen) { var rem = tStart && (mode === 'play' || mode === 'ready') ? Math.max(0, Math.ceil(TL - (performance.now() - tStart) / 1000)) : (tStart ? tmShown : TL); if (rem !== tmShown) { tmShown = rem; tmVal.textContent = rem; if (rem <= 10 && rem > 0 && mode === 'play') S.tick(); } tmBox.classList.toggle('low', rem <= 30 && rem > 0 && (mode === 'play' || mode === 'ready')); tmBox.classList.toggle('zero', rem === 0); }
+      var tNow = performance.now(), tD = Math.min(100, tNow - (tmLast || tNow)); tmLast = tNow;
+      if (!tmFrozen && tStart && mode === 'play' && remMs > 0) { remMs = Math.max(0, remMs - tD); setClk(remMs); clkEl.classList.remove('idle');
+        var sec = Math.ceil(remMs / 1000);
+        if (sec !== tmSec) { tmSec = sec; clkEl.classList.toggle('low', sec <= 30 && sec > 0);
+          if (sec <= 30 && sec > 0) { if (clkEl.animate && !reduce) clkEl.animate([{ transform: 'scale(' + (sec <= 10 ? 1.12 : 1.06) + ')' }, { transform: 'scale(1)' }], { duration: sec <= 10 ? 420 : 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); if (sec <= 10) S.tick(); } }
+        if (remMs <= 0) { clkEl.classList.remove('low'); clkEl.classList.add('zero'); pop('TIME UP', RED, null, 1400); S.lose(); } }
       ['wide', 'slow', 'fever'].forEach(function (k) { if (eff[k] > 0) { eff[k] -= dt; if (eff[k] <= 0) { eff[k] = 0; if (k === 'wide') { padW = padW0; pad.classList.remove('wide'); } if (k === 'fever') floor.classList.remove('fever'); } } });
       var gk = eff.fever > 0 ? 'fever' : eff.wide > 0 ? 'wide' : eff.slow > 0 ? 'slow' : '';
       if (gk) { var gw = padW * (eff[gk] / EFFDUR[gk]); gauge.style.opacity = 1; gauge.style.background = FXC[gk]; gauge.style.boxShadow = '0 0 8px ' + FXC[gk]; gauge.style.width = gw + 'px'; gauge.style.transform = 'translateX(' + (padX - gw / 2) + 'px)'; } else gauge.style.opacity = 0;
