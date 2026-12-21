@@ -750,6 +750,8 @@
         if (b.onPad) { b.x = padX; b.y = padY() - R; putBall(b); b.hist = []; continue; }
         if (mode !== 'play') continue;
         var sp = BASE * speedMul * slowK, cur = Math.hypot(b.vx, b.vy) || 1; b.vx *= sp / cur; b.vy *= sp / cur;
+        // 수평으로 갇히는 것 방지: 세로 속도가 너무 작으면(멀티볼 분열·벽 모서리 등) 최소 각도 확보
+        if (Math.abs(b.vy) < sp * 0.26) { b.vy = (b.vy < 0 ? -1 : 1) * sp * 0.26; b.vx = (b.vx < 0 ? -1 : 1) * Math.sqrt(sp * sp - b.vy * b.vy); }
         var n = Math.max(1, Math.ceil(sp * dt / (R * 0.8))), h = dt / n, gone = false;
         for (var k = 0; k < n && !gone; k++) {
           b.x += b.vx * h; b.y += b.vy * h;
