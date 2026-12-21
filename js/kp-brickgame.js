@@ -29,9 +29,9 @@
   var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TLIM = 200, TPT = 500;
   // 판 구성: 기획 → 개발 → 운영 (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 · 빈칸 · 효과 벽돌 줄이기)
   var STAGES = [
-    { name: '기획', spd: 1, pad: 1, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
-    { name: '개발', spd: 1.2, pad: 0.84, t: 170, hard: 7, holes: true, wall: false, dropFx: ['multi', 'slow'], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
-    { name: '운영', spd: 1.35, pad: 0.72, t: 150, hard: 5, holes: false, wall: true, dropFx: ['multi', 'slow', 'wide'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
+    { name: '기획', spd: 0.95, pad: 1.08, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
+    { name: '개발', spd: 1.12, pad: 0.92, t: 180, hard: 5, holes: true, wall: false, dropFx: ['multi'], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
+    { name: '운영', spd: 1.24, pad: 0.82, t: 165, hard: 3, holes: false, wall: true, dropFx: ['multi', 'slow'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
   ];   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -292,7 +292,7 @@
 
     // ---- 기하 ----
     var W = 0, H = 0, bricks = [], D = mob ? 10 : Math.max(10, Math.min(13, slot.getBoundingClientRect().width - 2 || 12)), R = D / 2;
-    var PADH = 5, PADW_BASE = mob ? 84 : 124, padW0 = PADW_BASE, padW = padW0, padX = 0, padTarget = 0;
+    var PADH = 5, PADW_BASE = mob ? 84 : 124, padW0 = Math.round(PADW_BASE * STAGES[0].pad), padW = padW0, padX = 0, padTarget = 0;
     var pad = document.createElement('div'); pad.className = 'bg-pad'; floor.appendChild(pad);
     var gauge = document.createElement('div'); gauge.className = 'bg-gauge'; floor.appendChild(gauge);
     var M = 40, cv = document.createElement('canvas'); cv.className = 'bg-cv'; floor.appendChild(cv); var cx2 = cv.getContext('2d'), DPR = Math.min(mob ? 1.5 : 2, window.devicePixelRatio || 1);   // 모바일은 1.5배로 그려 연속 파괴 때 프레임 여유 확보
