@@ -250,3 +250,6 @@
 .sx-fin .sx-fin-cta:hover svg,.pf-cta:hover svg{animation:none}
 .f-cta.s,.ct-ghost{transition:border-color .25s ease,background-color .25s ease}
 .f-cta.s:hover,.ct-ghost:hover{border-color:#0B0F1A;background:#fff}
+
+/* 우상단 설명 문구: 인사이트·포트폴리오와 같은 글꼴 크기·줄간격, 아래선(제목 바닥)에 맞춤 (PC) */
+@media (min-width:641px){.dv-desc{margin:0!important;font-size:17px!important;line-height:1.7!important;letter-spacing:normal!important}}
