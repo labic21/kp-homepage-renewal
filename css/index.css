@@ -302,7 +302,7 @@
 @media (max-width:640px){.pf-copy{display:none}}
 
 /* 메인 맨 아래 마무리 블록: 문의 약속 3가지 + 문의·회사소개서 버튼 */
-.pf-close{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-top:96px;padding:64px 0 0;border-top:1px solid rgba(11,15,26,.12)}
+.pf-close{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:96px;padding:64px 0 0;border-top:1px solid rgba(11,15,26,.12)}
 .pf-cl-h{margin:24px 0 0;font-size:56px;font-weight:700;line-height:1.12;letter-spacing:-.035em;color:#0B0F1A}
 .pf-cl-dot{display:inline-block;width:.15em;height:.15em;margin-left:.06em;border-radius:50%;background:#13B5EA;animation:pfClPulse 2.8s ease-out infinite}
 @keyframes pfClPulse{0%{box-shadow:0 0 0 0 rgba(19,181,234,.45)}70%,100%{box-shadow:0 0 0 .35em rgba(19,181,234,0)}}
