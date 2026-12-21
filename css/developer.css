@@ -125,7 +125,7 @@
 @media (max-width:640px){.dv-desc{margin:0!important;font-size:15px!important;line-height:1.7!important;font-weight:400!important;letter-spacing:normal!important;color:#4A5263!important}}
 
 /* 제목(설명) ↔ 아래 구분선 간격 통일: PC 48px · 모바일 32px */
-@media (min-width:641px){.dv{justify-content:flex-start!important}.dv-rows{margin-top:48px!important}.dv-cols{margin-top:80px!important}}
+@media (min-width:641px){.dv{justify-content:flex-start!important}.dv-rows{margin-top:48px!important}.dv-cols{margin-top:56px!important}}
 @media (max-width:640px){.dv-rows{margin-top:32px!important}}
 /* 4.0 단일화: 다운로드 줄은 화살표 대신 아래로 살짝 내려가는 아이콘 · 버전 배지는 회색 */
 .dv-row.dl:hover .dv-a{transform:translateY(3px)!important}
