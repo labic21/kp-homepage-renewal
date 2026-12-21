@@ -48,3 +48,15 @@ class Page {
   var page = new Page();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { page.componentDidMount(); }); else page.componentDidMount();
 })();
+
+// 다운로드 파일 준비 전: 누르면 안내만
+(function () {
+  var t, el;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-soon]'); if (!a) return;
+    e.preventDefault();
+    if (!el) { el = document.createElement('div'); el.className = 'dv-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.innerHTML = '<b>' + a.querySelector('.dv-t').firstChild.textContent.trim() + '</b> 파일은 준비 중이에요';
+    el.classList.add('on'); clearTimeout(t); t = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  });
+})();
