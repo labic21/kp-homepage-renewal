@@ -18,7 +18,7 @@
   var LIST = [
     { t: '개발자센터', m: '개발자', href: 'developer.html' }, { t: 'AI 인사이트', m: '인사이트', href: 'insight.html' }, { t: '포트폴리오', m: '포폴', href: 'portfolio.html' }, { t: '날리지포인트', m: '회사', href: 'company.html' },
     { t: '프로젝트 문의', m: '문의', href: 'contact.html', hp: 2 }, { t: '레거시', hp: 2 }, { t: '보안관제', hp: 2 }, { t: '커넥티드카', m: '커넥티드', hp: 2 },
-    { t: 'KT', fx: 'bonus' }, { t: 'AI', fx: 'wide' }, { t: 'SI' }, { t: '클라우드', fx: 'slow' }, { t: 'UX' }, { t: 'UI' }, { t: 'API' }, { t: 'DB' },
+    { t: '자동화', fx: 'bonus' }, { t: 'AI', fx: 'wide' }, { t: 'SI' }, { t: '클라우드', fx: 'slow' }, { t: 'UX' }, { t: 'UI' }, { t: 'API' }, { t: 'DB' },
     { t: 'LLM' }, { t: 'RAG' }, { t: 'MCP' }, { t: 'AI 에이전트', m: '에이전트', fx: 'multi' }, { t: '프롬프트', fx: 'fever' }, { t: '챗봇' }, { t: '벡터DB' }, { t: '파인튜닝' },
     { t: 'WebRTC' }, { t: 'RCS' }, { t: 'OTA' }, { t: 'SDK' }, { t: '영상통화' }, { t: '문자' }, { t: '5G' }, { t: 'IoT' },
     { t: '기획' }, { t: '디자인' }, { t: '개발' }, { t: '데이터', fx: 'multi' }, { t: '대시보드' }, { t: '백오피스' }, { t: '앱' }, { t: '웹' },
