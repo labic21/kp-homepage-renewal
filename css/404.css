@@ -330,3 +330,7 @@
 .sx-fin .sx-fin-cta:hover svg,.pf-cta:hover svg{animation:none}
 .f-cta.s,.ct-ghost{transition:border-color .25s ease,background-color .25s ease}
 .f-cta.s:hover,.ct-ghost:hover{border-color:#0B0F1A;background:#fff}
+
+/* 우상단 설명 문구 통일 — PC 17px/1.7 제목 바닥 맞춤, 모바일 15px/1.7 */
+@media (min-width:641px){.ct-desc{margin:0!important;font-size:17px!important;line-height:1.7!important;letter-spacing:normal!important;font-weight:400!important}}
+@media (max-width:640px){.ct-desc{margin:0!important;font-size:15px!important;line-height:1.7!important;font-weight:400!important;letter-spacing:normal!important;color:#4A5263!important}}
