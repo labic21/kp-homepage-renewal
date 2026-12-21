@@ -30,8 +30,8 @@
   // 판 구성: 기획 → 개발 → 운영 (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 · 빈칸 · 효과 벽돌 줄이기)
   var STAGES = [
     { name: '기획', spd: 1, pad: 1, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
-    { name: '개발', spd: 1.1, pad: 0.92, t: 180, hard: 4, holes: true, wall: false, dropFx: ['multi'], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
-    { name: '운영', spd: 1.2, pad: 0.85, t: 160, hard: 2, holes: false, wall: true, dropFx: ['multi', 'slow'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
+    { name: '개발', spd: 1.2, pad: 0.84, t: 170, hard: 7, holes: true, wall: false, dropFx: ['multi', 'slow'], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
+    { name: '운영', spd: 1.35, pad: 0.72, t: 150, hard: 5, holes: false, wall: true, dropFx: ['multi', 'slow', 'wide'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
   ];   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
