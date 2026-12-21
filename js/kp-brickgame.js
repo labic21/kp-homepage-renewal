@@ -26,7 +26,7 @@
   ];
   var FXTXT = { wide: '바 확장!', slow: '슬로우~', multi: '멀티볼!', fever: 'FEVER ×2', bonus: '보너스 +1' };
   var FXC = { wide: GL, slow: GL, multi: GL, fever: GL, bonus: GL };
-  var KEY = 'kpgame:score', SKEY = 'kpgame:sound';
+  var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TL = 200, TPT = 500;   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
@@ -196,17 +196,17 @@
 
     // ---- HUD ----
     var hud = document.createElement('div'); hud.className = 'bg-hud';
-    hud.innerHTML = '<div class="bg-lv"><span class="bg-k">BONUS</span></div>' +
+    hud.innerHTML = '<div class="bg-lft"><div class="bg-lv"><span class="bg-k">BONUS</span></div><div class="bg-tm"><span class="bg-k">TIME</span><b class="bg-tmv">' + TL + '</b></div></div>' +
       '<div class="bg-scw"><div class="bg-sb"><i></i></div><span class="bg-k">SCORE</span><div class="bg-reel"></div><b class="bg-mul">×1</b></div>' +
       '<div class="bg-r"><span class="bg-k" style="margin-right:0">BEST</span><b class="bg-best">0</b><button type="button" class="bg-snd"></button></div>';
-    floor.appendChild(hud); if (mob) { var hs = document.createElement('style'); hs.textContent = '.bg-r{gap:6px}.bg-r .bg-k{margin-right:4px!important}.bg-lv{gap:6px}.bg-lv .bg-k{margin-right:6px}.bg-best{font-size:14px}'; document.head.appendChild(hs); }   // 모바일: 점수 ×10로 BEST가 길어져 하단 줄 간격만 조임
-    var lvBox = hud.querySelector('.bg-lv'), reelEl = hud.querySelector('.bg-reel'), mulEl = hud.querySelector('.bg-mul'), scw = hud.querySelector('.bg-scw'), bestEl = hud.querySelector('.bg-best'), sndBtn = hud.querySelector('.bg-snd');
+    floor.appendChild(hud); var ts0 = document.createElement('style'); ts0.textContent = '.bg-lft{display:flex;align-items:center;gap:' + (mob ? 14 : 28) + 'px;min-width:' + (mob ? 0 : 220) + 'px}.bg-lft .bg-lv{min-width:0}.bg-tm{display:flex;align-items:center}.bg-tm .bg-k{margin-right:' + (mob ? 6 : 10) + 'px}.bg-tmv{min-width:' + (mob ? 26 : 30) + 'px;font-size:' + (mob ? 14 : 15) + 'px;font-weight:700;font-variant-numeric:tabular-nums;color:#FFFFFF;transition:color .3s}.bg-tm.low .bg-tmv{color:' + RED + ';animation:bgTmLow 1s steps(2,end) infinite}.bg-tm.zero .bg-tmv{color:rgba(255,255,255,.35)}@keyframes bgTmLow{50%{opacity:.35}}' + (mob ? '.bg-snd{padding:0 9px!important;gap:0!important}' : ''); document.head.appendChild(ts0); if (mob) { var hs = document.createElement('style'); hs.textContent = '.bg-r{gap:6px}.bg-r .bg-k{margin-right:4px!important}.bg-lv{gap:6px}.bg-lv .bg-k{margin-right:6px}.bg-best{font-size:14px}'; document.head.appendChild(hs); }   // 모바일: 점수 ×10로 BEST가 길어져 하단 줄 간격만 조임
+    var tmBox = hud.querySelector('.bg-tm'), tmVal = hud.querySelector('.bg-tmv'), tmShown = TL, tmFrozen = false; var lvBox = hud.querySelector('.bg-lv'), reelEl = hud.querySelector('.bg-reel'), mulEl = hud.querySelector('.bg-mul'), scw = hud.querySelector('.bg-scw'), bestEl = hud.querySelector('.bg-best'), sndBtn = hud.querySelector('.bg-snd');
     var msgEl = document.createElement('div'); msgEl.className = 'bg-msg'; floor.appendChild(msgEl);
     var say = function (h) { msgEl.innerHTML = h; };
     var HINT = mob ? '탭해서 <em>발사</em> · 드래그로 바 이동' : '클릭해서 <em>발사</em> · 마우스로 바 이동';
     var best = 0; try { best = parseInt(localStorage.getItem(KEY), 10) || 0; if (!localStorage.getItem('kpgame:x10')) { best *= 10; localStorage.setItem(KEY, String(best)); localStorage.setItem('kpgame:x10', '1'); } } catch (e) {}   // 점수 단위 ×10 전환: 예전 최고점도 10배로 한 번만 환산
     function showBest() { bestEl.textContent = fmt(best); } showBest();
-    function drawSnd() { sndBtn.className = 'bg-snd ' + (sndOn ? 'on' : 'off'); sndBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (sndOn ? '<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>') + '</svg>SOUND ' + (sndOn ? 'ON' : 'OFF'); }
+    function drawSnd() { sndBtn.className = 'bg-snd ' + (sndOn ? 'on' : 'off'); sndBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (sndOn ? '<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>') + '</svg>' + (mob ? '' : 'SOUND ' + (sndOn ? 'ON' : 'OFF')); sndBtn.setAttribute('aria-label', 'SOUND ' + (sndOn ? 'ON' : 'OFF')); }
     drawSnd();
     sndBtn.addEventListener('click', function (e) { e.stopPropagation(); sndOn = !sndOn; try { localStorage.setItem(SKEY, sndOn ? '1' : '0'); } catch (er) {} drawSnd(); if (sndOn) S.ui(); });
     sndBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
@@ -572,19 +572,38 @@
         document.body.appendChild(g); g.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-26px) scale(1.15)', opacity: 1, offset: 0.3 }, { transform: 'translate(-50%,-44px) scale(1)', opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = function () { g.remove(); };
       };
     }
+    function drainTime(sec, dur) {
+      var fr = floor.getBoundingClientRect(), lab = document.createElement('div'); lab.innerHTML = 'TIME <b>' + sec + '</b><span></span>';
+      lab.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (fr.left + W / 2) + 'px;top:' + (fr.top + H * 0.62) + 'px;transform:translateX(-50%);font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.32em;color:#13B5EA;white-space:nowrap;text-shadow:0 0 14px rgba(19,181,234,.7)';
+      document.body.appendChild(lab); var lb = lab.querySelector('b'), lp = lab.querySelector('span');
+      lb.style.cssText = 'display:inline-block;min-width:1.6em;margin-left:8px;letter-spacing:0;font:800 30px/1 Pretendard,system-ui,sans-serif;color:#FFFFFF;text-align:right';
+      lp.style.cssText = 'margin-left:14px;letter-spacing:0;font:700 18px/1 Pretendard,system-ui,sans-serif;color:#FFFFFF;opacity:.85';
+      if (lab.animate) lab.animate([{ opacity: 0, transform: 'translate(-50%,10px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 300, fill: 'forwards' });
+      var t0 = performance.now(), given = 0, lastTick = -1;
+      (function f(now) {
+        var p = Math.min(1, (now - t0) / dur), left = Math.round(sec * (1 - p)), got = sec - left;
+        if (got > given) { addScore((got - given) * TPT, null); given = got; if (got - lastTick >= (sec > 60 ? 3 : 1)) { S.count(); lastTick = got; } }
+        lb.textContent = left; lp.textContent = '+' + fmt(given * TPT); tmVal.textContent = left; tmShown = left;
+        if (p < 1) requestAnimationFrame(f); else { tmBox.classList.add('zero'); bulbBoost = Math.max(bulbBoost, 1.4); if (lab.animate) lab.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: 500, delay: 450, fill: 'forwards' }).onfinish = function () { lab.remove(); }; else lab.remove(); }
+      })(t0);
+    }
     function win(lastBall) {
-      var tm = (performance.now() - tStart) / 1000, tb = Math.max(0, Math.round(200 - tm)) * 500, lb = lives * 10000, total = score + tb + lb;
+      var tm = (performance.now() - tStart) / 1000, remS = Math.max(0, Math.ceil(TL - tm)), tb = remS * TPT, lb = lives * 10000, total = score + tb + lb;
+      tmFrozen = true; tmShown = remS; tmVal.textContent = remS; tmBox.classList.remove('low');
       var nb = total > best; if (nb) { best = total; try { localStorage.setItem(KEY, String(total)); } catch (e) {} }
       pop(nb ? 'NEW RECORD!' : 'CLEAR!', null, 'big rb', 2200); rays(); fireworks(mob ? 4 : 5); setTimeout(function () { stardust(mob ? 40 : 70, -10, H * 0.3); }, 600); S.win(); endEffects();
       say('');
-      // 보너스 합산: 숫자판이 한 번 더 굴러감
-      setTimeout(function () { addScore(tb, W / 2, H * 0.4, YE); say('TIME BONUS <b>+' + fmt(tb) + '</b>'); S.ui(); }, 1300);
       // 남은 보너스 공: 하나씩 점수판으로 날아가 +10,000씩 꽂히며 숫자판이 굴러감
-      var nL = lives, t0 = 2200, gapL = mob ? 520 : 620, tEnd;
+      var nL = lives, t0 = 1300, gapL = mob ? 520 : 620, tEnd;
       if (!mob && nL > 0 && !reduce && document.body.animate) { setTimeout(function () { say(''); bonusStage(nL, gapL); }, t0); tEnd = t0 + 900 + nL * gapL + 1100; }
       else { if (nL > 0) { setTimeout(function () { say('BONUS ×' + nL + ' <b>+' + fmt(lb) + '</b>'); }, t0);
         for (var li = 0; li < nL; li++) (function (k) { setTimeout(function () { flyLife(k, k === nL - 1); }, t0 + 180 + k * gapL); })(li); }
         tEnd = Math.max(3200, t0 + 180 + nL * gapL + 900); }
+      if (nL <= 0) tEnd = t0;
+      // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 500점씩 숫자판으로
+      var dStart = tEnd, dDur = remS > 0 ? Math.max(700, Math.min(2400, remS * 28)) : 0;
+      if (remS > 0) setTimeout(function () { drainTime(remS, dDur); }, dStart);
+      tEnd = dStart + dDur + (remS > 0 ? 700 : 0);
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); say('SCORE <b>' + fmt(total) + '</b>' + (nb ? ' · 최고 기록!' : '') + ' <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; bulbBoost = 2; }, tEnd);
       var keep = lastBall && balls.indexOf(lastBall) >= 0 ? lastBall : balls[0];
       balls.slice().forEach(function (b) { if (b !== keep) killBall(b); });
@@ -597,13 +616,14 @@
     function restart() {
       S.ui(); balls.slice().forEach(killBall); bricks.forEach(function (b) { if (b.ghost) b.ghost.remove(); b.el.remove(); });
       floor.querySelectorAll('.bg-g').forEach(function (g) { g.remove(); });
-      lives = 3; score = 0; disp = 0; setReel(0); tStart = 0; speedMul = 1; alive = LIST.length; chain = combo = 0; tScale = 1; recent = []; endEffects(); setMult(1);
+      lives = 3; score = 0; disp = 0; setReel(0); tStart = 0; tmFrozen = false; tmShown = TL; tmVal.textContent = TL; tmBox.classList.remove('low', 'zero'); speedMul = 1; alive = LIST.length; chain = combo = 0; tScale = 1; recent = []; endEffects(); setMult(1);
       hb.style.opacity = 0; drawLives(); slot.classList.remove('on'); build(); padX = padTarget = W / 2; putPad(); mkBall(padX, padY() - R, 0, 0); ready();
     }
 
     // ---- 타이머 (효과 · 심장 · 피버 틱 · 숫자판) ----
     function timers(dt) {
       tAll += dt;
+      if (!tmFrozen) { var rem = tStart && (mode === 'play' || mode === 'ready') ? Math.max(0, Math.ceil(TL - (performance.now() - tStart) / 1000)) : (tStart ? tmShown : TL); if (rem !== tmShown) { tmShown = rem; tmVal.textContent = rem; if (rem <= 10 && rem > 0 && mode === 'play') S.tick(); } tmBox.classList.toggle('low', rem <= 30 && rem > 0 && (mode === 'play' || mode === 'ready')); tmBox.classList.toggle('zero', rem === 0); }
       ['wide', 'slow', 'fever'].forEach(function (k) { if (eff[k] > 0) { eff[k] -= dt; if (eff[k] <= 0) { eff[k] = 0; if (k === 'wide') { padW = padW0; pad.classList.remove('wide'); } if (k === 'fever') floor.classList.remove('fever'); } } });
       var gk = eff.fever > 0 ? 'fever' : eff.wide > 0 ? 'wide' : eff.slow > 0 ? 'slow' : '';
       if (gk) { var gw = padW * (eff[gk] / EFFDUR[gk]); gauge.style.opacity = 1; gauge.style.background = FXC[gk]; gauge.style.boxShadow = '0 0 8px ' + FXC[gk]; gauge.style.width = gw + 'px'; gauge.style.transform = 'translateX(' + (padX - gw / 2) + 'px)'; } else gauge.style.opacity = 0;
