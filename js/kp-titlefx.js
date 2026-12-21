@@ -253,7 +253,8 @@
     var h1 = document.querySelector(MODE === 'insight' ? 'h1.i-h1' : 'h1.p-h1'), dot = h1 && h1.querySelector(':scope > i');
     if (!h1 || !dot) return finish();
     var shown = function () { return h1.getClientRects().length > 0 && h1.getBoundingClientRect().height > 0; };
-    if (!shown() || kpOff(h1)) return finish();     // 모션 전에 이미 스크롤로 벗어났으면 건너뜀                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
+    if (!shown()) return finish();                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
+    if (kpOff(h1)) { setTimeout(run, 350); return; }   // 재생 전에 스크롤로 벗어났으면 제목이 다시 보일 때까지 대기 후 한 번 재생     // 모션 전에 이미 스크롤로 벗어났으면 건너뜀                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
     root.classList.remove('kpl-wait');                // 대기 축소(scale .55)를 풀고 재야 정확 (점은 kpx-wait로 숨김)
     var abort; try { abort = MODE === 'insight' ? insight(h1, dot) : portfolio(h1, dot); } catch (e) { finish(); return; }
     if (typeof abort === 'function') {

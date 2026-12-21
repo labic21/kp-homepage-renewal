@@ -341,7 +341,7 @@
     tg.h1.addEventListener('dblclick', function (e) { var r = tg.el.getBoundingClientRect(); if (Math.abs(e.clientX - (r.left + r.width / 2)) < 60 && Math.abs(e.clientY - (r.top + r.height / 2)) < 70) play(); });
     var go = function () {
       var r = tg.h1.getBoundingClientRect();
-      if (document.hidden || r.bottom < 0 || r.top > window.innerHeight) { setTimeout(go, 1200); return; }
+      if (document.hidden || r.bottom < 0 || r.top > window.innerHeight || kpOff(tg.h1)) { setTimeout(go, 350); return; }   // 재생 전 스크롤로 벗어났으면 다시 보일 때 한 번 재생
       play();
     };
     if (/[?&]done=1/.test(location.search)) return;   // 접수 완료 시연에서는 입장 장면 생략

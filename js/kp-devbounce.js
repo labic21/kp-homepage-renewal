@@ -66,7 +66,7 @@
   function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.5; }   // 타이틀이 절반 이상 화면 밖(상단바 포함)이면 true
   function run() {
     if (finished) return;
-    if (kpOff(h1)) { finish(); return; }   // 모션 전에 이미 스크롤로 벗어났으면 건너뜀
+    if (kpOff(h1)) { setTimeout(run, 350); return; }   // 재생 전에 스크롤로 벗어났으면 제목이 다시 보일 때까지 대기 후 한 번 재생
     Yn.style.display = 'inline-block'; S.style.display = 'inline-block';
     var hc, hs; try { hc = holeOf(Yn, '연', false); hs = holeOf(S, '상', true); } catch (e) { hc = null; }
     if (!hc || !hs) { finish(); return; }
