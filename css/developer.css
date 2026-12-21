@@ -253,3 +253,6 @@
 
 /* 우상단 설명 문구: 인사이트·포트폴리오와 같은 글꼴 크기·줄간격, 아래선(제목 바닥)에 맞춤 (PC) */
 @media (min-width:641px){.dv-desc{margin:0!important;font-size:17px!important;line-height:1.7!important;letter-spacing:normal!important}}
+
+/* 모바일 설명 문구 통일 (인사이트·포트폴리오·개발자센터 공통: 15px · 1.7 · 400) */
+@media (max-width:640px){.dv-desc{margin:0!important;font-size:15px!important;line-height:1.7!important;font-weight:400!important;letter-spacing:normal!important;color:#4A5263!important}}
