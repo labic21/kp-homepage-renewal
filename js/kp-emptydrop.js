@@ -38,7 +38,7 @@
     var dot = document.createElement('div'); dot.className = 'kpe-dot';
     var title = document.querySelector(TITLE), sx = window.scrollX, sy = window.scrollY;
     var tr = td.getBoundingClientRect(), D, x, y, op, fadeIn = false;
-    var tRect = title && title.getBoundingClientRect();
+    var tRect = null; if (title) { var tf0 = title.style.transform, an0 = title.style.animation; title.style.transform = 'none'; title.style.animation = 'none'; tRect = title.getBoundingClientRect(); title.style.transform = tf0; title.style.animation = an0; }   // 재점등 중(scale .55)이어도 실제 크기로 잼
     if (tRect && tRect.width && tRect.bottom > 0) {          // the title's own dot jumps off
       D = tRect.width; x = tRect.left + sx + D / 2; y = tRect.top + sy + D / 2; op = 1;
       title.style.visibility = 'hidden';
