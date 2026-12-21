@@ -115,3 +115,10 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
   var page = new Page();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { page.componentDidMount(); }); else page.componentDidMount();
 })();
+
+// 384개의 서비스 · 다음 프로젝트 두 제목의 시안닷 맥동 박자를 맞춤 (따로 시작하면 한쪽 빛무리가 더 커 보임)
+(function () {
+  function sync() { document.querySelectorAll('.pf-dot,.pf-cl-dot').forEach(function (d) { if (d.getAnimations) d.getAnimations().forEach(function (a) { a.startTime = 0; }); }); }
+  if (document.readyState === 'complete') sync(); else window.addEventListener('load', sync);
+  document.addEventListener('visibilitychange', sync);
+})();
