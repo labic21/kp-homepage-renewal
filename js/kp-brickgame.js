@@ -29,9 +29,9 @@
   var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TLIM = 200, TPT = 500;
   // 판 구성: 기획 → 개발 → 운영 (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 · 빈칸 · 효과 벽돌 줄이기)
   var STAGES = [
-    { name: '기획', spd: 0.95, pad: 1.08, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
-    { name: '개발', spd: 1.12, pad: 0.92, t: 180, hard: 5, holes: true, wall: false, dropFx: ['multi'], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
-    { name: '운영', spd: 1.24, pad: 0.82, t: 165, hard: 3, holes: false, wall: true, dropFx: ['multi', 'slow'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
+    { name: '기획', spd: 0.9, pad: 1.18, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
+    { name: '개발', spd: 1.04, pad: 1.03, t: 190, hard: 3, holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
+    { name: '운영', spd: 1.13, pad: 0.93, t: 180, hard: 2, holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
   ];   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -571,7 +571,7 @@
       if (b.el.animate) b.el.animate([{ transform: 'scale(1.1)', opacity: 1, filter: 'brightness(2.4)' }, { transform: 'scale(1)', opacity: 0 }], { duration: 110, fill: 'forwards' });
       setTimeout(function () { b.el.remove(); }, 120);
       if (b.d.href) { var g = document.createElement('a'); g.className = 'bg-g'; g.href = pre + b.d.href; g.innerHTML = (mob && b.d.m ? b.d.m : b.d.t) + ' <span>→</span>'; floor.appendChild(g); b.ghost = g; layout(); setTimeout(function () { g.classList.add('on'); }, 260); }
-      var nl = Math.min(4, Math.floor((speedMul - 1) / 0.12 + 1e-6)); speedMul = Math.min(1.55, speedMul + 0.0095);
+      var nl = Math.min(4, Math.floor((speedMul - 1) / 0.12 + 1e-6)); speedMul = Math.min(1.55, speedMul + 0.008);
       var lv2 = Math.min(4, Math.floor((speedMul - 1) / 0.12 + 1e-6));
       recent.push(tAll); recent = recent.filter(function (t) { return tAll - t < 1.0; });
       if (alive === 0) { finale(ball, cx, cy); return; }
@@ -736,13 +736,100 @@
       speedMul = 1; chain = combo = 0; tScale = 1; recent = []; rallyPts = 0; upN = 0; slowMo = 0; endEffects(); setMult(1);
       build(); padX = padTarget = W / 2; putPad(); mkBall(padX, padY() - R, 0, 0); ready();
     }
+    // ---- 3판 클리어 폭죽: 화면 전체를 덮는 전용 캔버스 (클릭은 통과) · salvo = 클리어 순간 연발, grand = 정산 뒤 피날레 ----
+    var fw = null, FWC = ['#FFFFFF', '#BDEBFA', '#7FD8F5', '#13B5EA', '#3E8BFF'];
+    function fwStop() { if (!fw) return; var f = fw; fw = null; cancelAnimationFrame(f.raf); f.cv.remove(); f.fl.remove(); }
+    function fwStart(kind) {
+      fwStop();
+      var c = document.createElement('canvas'), fl = document.createElement('div'), vw = window.innerWidth, vh = window.innerHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1), g = c.getContext('2d');
+      c.className = 'bg-fw'; c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr);
+      c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none';
+      fl.style.cssText = 'position:fixed;inset:0;z-index:9989;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 40%,#FFFFFF,#13B5EA 70%)';
+      document.body.appendChild(fl); document.body.appendChild(c); g.scale(dpr, dpr); g.lineCap = 'round';
+      var U = Math.min(1.25, Math.max(0.62, Math.min(vw, vh) / 720)), CAP = mob ? 1100 : 2800, P = [], K = [], Q = [], T = 0, prev = performance.now(), lastFl = -9, lastSnd = -9, lastCr = -9;
+      var me = fw = { cv: c, fl: fl, raf: 0, n: 0 };
+      function at(t, fn) { Q.push([t, fn]); }
+      function flash2(k) { if (T - lastFl < 0.45 || !fl.animate) return; lastFl = T; fl.animate([{ opacity: k }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); }   // 번쩍임은 초당 2번 남짓까지만
+      function bang(big) { if (!big && T - lastSnd < 0.09) return; lastSnd = T; hiss(big ? 1.1 : 0.4, big ? 0.34 : 0.13, big ? 1400 : 900 + Math.random() * 900, 120); tone(big ? 72 : 95 + Math.random() * 30, big ? 1 : 0.35, 'sine', big ? 0.7 : 0.32, 0, 38, true); }
+      function crackle() { if (T - lastCr < 0.16) return; lastCr = T; for (var i = 0; i < 6; i++) hiss(0.04, 0.09, 5200, 3200, i * 0.035 + Math.random() * 0.03); }
+      function dot(x, y, vx, vy, l, ci, s, o) { if (P.length >= CAP && !(o && o.must)) return; var p = { x: x, y: y, vx: vx, vy: vy, l: l, L: l, ci: ci, s: s, g: 150, d: 0.9, tp: 0 }; if (o) for (var k in o) p[k] = o[k]; P.push(p); }
+      function glow(x, y, r, a) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a || 1; g.drawImage(SPR.gold, x - r, y - r, r * 2, r * 2); g.drawImage(SPR.ivory, x - r * 0.45, y - r * 0.45, r * 0.9, r * 0.9); g.globalAlpha = 1; }
+      // 터지는 모양: 0 둥근 꽃 · 1 이중 고리 · 2 버드나무(길게 흘러내림) · 3 갈라져 한 번 더 터짐
+      function boom(x, y, tp, pw) {
+        me.n++; pw = pw || 1; var R0 = 430 * U * pw, n = Math.round((mob ? 58 : 105) * pw), c1 = Math.floor(Math.random() * 5), c2 = (c1 + 2) % 5, i, a, v;
+        glow(x, y, 120 * U * pw, 0.9); bang(pw > 1.3); bulbBoost = Math.max(bulbBoost, 1.2);
+        if (tp === 1) for (i = 0; i < n; i++) { a = i / n * 6.283 * 2; v = i < n / 2 ? R0 : R0 * 0.55; dot(x, y, Math.cos(a) * v, Math.sin(a) * v, 1.3, i < n / 2 ? c1 : c2, 2.2); }
+        else if (tp === 2) for (i = 0; i < n; i++) { a = Math.random() * 6.283; v = R0 * (0.35 + Math.random() * 0.75); dot(x, y, Math.cos(a) * v, Math.sin(a) * v, 2.2 + Math.random() * 1.1, i % 4 ? 1 : 0, 1.8, { g: 105, d: 1.25, tp: 1 }); }
+        else if (tp === 3) for (i = 0; i < 14; i++) { a = i / 14 * 6.283; dot(x, y, Math.cos(a) * R0 * 0.8, Math.sin(a) * R0 * 0.8, 0.62 + Math.random() * 0.12, 0, 3, { tp: 2, c2: c1 }); }
+        else for (i = 0; i < n; i++) { a = Math.random() * 6.283; v = R0 * Math.sqrt(1 - Math.pow(Math.random() * 0.95, 2)) * (0.9 + Math.random() * 0.2); dot(x, y, Math.cos(a) * v, Math.sin(a) * v, 1.1 + Math.random() * 0.6, i % 3 ? c1 : c2, 2.3); }
+      }
+      // 로켓: 정한 높이까지 0.55~0.75초에 솟아올라 터짐
+      function shoot(x0, x1, y1, tp, pw, dur) { K.push({ x0: x0 * vw, x1: x1 * vw, y1: y1 * vh, t: 0, D: dur || 0.62, tp: tp, pw: pw || 1, px: x0 * vw, py: vh }); }
+      function fan(x, dir, n) { hiss(0.35, 0.12, 700, 4200); for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + dir * (0.12 + Math.random() * 0.5), v = vh * (1.1 + Math.random() * 1.15); dot(x * vw, vh, Math.cos(a) * v, Math.sin(a) * v, 1.3 + Math.random() * 0.8, i % 5, 2.4, { g: 620, d: 0.75, tp: 1 }); } }
+      function rnd(a, b) { return a + Math.random() * (b - a); }
+      // 글자 폭죽: 불꽃이 모여 ALL CLEAR를 만들었다가 흩어짐
+      function text() {
+        var lines = vw < 700 ? ['ALL', 'CLEAR'] : ['ALL CLEAR'], o = document.createElement('canvas'), h = o.getContext('2d'), fs = Math.min(230, vw * (vw < 700 ? 0.27 : 0.155)); o.width = vw; o.height = Math.ceil(fs * 1.02 * lines.length + 20);
+        h.font = '800 ' + fs + 'px Pretendard,system-ui,sans-serif'; h.textAlign = 'center'; h.textBaseline = 'middle'; lines.forEach(function (s, i) { h.fillText(s, vw / 2, 10 + fs * (0.52 + i * 1.02)); });
+        var im = h.getImageData(0, 0, o.width, o.height).data, pts = [], st = Math.max(3, Math.round(fs / (mob ? 24 : 30))), x, y, top = vh * 0.52 - o.height / 2;
+        for (y = 0; y < o.height; y += st) for (x = 0; x < o.width; x += st) if (im[(y * o.width + x) * 4 + 3] > 130) pts.push([x, y + top]);
+        me.n++; me.txt = pts.length; glow(vw / 2, vh * 0.52, 300 * U, 1); bang(true); flash2(0.4); shake(12); S.jack();
+        pts.forEach(function (q) { dot(vw / 2, vh * 0.52, 0, 0, 3.1, q[0] / vw < 0.5 ? (Math.random() < 0.3 ? 1 : 0) : (Math.random() < 0.3 ? 2 : 0), Math.max(1.8, st * 0.42), { must: 1, tp: 3, sx: vw / 2, sy: vh * 0.52, tx: q[0], ty: q[1], g: 260, d: 0.8 }); });
+      }
+      var i;
+      if (kind === 'salvo') {   // 마지막 벽돌이 깨진 직후 1초 남짓 연발
+        at(0, function () { fan(0, 1, mob ? 45 : 90); fan(1, -1, mob ? 45 : 90); });
+        for (i = 0; i < 9; i++) (function (k) { at(0.05 + k * 0.13, function () { shoot(rnd(0.2, 0.8), k % 2 ? rnd(0.55, 0.9) : rnd(0.1, 0.45), rnd(0.14, 0.48), k % 2, 0.9, 0.5); }); })(i);
+      } else {
+        // 1막: 한가운데 큰 한 방 + 양쪽 분수
+        at(0, function () { shoot(0.5, 0.5, 0.32, 0, 1.7, 0.6); S.launch(); });
+        at(0.6, function () { flash2(0.45); shake(14); fan(0, 1, mob ? 60 : 120); fan(1, -1, mob ? 60 : 120); });
+        // 2막: 좌우 번갈아 연발
+        for (i = 0; i < 12; i++) (function (k) { at(1.3 + k * 0.24, function () { var L = k % 2; shoot(L ? 0.15 : 0.85, L ? rnd(0.12, 0.45) : rnd(0.55, 0.88), rnd(0.12, 0.45), [0, 3, 1, 2][k % 4], rnd(0.85, 1.15)); }); })(i);
+        // 3막: 왼→오른, 오른→왼 물결
+        for (i = 0; i < 16; i++) (function (k) { at(4.4 + k * 0.1, function () { var p = k < 8 ? k / 7 : 1 - (k - 8) / 7; shoot(0.08 + p * 0.84, 0.08 + p * 0.84, 0.2 + 0.16 * Math.abs(p - 0.5), k < 8 ? 0 : 1, 0.75, 0.55); }); })(i);
+        at(5.2, function () { fan(0, 1, mob ? 50 : 100); }); at(5.9, function () { fan(1, -1, mob ? 50 : 100); });
+        // 4막: 불꽃 글자
+        at(7.1, text);
+        for (i = 0; i < 8; i++) (function (k) { at(7.5 + k * 0.26, function () { var L = k % 2; shoot(L ? 0.05 : 0.95, L ? rnd(0.08, 0.4) : rnd(0.6, 0.92), rnd(0.1, 0.24), k % 4 === 3 ? 3 : 0, 0.7, 0.55); }); })(i);
+        // 5막: 기관총 연발 → 숨 멈춤 → 하늘을 덮는 마지막 한 방
+        for (i = 0; i < 34; i++) (function (k) { at(9.9 + k * 0.075, function () { shoot(rnd(0.05, 0.95), rnd(0.06, 0.94), rnd(0.08, 0.58), Math.floor(Math.random() * 4), rnd(0.7, 1.1), 0.48); if (k % 11 === 0) { fan(0, 1, 40); fan(1, -1, 40); shake(8); } }); })(i);
+        at(13.5, function () { S.launch(); shoot(0.5, 0.5, 0.3, 2, 2.6, 0.75); shoot(0.32, 0.2, 0.34, 2, 1.7, 0.8); shoot(0.68, 0.8, 0.34, 2, 1.7, 0.8); });
+        at(14.27, function () { P.length = Math.min(P.length, CAP >> 2); flash2(0.6); shake(16); S.boom(); S.win(); bulbBoost = 3; stardust(mob ? 40 : 90, -10, H * 0.4); });
+      }
+      Q.sort(function (a, b) { return a[0] - b[0]; });
+      (function tick(now) {
+        if (fw !== me) return;
+        var dt = Math.min(0.04, Math.max(0, (now - prev) / 1000)); prev = now; T += dt;
+        while (Q.length && Q[0][0] <= T) Q.shift()[1]();
+        // 이전 그림을 조금씩 지워 꼬리를 남김
+        g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1 - Math.pow(0.0009, dt); g.fillStyle = '#000'; g.fillRect(0, 0, vw, vh);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
+        var B = [], j, p;
+        for (j = K.length - 1; j >= 0; j--) { var r = K[j]; r.t += dt; var u = Math.min(1, r.t / r.D), e = 1 - (1 - u) * (1 - u), x = r.x0 + (r.x1 - r.x0) * u, y = vh + (r.y1 - vh) * e;
+          g.globalAlpha = 0.9; g.strokeStyle = '#BDEBFA'; g.lineWidth = 2.6 * r.pw; g.beginPath(); g.moveTo(r.px, r.py); g.lineTo(x, y); g.stroke(); g.drawImage(SPR.ivory, x - 9, y - 9, 18, 18); r.px = x; r.py = y;
+          if (u >= 1) { K.splice(j, 1); boom(x, y, r.tp, r.pw); } }
+        for (j = P.length - 1; j >= 0; j--) { p = P[j]; p.l -= dt; var ox = p.x, oy = p.y, age = p.L - p.l;
+          if (p.l <= 0) { P[j] = P[P.length - 1]; P.pop();
+            if (p.tp === 2) { glow(p.x, p.y, 40 * U, 0.8); crackle(); for (var m = 0; m < (mob ? 7 : 12); m++) { var a2 = Math.random() * 6.283, v2 = 190 * U * (0.5 + Math.random()); dot(p.x, p.y, Math.cos(a2) * v2, Math.sin(a2) * v2, 0.5 + Math.random() * 0.4, m % 3 ? p.c2 : 0, 1.9); } }
+            continue; }
+          if (p.tp === 3 && age < 2.1) { var q = Math.min(1, age / 0.5), z = 1 - Math.pow(1 - q, 4); p.x = p.sx + (p.tx - p.sx) * z; p.y = p.sy + (p.ty - p.sy) * z; if (q >= 1) { ox = p.x - 0.6; oy = p.y; } p.vx = (p.tx - p.sx) * 0.5 + (Math.random() - 0.5) * 260; p.vy = (Math.random() - 0.7) * 260; }
+          else { var dr = Math.exp(-p.d * 1.6 * dt); p.vx *= dr; p.vy = p.vy * dr + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+          if (p.y > vh + 20) { p.l = 0; p.tp = 0; continue; }
+          var k = p.l / p.L; if ((p.tp === 1 || k < 0.35) && Math.random() < 0.3) continue;   // 꺼지기 전 깜빡임
+          var id = p.ci * 3 + (k > 0.5 ? 2 : k > 0.22 ? 1 : 0); (B[id] || (B[id] = [])).push(ox, oy, p.x, p.y, p.s); }
+        for (j = 0; j < 15; j++) { var bb = B[j]; if (!bb) continue; g.strokeStyle = FWC[Math.floor(j / 3)]; g.globalAlpha = [0.35, 0.7, 1][j % 3]; g.lineWidth = bb[4] * [0.7, 0.9, 1][j % 3]; g.beginPath(); for (var w = 0; w < bb.length; w += 5) { g.moveTo(bb[w], bb[w + 1]); g.lineTo(bb[w + 2] + 0.01, bb[w + 3]); } g.stroke(); }
+        if (!Q.length && !K.length && !P.length) { if (!me.end) me.end = T; if (T - me.end > 0.8) { fwStop(); return; } }
+        me.raf = requestAnimationFrame(tick);
+      })(prev);
+    }
     function win(lastBall) {
       tmFrozen = true; var remT = remMs, tb = Math.floor(remT / 100) * TPT / 10, lb = lives * 10000, total = score + tb + lb;
       clkEl.classList.remove('low'); if (clkEl.animate && !reduce) clkEl.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' });
       var fin = stage >= STAGES.length - 1;
       if (!fin) { lb = 0; total = score + tb; }
       var nb = fin && total > best; if (nb) { best = total; showBest(); try { localStorage.setItem(KEY, String(total)); } catch (e) {} }
-      pop(fin ? (nb ? 'ALL CLEAR!<small>NEW RECORD</small>' : 'ALL CLEAR!') : 'STAGE CLEAR!', null, 'big rb', 2200); rays(); if (fin) fireworks(mob ? 4 : 5); setTimeout(function () { stardust(mob ? (fin ? 40 : 20) : (fin ? 70 : 35), -10, H * 0.3); }, 600); S.win(); endEffects();
+      pop(fin ? (nb ? 'ALL CLEAR!<small>NEW RECORD</small>' : 'ALL CLEAR!') : 'STAGE CLEAR!', null, 'big rb', 2200); rays(); if (fin) { if (reduce) fireworks(3); else fwStart('salvo'); } setTimeout(function () { stardust(mob ? (fin ? 40 : 20) : (fin ? 70 : 35), -10, H * 0.3); }, 600); S.win(); endEffects();
       say('');
       // 남은 보너스 공: 하나씩 점수판으로 날아가 +10,000씩 꽂히며 숫자판이 굴러감
       var nL = fin ? lives : 0, t0 = 1300, gapL = mob ? 520 : 620, tEnd;
@@ -754,7 +841,7 @@
       // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 500점씩 숫자판으로
       if (tb > 0) { var dStart = tEnd; tEnd = dStart + Math.max(1300, Math.min(3000, remT * 0.016)) + 650 + 280 + 1600 + 100; setTimeout(function () { timeBonus(remT, tb); }, dStart); }
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); if (!fin) { stageCard(stage + 1, nextStage); return; }
-        say('ALL CLEAR · 구축부터 운영까지' + (mob ? '<br>' : ' · ') + 'SCORE <b>' + fmt(total) + '</b>' + (nb ? ' · 최고 기록!' : '') + ' <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; bulbBoost = 2; }, tEnd);
+        say('ALL CLEAR · 구축부터 운영까지' + (mob ? '<br>' : ' · ') + 'SCORE <b>' + fmt(total) + '</b>' + (nb ? ' · 최고 기록!' : '') + ' <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (!reduce) fwStart('grand'); }, tEnd);
       var keep = lastBall && balls.indexOf(lastBall) >= 0 ? lastBall : balls[0];
       balls.slice().forEach(function (b) { if (b !== keep) killBall(b); });
       if (!fin && keep) {   // 중간 판: 공은 바로 위로 내려앉았다가 다음 판에서 다시 출발
@@ -770,7 +857,7 @@
         if (t < 1) requestAnimationFrame(fly); else { killBall(keep); slot.classList.add('on'); ring(s.x, s.y, GD, 60); burst(s.x, s.y, GD, 24); } })(st0);
     }
     function restart() {
-      S.ui(); balls.slice().forEach(killBall); bricks.forEach(function (b) { if (b.ghost) b.ghost.remove(); b.el.remove(); });
+      fwStop(); S.ui(); balls.slice().forEach(killBall); bricks.forEach(function (b) { if (b.ghost) b.ghost.remove(); b.el.remove(); });
       floor.querySelectorAll('.bg-g').forEach(function (g) { g.remove(); });
       stage = 0; applyStage(); lives = 3; score = 0; disp = 0; setReel(0); tStart = 0; tmFrozen = false; remMs = TLIM * 1000; tmSec = TLIM; setClk(remMs); clkEl.classList.remove('low', 'zero', 'dim'); clkEl.classList.add('idle'); speedMul = 1; alive = LIST.length; chain = combo = 0; tScale = 1; recent = []; chunks = []; rallyPts = 0; upN = 0; slowMo = 0; cmb.style.opacity = 0; endEffects(); setMult(1);
       hb.style.opacity = 0; drawLives(); slot.classList.remove('on'); build(); padX = padTarget = W / 2; putPad(); mkBall(padX, padY() - R, 0, 0); ready();
