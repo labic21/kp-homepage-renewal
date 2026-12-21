@@ -11,11 +11,6 @@
     var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
     if (ta && cnt) ta.addEventListener('input', function () { cnt.textContent = ta.value.length; });
-    // 개발자센터 '라이선스 발급'에서 넘어오면 분야 · 내용을 미리 채움
-    if (/[?&]type=license/.test(location.search)) {
-      var ch = form.querySelector('input[name="field"][value="영상 플랫폼"]'); if (ch) ch.checked = true;
-      if (ta && !ta.value) { ta.value = 'KnowledgeTalk 4.0 라이선스(인증 키 · 인증 코드) 발급을 신청합니다.\n\n- 사용 목적(테스트 / 상용):\n- 적용할 서비스:'; if (cnt) cnt.textContent = ta.value.length; }
-    }
     if (file && ft) file.addEventListener('change', function () {
       var fs = Array.prototype.slice.call(file.files || []);
       if (!fs.length) { ft.textContent = '기획서 · RFP 등 · 최대 20MB'; return; }
