@@ -1,5 +1,5 @@
 /* index.html 전용 스타일 (원본: 최종 시안 f-scroll.html) */
-.f-bot{display:grid;grid-template-columns:repeat(5,1fr) auto;align-items:end;gap:24px;padding-top:22px;border-top:1px solid rgba(11,15,26,.12);opacity:0;transform:translateY(18px)}
+.f-bot{display:grid;grid-template-columns:repeat(4,1fr) auto;align-items:end;gap:24px;padding-top:22px;border-top:1px solid rgba(11,15,26,.12);opacity:0;transform:translateY(18px)}
 @media (prefers-reduced-motion:reduce){.f-h1,.f-sub,.f-side,.f-bot,.f-h1 .f-dot,.f-rs{animation:none!important;opacity:1;transform:none}}
 .f-info{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;align-items:flex-end;text-align:right}
 .f-info-b{display:flex;align-items:baseline;gap:16px;font-size:12px;line-height:1;padding-bottom:5px}
