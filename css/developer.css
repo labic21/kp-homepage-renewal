@@ -256,3 +256,7 @@
 
 /* 모바일 설명 문구 통일 (인사이트·포트폴리오·개발자센터 공통: 15px · 1.7 · 400) */
 @media (max-width:640px){.dv-desc{margin:0!important;font-size:15px!important;line-height:1.7!important;font-weight:400!important;letter-spacing:normal!important;color:#4A5263!important}}
+
+/* 제목(설명) ↔ 아래 구분선 간격 통일: PC 48px · 모바일 32px */
+@media (min-width:641px){.dv{justify-content:flex-start!important}.dv-rows{margin-top:48px!important}.dv-cols{margin-top:auto!important}}
+@media (max-width:640px){.dv-rows{margin-top:32px!important}}
