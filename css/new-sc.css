@@ -35,3 +35,7 @@
     mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8vw,#000 17vw,#000 68vw,transparent 101vw)}
   .sx-ov #sx-v2{top:-2.8vw} /* 머리 윗선을 04 DMS 남자 머리(약 21vw)에 맞춤 */
 }
+
+/* 인트로 하단 탭: PC는 고객사명, 모바일(라벨만 보이는 좁은 탭)은 분야명 유지 — 'KT KT KT'로 구분이 안 되는 것 방지 */
+.sx-row .sx-cat{display:none}
+@media (max-width:640px){.sx-row .sx-cl{display:none}.sx-row .sx-cat{display:inline}}
