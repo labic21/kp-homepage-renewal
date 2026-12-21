@@ -296,3 +296,7 @@
 
 /* 모바일: 오프닝 장면(카드 없음)도 서비스 장면과 같은 높이로 헤드라인 고정 */
 @media (max-width:640px){ .sx-mid .f-h1{translate:0 var(--sxDy,clamp(24px,6svh,48px))!important} }
+
+/* 메인 맨 아래: 문의 버튼 대신 카피라이트 (PC) — 모바일은 pf-copy-m이 담당 */
+.pf-copy{padding-bottom:0}
+@media (max-width:640px){.pf-copy{display:none}}
