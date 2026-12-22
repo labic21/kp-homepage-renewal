@@ -337,3 +337,6 @@
 .pf-ft .pf-aw{display:none!important}
 .pf-ft{margin-top:0!important;padding-top:0!important;border-top:0!important}
 }
+
+/* 모바일: 본문 구분선은 연한 톤(8%)으로 통일 — 헤더 선만 진하게 */
+@media (max-width:640px){.pf-stats,.pf-copy-m{border-top-color:rgba(11,15,26,.08)}}
