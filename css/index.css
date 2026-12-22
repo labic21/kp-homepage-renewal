@@ -302,7 +302,7 @@
 @media (max-width:640px){.pf-copy{display:none}}
 
 /* 메인 맨 아래 마무리 블록: 문의 약속 3가지 + 문의·회사소개서 버튼 */
-.pf-close{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:96px;padding:64px 0 0;border-top:1px solid rgba(11,15,26,.12)}
+.pf-close{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:104px;padding:0}
 .pf-cl-h{margin:24px 0 0;font-size:60px;font-weight:700;line-height:1.12;letter-spacing:-.05em;color:#0B0F1A}
 .pf-cl-dot{display:inline-block;position:relative;top:.05em;width:.21em;height:.21em;width:round(down,.21em,1px);height:round(down,.21em,1px);border-radius:50%;background:#13B5EA;margin-left:.06em;vertical-align:baseline;animation:fPulse 2.8s ease-out infinite}
 @keyframes pfClPulse{0%{box-shadow:0 0 0 0 rgba(19,181,234,.45)}70%,100%{box-shadow:0 0 0 .35em rgba(19,181,234,0)}}
@@ -319,7 +319,7 @@
 .pf.in .pf-close{opacity:1;transform:none;transition-delay:.35s}
 @media (prefers-reduced-motion:reduce){.pf-close{opacity:1;transform:none}.pf-cl-dot{animation:none}}
 @media (max-width:640px){
-.pf-close{grid-template-columns:1fr;gap:28px;margin-top:64px;padding-top:44px}
+.pf-close{grid-template-columns:1fr;gap:28px;margin-top:72px}
 .pf-cl-h{font-size:36px}
 .pf-cl-pr{margin-bottom:24px}
 .pf-cl-pr b{font-size:16px}
