@@ -76,3 +76,8 @@
 /* 모바일 등 좁은 화면: 장식 선(k2-svg)이 화면 밖으로 넘쳐 가로 스크롤이 생기던 문제 — 화면 끝 기준으로 가로만 잘라냄 (선은 화면 끝까지 보임, 세로·sticky 영향 없음) */
 html,body{overflow-x:clip}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
+
+/* 보조 설명: 한 단계 진하게 + 1px (대비 4.4 → 7.3) */
+.k2-cols .k2-c .k2-sub{font-size:15px!important;color:#4A5263!important}
+@media (max-width:640px){.k2-cols .k2-c .k2-sub{font-size:15.5px!important}}
+@media (min-width:641px) and (max-width:1240px){.k2-cols .k2-c .k2-sub{font-size:14px!important}}

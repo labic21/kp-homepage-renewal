@@ -18,3 +18,7 @@
 /* 우상단 설명 문구: 인사이트·포트폴리오·개발자센터와 통일 — PC 17px/1.7 제목 바닥 맞춤, 모바일 15px/1.7 */
 @media (min-width:641px){.ct-desc{margin:0!important;font-size:17px!important;line-height:1.7!important;letter-spacing:normal!important;font-weight:400!important}}
 @media (max-width:640px){.ct-desc{margin:0!important;font-size:15px!important;line-height:1.7!important;font-weight:400!important;letter-spacing:normal!important;color:#4A5263!important}}
+
+/* 보조 설명: 한 단계 진하게 + 1px (대비 4.4 → 7.3) */
+.ct-sub{font-size:15px;color:#4A5263}
+.ct-file-t{font-size:14px;color:#4A5263}

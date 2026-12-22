@@ -145,3 +145,8 @@
 @media (max-width:640px){.p-head{padding-bottom:32px!important}}
 
 @media (min-width:1101px){.p-end-l,.p-stats{margin-top:8px}.p-end h2{margin-top:16px}}
+
+/* 보조 설명: 한 단계 진하게 + 1px (대비 4.4 → 7.3) */
+.p-item p{font-size:16px;color:#4A5263}
+.p-stats span{font-size:15px;color:#4A5263}
+@media (max-width:640px){.p-stats span{font-size:13px}}

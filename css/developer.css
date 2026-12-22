@@ -82,7 +82,7 @@
 .dv-n{padding-left:0;font-size:12px}
 .dv-cols{grid-template-columns:1fr;gap:32px;padding-bottom:16px}
 }
-@media (hover:none){.dv-row:hover:before{transform:scaleY(0)}.dv-row:hover>*{color:inherit}.dv-row:hover .dv-t,.dv-row:hover .dv-a{transform:none}.dv-row:hover .dv-a{background:none;border-color:rgba(11,15,26,.2)}.dv-row:hover .dv-s{color:#6B7385}.dv-row:active:before{transform:scaleY(1)}}
+@media (hover:none){.dv-row:hover:before{transform:scaleY(0)}.dv-row:hover>*{color:inherit}.dv-row:hover .dv-t,.dv-row:hover .dv-a{transform:none}.dv-row:hover .dv-a{background:none;border-color:rgba(11,15,26,.2)}.dv-row:hover .dv-s{color:#4A5263}.dv-row:active:before{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.dv-hd,.dv-row,.dv-c{animation:none}}
 .dv-n{padding-left:20px!important}
 .dv-a{margin-right:20px!important}
@@ -140,3 +140,8 @@
 @media (max-width:640px){.dv-cols{margin-top:32px!important;padding-bottom:0!important}main+.f-copy{margin-top:28px!important}}
 /* 모바일 목록 01~04 높이 축소 */
 @media (max-width:640px){.dv-row{height:58px!important}.dv-a{width:34px!important;height:34px!important}.dv-a svg{width:16px;height:16px}}
+
+/* 보조 설명: 한 단계 진하게 + 1px (대비 4.4 → 7.3) */
+.dv-s{font-size:15px;color:#4A5263}
+.dv-cols .dv-c .dv-sub{font-size:15px!important;color:#4A5263!important}
+@media (max-width:640px){.dv-cols .dv-c .dv-sub{font-size:15.5px!important}}
