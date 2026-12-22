@@ -22,3 +22,7 @@
 /* 보조 설명: 한 단계 진하게 + 1px (대비 4.4 → 7.3) */
 .ct-sub{font-size:15px;color:#4A5263}
 .ct-file-t{font-size:14px;color:#4A5263}
+.ct-sec legend,.ct-two legend{align-items:flex-start;line-height:1.4}
+.ct-sec legend .ct-n{line-height:1;margin-top:4px}
+@media (max-width:640px){.ct-sec legend .ct-n{margin-top:2.5px}}
+.ct-sec legend em{margin-top:7px;line-height:1.2}
