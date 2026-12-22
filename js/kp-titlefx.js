@@ -3,7 +3,7 @@
      → 맨 앞부터 차례로 뛰어올라 같은 자리에 착지(쌓여서 점 하나) → 발광
    · 포트폴리오 "직접 만들고 / 운영해 온 서비스." — 핀볼: 왼쪽 위에서 날아든 점이 '직'·'접' 위에서 튕기고, 글자 사이 틈에서 양쪽 벽에 퉁퉁퉁,
      '해' 위에서 튕겨 다음 틈을 지나 바닥에 통통 → '스' 근처에서 튕겨 올라 안착
-   - 처음 들어올 때 1회 · prefers-reduced-motion 이면 점은 그냥 켜진 상태
+   - 들어올 때 1회 (끝까지 못 보고 상세에 다녀오면 목록에서 다시) · prefers-reduced-motion 이면 점은 그냥 켜진 상태
    - 발광은 kp-dotlight(링 + 맥박)이 이어받음: window.__kpLight('glow') */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -18,8 +18,15 @@
     '.kpx-fx{position:absolute;left:0;top:0;z-index:40;pointer-events:none;will-change:transform,opacity}';
   document.head.appendChild(st);
   root.classList.add('kpx-wait');
-  var finished = false;
-  function finish() { if (finished) return; finished = true; root.classList.remove('kpx-wait'); if (window.__kpLight) window.__kpLight('glow'); }
+  var finished = false, seen = false, cut = false, away = false, again = false, gen = 0, tm = 0;   // seen: 끝까지 재생됨 · cut: 중간에 끊김 · away: 상세에 다녀옴
+  var H1 = function () { return document.querySelector(MODE === 'insight' ? 'h1.i-h1' : 'h1.p-h1'); };
+  function finish() {
+    if (finished) return; finished = true; var t = H1(); if (!cut && t && t.getClientRects().length) seen = true;   // 제목이 사라진 채 끝나면 못 본 것
+    root.classList.remove('kpx-wait'); if (window.__kpLight) window.__kpLight('glow');
+    var h = again && H1(), d = h && h.querySelector(':scope > i');
+    if (d) { d.classList.add('kpl-on', 'kpl-nopop'); setTimeout(function () { d.classList.remove('kpl-on', 'kpl-nopop'); d.classList.add('kpl-pulse'); }, 1000); }
+  }
+  var drop = function () { cut = true; finish(); };   // 못 본 채 끝남
   var eo = function (t) { return 1 - Math.pow(1 - t, 3); }, eio = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var sx = function () { return window.scrollX; }, sy = function () { return window.scrollY; };
 
@@ -250,14 +257,15 @@
   function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.5; }   // 타이틀이 절반 이상 화면 밖(상단바 포함)이면 true
   function run() {
     if (finished) return;
-    var h1 = document.querySelector(MODE === 'insight' ? 'h1.i-h1' : 'h1.p-h1'), dot = h1 && h1.querySelector(':scope > i');
-    if (!h1 || !dot) return finish();
+    var h1 = H1(), dot = h1 && h1.querySelector(':scope > i');
+    if (!h1 || !dot) return drop();
     var shown = function () { return h1.getClientRects().length > 0 && h1.getBoundingClientRect().height > 0; };
-    if (!shown()) return finish();                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
-    if (kpOff(h1)) { setTimeout(run, 350); return; }   // 재생 전에 스크롤로 벗어났으면 제목이 다시 보일 때까지 대기 후 한 번 재생     // 모션 전에 이미 스크롤로 벗어났으면 건너뜀                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
+    if (!shown()) return drop();                     // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 끝 → 목록에 오면 재생
+    if (kpOff(h1)) { tm = setTimeout(run, 350); return; }   // 재생 전에 스크롤로 벗어났으면 제목이 다시 보일 때까지 대기 후 한 번 재생     // 모션 전에 이미 스크롤로 벗어났으면 건너뜀                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
     root.classList.remove('kpl-wait');                // 대기 축소(scale .55)를 풀고 재야 정확 (점은 kpx-wait로 숨김)
-    var abort; try { abort = MODE === 'insight' ? insight(h1, dot) : portfolio(h1, dot); } catch (e) { finish(); return; }
-    if (typeof abort === 'function') {
+    var raw; try { raw = MODE === 'insight' ? insight(h1, dot) : portfolio(h1, dot); } catch (e) { drop(); return; }
+    if (typeof raw === 'function') {
+      var me = ++gen, abort = function () { if (me !== gen || finished) return; cut = true; raw(); };
       window.addEventListener('resize', abort, { once: true });
       document.addEventListener('visibilitychange', function () { if (document.hidden) abort(); }, { once: true });
       // 목록에서 썸네일을 눌러 상세로 넘어가면(제목이 가려지거나 주소가 바뀌면) 공을 바로 치움
@@ -266,8 +274,21 @@
       var watch = setInterval(function () { if (finished) { clearInterval(watch); return; } if (!shown() || kpOff(h1)) stopAll(); }, 80);   // 모션 중 스크롤로 벗어나면 바로 최종 상태
     }
   }
-  var go = function () { setTimeout(run, MODE === 'insight' ? 1150 : 1050); };     // 타이틀 등장(1s)이 끝난 뒤
+  var go = function () { clearTimeout(tm); tm = setTimeout(run, MODE === 'insight' ? 1150 : 1050); };     // 타이틀 등장(1s)이 끝난 뒤
+  // 연출을 끝까지 못 본 채 상세에 들어갔다가 목록으로 돌아오면 처음부터 다시 재생
+  function replay(h1) {
+    var dot = h1.querySelector(':scope > i'); if (!dot) return;
+    [].slice.call(h1.querySelectorAll('span')).forEach(function (sp) { sp.replaceWith(document.createTextNode(sp.textContent)); }); h1.normalize();   // 지난 연출이 감싼 글자 원복
+    dot.__kpl = true; dot.classList.remove('kpl-on', 'kpl-nopop', 'kpl-pulse'); dot.style.cssText = '';
+    finished = false; cut = false; again = true; root.classList.add('kpx-wait'); go();
+  }
+  if (window.MutationObserver) new MutationObserver(function () {
+    if (seen) return;
+    var h1 = H1();
+    if (!h1 || !h1.getClientRects().length) { away = true; return; }
+    if (away && finished) { away = false; replay(h1); }
+  }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   var ready = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go); };
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
-  setTimeout(function () { if (!finished && !document.querySelector('.kpx-fx')) finish(); }, 8000);   // 안전장치
+  setTimeout(function () { if (!finished && !document.querySelector('.kpx-fx')) drop(); }, 8000);   // 안전장치
 })();
