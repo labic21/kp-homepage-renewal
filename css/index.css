@@ -133,7 +133,7 @@
 .pf-eb{margin-bottom:24px;color:#0B0F1A}
 .pf-h{margin:0;font-size:60px;font-weight:700;letter-spacing:-.05em;line-height:1.12}
 .pf-dot{display:inline-block;position:relative;top:.05em;width:.21em;height:.21em;width:round(down,.21em,1px);height:round(down,.21em,1px);border-radius:50%;background:#13B5EA;margin-left:.06em;vertical-align:baseline}
-.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-top:22px;border-top:1px solid rgba(11,15,26,.12)}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-top:22px}
 .pf-st{display:flex;flex-direction:column;gap:8px}
 .pf-st b{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
 .pf-st b em{font-style:normal}
