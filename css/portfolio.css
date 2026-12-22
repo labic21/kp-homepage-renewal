@@ -143,3 +143,5 @@
 
 /* 제목(설명) ↔ 아래 구분선 간격 통일: PC 48px · 모바일 32px */
 @media (max-width:640px){.p-head{padding-bottom:32px!important}}
+
+@media (min-width:1101px){.p-end-l,.p-stats{margin-top:8px}.p-end h2{margin-top:16px}}
