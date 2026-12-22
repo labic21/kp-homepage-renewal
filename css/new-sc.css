@@ -24,7 +24,7 @@
   .sx-sc[data-k="1"]{background-image:url(../assets/main_02_rcs_m.jpg?v=14)!important;background-size:100% auto;background-position:50% 0}
   .sx-sc[data-k="2"]{background-image:url(../assets/main_03_ota_m.jpg)!important;background-size:100% auto;background-position:50% 0}
   /* 04: 이미지 상단을 블러로 늘려 붙이고(240px=20vw) 그 확장 구간에서 페이드 — 머리는 선명하게 유지 */
-  .sx-sc[data-k="3"]{background-image:url(../assets/main_04_dms_m.jpg?v=3)!important;height:126vw;background-size:100% auto;background-position:50% 2vw;
+  .sx-sc[data-k="3"]{background-image:url(../assets/main_04_dms_m.jpg?v=4)!important;height:126vw;background-size:100% auto;background-position:50% 2vw;
     -webkit-mask-image:linear-gradient(180deg,transparent 2vw,rgba(0,0,0,.35) 11vw,#000 21vw);mask-image:linear-gradient(180deg,transparent 2vw,rgba(0,0,0,.35) 11vw,#000 21vw)}
 }
 
