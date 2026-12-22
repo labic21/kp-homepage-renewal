@@ -37,8 +37,8 @@
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   // ================= 사운드 (합성) =================
-  var AC = null, master = null, wet = null, sndOn = false, nbuf = null;
-  try { sndOn = localStorage.getItem(SKEY) === '1'; } catch (e) {}
+  var AC = null, master = null, wet = null, sndOn = true, nbuf = null;
+  try { sndOn = localStorage.getItem(SKEY) !== '0'; } catch (e) {}
   function ac() {
     if (!sndOn) return null;
     try {
