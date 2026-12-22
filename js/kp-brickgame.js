@@ -31,7 +31,7 @@
   var STAGES = [
     { name: '기획', spd: 0.9, pad: 1.18, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
     { name: '개발', spd: 1.07, pad: 1.0, t: 190, hard: 3, holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
-    { name: '운영', spd: 1.19, pad: 0.875, t: 180, hard: 2, holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
+    { name: '운영', spd: 1.1, pad: 0.96, t: 180, hard: 2, holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
   ];   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -297,7 +297,7 @@
 
     // ---- 기하 ----
     var W = 0, H = 0, bricks = [], D = mob ? 10 : Math.max(10, Math.min(13, slot.getBoundingClientRect().width - 2 || 12)), R = D / 2;
-    if (mob) { STAGES[1].spd = 1.02; STAGES[1].pad = 1.05; STAGES[2].spd = 1.08; STAGES[2].pad = 0.97; }   // 모바일은 2·3판을 따로 완화
+    if (mob) { STAGES[1].spd = 1.02; STAGES[1].pad = 1.05; STAGES[2].spd = 1.02; STAGES[2].pad = 1.06; }   // 모바일은 2·3판을 따로 완화
     var PADH = 5, PADW_BASE = mob ? 84 : 124, padW0 = Math.round(PADW_BASE * STAGES[0].pad), padW = padW0, padX = 0, padTarget = 0;
     var pad = document.createElement('div'); pad.className = 'bg-pad'; floor.appendChild(pad);
     var gauge = document.createElement('div'); gauge.className = 'bg-gauge'; floor.appendChild(gauge);
