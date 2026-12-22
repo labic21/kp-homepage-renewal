@@ -146,7 +146,7 @@
 .pf-mq:hover .pf-mq-t{animation-play-state:paused}
 .pf-mq-t>div{flex:none;width:180px;height:84px;display:flex;align-items:center;justify-content:center;padding:0 18px;box-sizing:border-box;border-right:1px solid #E6E8EC;transition:background .3s}
 .pf-mq-t>div:hover{background:#fff}
-.pf-mq-t img{display:block;max-width:100%;height:auto;filter:grayscale(1);opacity:.6;transition:filter .35s,opacity .35s}
+.pf-mq-t img{display:block;max-width:100%;height:auto;filter:grayscale(1) brightness(var(--b,1));opacity:.82;transition:filter .35s,opacity .35s}
 .pf-mq-t>div:hover img{filter:none;opacity:1}
 @keyframes pfMq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .pf-ft{display:flex;justify-content:space-between;align-items:center;margin-top:72px;padding-top:28px;border-top:1px solid rgba(11,15,26,.12)}
@@ -226,7 +226,7 @@
 .pf-stats{grid-template-columns:repeat(2,1fr);gap:22px 16px}
 .pf-st b{font-size:34px}
 .pf-lb{font-size:12px}
-.pf-mq-t>div{width:124px;height:64px;padding:0 12px}
+.pf-mq-t>div{width:124px;height:64px;padding:0 2px}
 .pf-mq-t img{transform:scale(.8)}
 .pf-ft{flex-direction:column;align-items:stretch;gap:24px;margin-top:44px}
 .pf-aw{flex-direction:column;gap:12px;font-size:14px}
