@@ -154,7 +154,7 @@
       '.bg-snd{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;border:1px solid rgba(19,181,234,.5);color:' + GL + ';font:600 10px/1 Pretendard,system-ui,sans-serif;letter-spacing:.2em;transition:background .25s,color .25s,border-color .25s}' +
       '.bg-snd.off:hover{background:#FFFFFF;border-color:#FFFFFF;color:#0B0F1A;animation:none}.bg-snd.on:hover{background:#13B5EA;border-color:#13B5EA;color:#0B0F1A}.bg-snd.off{animation:bgSnd 2.6s ease-in-out infinite}@keyframes bgSnd{50%{box-shadow:0 0 0 5px rgba(19,181,234,.14)}}.bg-snd.on{background:#FFFFFF;border-color:#FFFFFF;color:#0B0F1A}' +
       '.bg-msg{position:absolute;left:50%;transform:translateX(-50%);font-family:Pretendard,system-ui,sans-serif;font-size:' + (mob ? 13 : 15) + 'px;font-weight:500;letter-spacing:.01em;color:' + IV + ';white-space:nowrap;text-align:center;pointer-events:none;z-index:7}.bg-msg em{font-style:normal;color:' + GL + '}' +
-      '.bg-msg b{font-weight:700;font-size:1.25em;' + GT + '}.bg-msg button{all:unset;pointer-events:auto;cursor:pointer;display:inline-block;margin-left:' + (mob ? 24 : 26) + 'px;margin-top:' + (mob ? 16 : 0) + 'px;padding:10px 20px;border-radius:999px;background:#FFFFFF;color:#0B0F1A;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 24px rgba(19,181,234,.35);transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}.bg-msg button:hover{background:#13B5EA;color:#0B0F1A;box-shadow:0 6px 28px rgba(19,181,234,.55)}' +
+      '.bg-msg b{font-weight:700;font-size:1.25em;' + GT + '}.bg-msg button{all:unset;pointer-events:auto;cursor:pointer;display:inline-block;margin-left:' + (mob ? 24 : 26) + 'px;margin-top:' + (mob ? 16 : 0) + 'px;padding:10px 20px;border-radius:999px;background:#FFFFFF;color:#0B0F1A;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 24px rgba(19,181,234,.35);transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}.bg-msg.win{top:auto!important;bottom:' + (mob ? 56 : 52) + 'px;display:flex;flex-direction:column;align-items:center;line-height:1.2;text-shadow:0 2px 14px rgba(5,9,18,.9)}.bg-msg.win span{display:block}.bg-msg.win .w-t{font-size:' + (mob ? 36 : 52) + 'px;font-weight:800;letter-spacing:.06em;margin-right:-.06em;color:#FFFFFF}.bg-msg.win .w-s{margin-top:4px;font-size:' + (mob ? 14 : 17) + 'px;font-weight:500;opacity:.72}.bg-msg.win .w-l{margin-top:' + (mob ? 16 : 22) + 'px;padding-top:' + (mob ? 14 : 18) + 'px;width:' + (mob ? 220 : 300) + 'px;border-top:1px solid rgba(19,181,234,.35);font-size:11px;font-weight:700;letter-spacing:.32em;text-indent:.32em;color:#13B5EA}.bg-msg.win .w-n{margin-top:2px;font-size:' + (mob ? 34 : 44) + 'px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}.bg-msg.win .w-b{margin-top:8px;padding:5px 12px;border-radius:999px;background:#13B5EA;color:#0B0F1A;font-size:' + (mob ? 12 : 13) + 'px;font-weight:800;text-shadow:none}.bg-msg.win button{margin:' + (mob ? 18 : 24) + 'px 0 0;text-shadow:none}.bg-msg button:hover{background:#13B5EA;color:#0B0F1A;box-shadow:0 6px 28px rgba(19,181,234,.55)}' +
       // 벽돌: 어두운 래커 + 보석 톤 헤어라인
       '.bg-b{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--cl);border-radius:' + (mob ? 5 : 6) + 'px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),var(--cb);color:var(--c);font:600 ' + (mob ? 10 : 12.5) + 'px/1 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.25);z-index:2}' +
       '.bg-b.t2{background:' + GB + ';border-color:#FFFFFF;color:#0B0F1A;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 16px rgba(19,181,234,.3)}.bg-b.t2.cr{background:linear-gradient(180deg,#2A3550,#1A2238);color:#FFFFFF;border-color:#8FA0BD}' +
@@ -225,7 +225,7 @@
     }
     setClk(remMs); clkEl.classList.add('idle'); var lvBox = hud.querySelector('.bg-lv'), reelEl = hud.querySelector('.bg-reel'), mulEl = hud.querySelector('.bg-mul'), scw = hud.querySelector('.bg-scw'), bestEl = hud.querySelector('.bg-best'), sndBtn = hud.querySelector('.bg-snd');
     var msgEl = document.createElement('div'); msgEl.className = 'bg-msg'; floor.appendChild(msgEl);
-    var say = function (h) { msgEl.innerHTML = h; };
+    var say = function (h) { msgEl.className = 'bg-msg'; msgEl.innerHTML = h; };
     // 연타 카운터: 한 번 받아칠 때까지 깬 개수가 커지며 튐 → 끝나면 그 랠리 점수 정산
     var cmb = document.createElement('div'); cmb.className = 'bg-cmb'; cmb.innerHTML = '<div class="bg-cmb-n"><b>0</b><span>HIT</span></div><em></em>'; floor.appendChild(cmb);
     var cmbN = cmb.querySelector('b'), cmbE = cmb.querySelector('em'), cmbOut = 0;
@@ -772,10 +772,11 @@
       function text() {
         var lines = vw < 700 ? ['ALL', 'CLEAR'] : ['ALL CLEAR'], o = document.createElement('canvas'), h = o.getContext('2d'), fs = Math.min(230, vw * (vw < 700 ? 0.27 : 0.155)); o.width = vw; o.height = Math.ceil(fs * 1.02 * lines.length + 20);
         h.font = '800 ' + fs + 'px Pretendard,system-ui,sans-serif'; h.textAlign = 'center'; h.textBaseline = 'middle'; lines.forEach(function (s, i) { h.fillText(s, vw / 2, 10 + fs * (0.52 + i * 1.02)); });
-        var im = h.getImageData(0, 0, o.width, o.height).data, pts = [], st = Math.max(3, Math.round(fs / (mob ? 24 : 30))), x, y, top = vh * 0.52 - o.height / 2;
+        var im = h.getImageData(0, 0, o.width, o.height).data, pts = [], st = Math.max(3, Math.round(fs / (mob ? 24 : 30))), x, y, top = vh * 0.52 - o.height / 2, card = msgEl.className.indexOf('win') >= 0 ? msgEl.getBoundingClientRect().top : 0, cy = vh * 0.52;
+        if (card) { cy = Math.min(cy, card - o.height / 2 - 6); top = cy - o.height / 2; }
         for (y = 0; y < o.height; y += st) for (x = 0; x < o.width; x += st) if (im[(y * o.width + x) * 4 + 3] > 130) pts.push([x, y + top]);
-        me.n++; me.txt = pts.length; glow(vw / 2, vh * 0.52, 300 * U, 1); bang(true); flash2(0.4); shake(12); S.jack();
-        pts.forEach(function (q) { dot(vw / 2, vh * 0.52, 0, 0, 3.1, q[0] / vw < 0.5 ? (Math.random() < 0.3 ? 1 : 0) : (Math.random() < 0.3 ? 2 : 0), Math.max(1.8, st * 0.42), { must: 1, tp: 3, sx: vw / 2, sy: vh * 0.52, tx: q[0], ty: q[1], g: 260, d: 0.8 }); });
+        me.n++; me.txt = pts.length; glow(vw / 2, cy, 300 * U, 1); bang(true); flash2(0.4); shake(12); S.jack();
+        pts.forEach(function (q) { dot(vw / 2, cy, 0, 0, 3.1, q[0] / vw < 0.5 ? (Math.random() < 0.3 ? 1 : 0) : (Math.random() < 0.3 ? 2 : 0), Math.max(1.8, st * 0.42), { must: 1, tp: 3, sx: vw / 2, sy: cy, tx: q[0], ty: q[1], g: 260, d: 0.8 }); });
       }
       var i;
       if (kind === 'salvo') {   // 마지막 벽돌이 깨진 직후 1초 남짓 연발
@@ -842,7 +843,7 @@
       // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 500점씩 숫자판으로
       if (tb > 0) { var dStart = tEnd; tEnd = dStart + Math.max(1300, Math.min(3000, remT * 0.016)) + 650 + 280 + 1600 + 100; setTimeout(function () { timeBonus(remT, tb); }, dStart); }
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); if (!fin) { stageCard(stage + 1, nextStage); return; }
-        say('ALL CLEAR · 구축부터 운영까지' + (mob ? '<br>' : ' · ') + 'SCORE <b>' + fmt(total) + '</b>' + (nb ? ' · 최고 기록!' : '') + ' <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (!reduce) fwStart('grand'); }, tEnd);
+        say('<span class="w-t">ALL CLEAR</span><span class="w-s">구축부터 운영까지</span><span class="w-l">SCORE</span><span class="w-n">' + fmt(total) + '</span>' + (nb ? '<span class="w-b">최고 기록!</span>' : '') + '<button type="button">다시 하기</button>'); msgEl.className = 'bg-msg win'; msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (!reduce) fwStart('grand'); }, tEnd);
       var keep = lastBall && balls.indexOf(lastBall) >= 0 ? lastBall : balls[0];
       balls.slice().forEach(function (b) { if (b !== keep) killBall(b); });
       if (!fin && keep) {   // 중간 판: 공은 바로 위로 내려앉았다가 다음 판에서 다시 출발
