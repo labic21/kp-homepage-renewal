@@ -27,11 +27,11 @@
   var FXTXT = { wide: '바 확장!', slow: '슬로우~', multi: '멀티볼!', fever: 'FEVER ×2', bonus: '보너스 +1' };
   var FXC = { wide: GL, slow: GL, multi: GL, fever: GL, bonus: GL };
   var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TLIM = 200, TPT = 500;
-  // 판 구성: 기획 → 개발 → 운영 (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 · 빈칸 · 효과 벽돌 줄이기)
+  // 판 구성: PLAN → BUILD → OPERATE (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 · 빈칸 · 효과 벽돌 줄이기)
   var STAGES = [
-    { name: '기획', spd: 0.9, pad: 1.18, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
-    { name: '개발', spd: 1.07, pad: 1.0, t: 190, hard: 3, holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
-    { name: '운영', spd: 1.1, pad: 0.96, t: 180, hard: 2, holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
+    { name: 'PLAN', spd: 0.9, pad: 1.18, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
+    { name: 'BUILD', spd: 1.07, pad: 1.0, t: 190, hard: 3, holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
+    { name: 'OPERATE', spd: 1.1, pad: 0.96, t: 180, hard: 2, holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
   ];   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -856,7 +856,7 @@
       // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 500점씩 숫자판으로
       if (tb > 0) { var dStart = tEnd; tEnd = dStart + Math.max(1300, Math.min(3000, remT * 0.016)) + 650 + 280 + 1600 + 100; setTimeout(function () { timeBonus(remT, tb); }, dStart); }
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); if (!fin) { stageCard(stage + 1, nextStage); return; }
-        say('<span class="w-t">ALL CLEAR</span><span class="w-s">구축부터 운영까지</span><span class="w-r"><span class="w-l">SCORE</span><span class="w-n">' + fmt(total) + '</span>' + (nb ? '<span class="w-b">최고 기록!</span>' : '') + '</span><button type="button">다시 하기</button>'); msgEl.className = 'bg-msg win'; msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (!reduce) fwStart('grand'); }, tEnd);
+        say('<span class="w-t">ALL CLEAR</span><span class="w-s">FROM BUILD TO OPERATION</span><span class="w-r"><span class="w-l">SCORE</span><span class="w-n">' + fmt(total) + '</span>' + (nb ? '<span class="w-b">최고 기록!</span>' : '') + '</span><button type="button">다시 하기</button>'); msgEl.className = 'bg-msg win'; msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (!reduce) fwStart('grand'); }, tEnd);
       var keep = lastBall && balls.indexOf(lastBall) >= 0 ? lastBall : balls[0];
       balls.slice().forEach(function (b) { if (b !== keep) killBall(b); });
       if (!fin && keep) {   // 중간 판: 공은 바로 위로 내려앉았다가 다음 판에서 다시 출발
