@@ -138,3 +138,5 @@
 /* 하단 정보 4단: 위아래 여백 축소 */
 @media (min-width:641px){.dv-cols{margin-top:32px!important}main+.f-copy{margin-top:32px!important}}
 @media (max-width:640px){.dv-cols{margin-top:32px!important;padding-bottom:0!important}main+.f-copy{margin-top:28px!important}}
+/* 모바일 목록 01~04 높이 축소 */
+@media (max-width:640px){.dv-row{height:58px!important}.dv-a{width:34px!important;height:34px!important}.dv-a svg{width:16px;height:16px}}
