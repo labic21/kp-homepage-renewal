@@ -292,7 +292,7 @@
 
     // ---- 기하 ----
     var W = 0, H = 0, bricks = [], D = mob ? 10 : Math.max(10, Math.min(13, slot.getBoundingClientRect().width - 2 || 12)), R = D / 2;
-    if (mob) { STAGES[2].spd = 1.08; STAGES[2].pad = 0.97; }   // 모바일은 3판을 따로 완화
+    if (mob) { STAGES[1].spd = 1.02; STAGES[1].pad = 1.05; STAGES[2].spd = 1.08; STAGES[2].pad = 0.97; }   // 모바일은 2·3판을 따로 완화
     var PADH = 5, PADW_BASE = mob ? 84 : 124, padW0 = Math.round(PADW_BASE * STAGES[0].pad), padW = padW0, padX = 0, padTarget = 0;
     var pad = document.createElement('div'); pad.className = 'bg-pad'; floor.appendChild(pad);
     var gauge = document.createElement('div'); gauge.className = 'bg-gauge'; floor.appendChild(gauge);
