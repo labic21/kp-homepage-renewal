@@ -6,6 +6,7 @@
 .f-info-b a{color:#4A5263;text-decoration:none}
 .f-info-b a.pv{color:#0B0F1A;font-weight:600}
 .f-info-b a:hover{color:#13B5EA}
+.f-info-b a[href="privacy.html"]:hover{color:inherit}
 .f-info-b .f-mono{font-size:12px;letter-spacing:.04em;text-transform:none;color:#6B7385}
 .sx-track{position:relative;height:420vh}
 .sx-track>.f-root{position:sticky;top:0}
