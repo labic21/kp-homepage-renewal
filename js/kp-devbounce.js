@@ -184,9 +184,8 @@
     };
     // ① '연'의 ㅇ에서 대포 → '상'의 ㅇ 속으로
     var fill1 = cannon(A, Bp, Yn, 1.2 * em, function () { if (pk.parentNode) pk.remove(); put(A[0], A[1], 1, 1, 1); });
-    var inS = false;   // ㅇ에 닿아 찌그러짐 → 살짝 한 번 튀어오름 → 다시 떨어지며 쏙 들어감
-    add(0.1, function (t) { if (!inS) { inS = true; fill1(); nudge(S, NUD * 2, 0); ring(Bp[0], Bp[1], ringS * 1.9, 2, 0.7, 460); } var q = Math.sin(Math.PI * t) * 0.3; put(Bp[0], Bp[1] + q * R, 1 + q, 1 - q, 1); });
-    add(0.3, function (t) { var up = 4 * t * (1 - t), v = Math.abs(1 - 2 * t) * 0.12; put(Bp[0], Bp[1] - up * R * 3.2, 1 - v, 1 + v, 1); });
+    var inS = false;   // ㅇ에 닿아 살짝 찌그러지며 바로 쏙 들어감
+    add(0.1, function (t) { if (!inS) { inS = true; fill1(); nudge(S, NUD * 2, 0); ring(Bp[0], Bp[1], ringS * 1.9, 2, 0.7, 460); } var q = Math.sin(Math.PI * t) * 0.18; put(Bp[0], Bp[1] + q * R, 1 + q, 1 - q, 1); });
     var sunk = false;
     add(0.14, function (t) { if (!sunk) { sunk = true; nudge(S, NUD, 0); } var k = Math.max(0.01, 1 - t * t); put(Bp[0], Bp[1] + t * R * 0.5, k, k, 1); });
     var squeeze = function (frames, ms) { if (S.animate) S.animate(frames.map(function (v) { return { transform: 'scale(' + v[0] + ',' + v[1] + ')', transformOrigin: '50% 80%' }; }), { duration: ms, easing: 'ease-in-out' }); };
