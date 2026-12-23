@@ -129,6 +129,7 @@
     var tg = findTarget(); if (!tg) return;
     var D = measure(tg), L = findLine(tg.h1); if (!D || !L) return;
     running = true;
+    if (/[?&]type=license/.test(location.search)) { playKey(tg, D, L); return; }   // 라이선스 발급: 인증 키 해독 모션
     var R = D.h / 2, lw = L.w || 1, lineLen = L.x1 - L.x0;
     var stage = document.createElement('div'); stage.className = 'kpd-stage'; stage.style.height = (L.y + 260) + 'px';
     var st = document.createElement('style'); st.textContent = css; stage.appendChild(st);
@@ -208,6 +209,57 @@
     function finish() { if (ended) return; ended = true; if (!/[?&]done=1/.test(location.search)) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1500);   // 발표용: 모션 끝 알림
     cancelAnimationFrame(raf); hideOrig(tg, false); L.el.style.borderTopColor = prevBorder; setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); running = false; }, 900); }
     window.addEventListener('resize', function () { if (!ended) leave(); }, { once: true });
+    raf = requestAnimationFrame(frame);
+  }
+
+  // ---------- 라이선스 발급: 인증 키 해독 ----------
+  //  '?'의 점이 선 왼쪽 끝으로 톡 → 오른쪽으로 굴러가며 지나는 자리의 글자를 차례로 확정 → 잠깐 빛나고 → 점은 '?'로 되돌아감
+  function playKey(tg, D, L) {
+    var KEY = 'KEY-7F2A-9C1E', POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var mob = window.innerWidth <= 640, sw = mob ? 17 : 24, fs = mob ? 14 : 19, R = D.h / 2, floor = L.y - R;
+    var stage = document.createElement('div'); stage.className = 'kpd-stage'; stage.style.height = (L.y + 40) + 'px';
+    var st = document.createElement('style'); st.textContent = css +
+      '.kpd-ch{position:absolute;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;line-height:1;color:#9AA3B5;opacity:0;transition:color .25s,opacity .2s}' +
+      '.kpd-ch.ok{color:' + NAVY + '}.kpd-ch.lit{color:' + CYAN + ';text-shadow:0 0 12px rgba(19,181,234,.55)}.kpd-ch.bye{opacity:0!important;transition:opacity .35s}'; stage.appendChild(st);
+    var chars = KEY.split('').map(function (c, i) {
+      var e = document.createElement('div'); e.className = 'kpd-ch'; e.textContent = c;
+      e.style.cssText = 'left:' + (L.x0 + i * sw) + 'px;top:' + (L.y - D.h - fs - (mob ? 4 : 7)) + 'px;width:' + sw + 'px;font-size:' + fs + 'px';
+      stage.appendChild(e); return { el: e, c: c, x: L.x0 + i * sw + sw / 2, done: false };
+    });
+    var dot = document.createElement('div'); dot.className = 'kpd-dot'; dot.style.width = D.w + 'px'; dot.style.height = D.h + 'px';
+    var ring = document.createElement('div'); ring.className = 'kpd-ring';
+    stage.appendChild(dot); stage.appendChild(ring); document.body.appendChild(stage);
+    hideOrig(tg, true, D.split);
+    var sx = L.x0 + R, ex = L.x0 + KEY.length * sw + R, HOP = 0.46, ROLL = 1.0, HOLD = 0.4, BACK = 0.46, t0 = 0, raf = 0, ended = false, lastSwap = 0, lit = false;
+    var mix = function (a, b, u) { return a + (b - a) * u; };
+    function put(x, y, kx, ky) { dot.style.transformOrigin = '50% 100%'; dot.style.transform = 'translate(' + (x - D.w / 2).toFixed(2) + 'px,' + (y - D.h / 2).toFixed(2) + 'px) scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; }
+    function hop(x0, y0, x1, y1, u, lift) { var st2 = Math.sin(Math.PI * u) * 0.14; put(mix(x0, x1, u), mix(y0, y1, u) - 4 * lift * u * (1 - u), 1 - st2, 1 + st2); }
+    function finish(quiet) {
+      if (ended) return; ended = true; cancelAnimationFrame(raf); hideOrig(tg, false); running = false;
+      chars.forEach(function (ch) { ch.el.classList.add('bye'); }); dot.style.display = 'none';
+      if (!quiet && ring.animate) { ring.style.width = D.w + 'px'; ring.style.height = D.h + 'px'; ring.style.left = (D.cx - D.w / 2) + 'px'; ring.style.top = (D.cy - D.h / 2) + 'px';
+        ring.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(3.2)' }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
+      setTimeout(function () { stage.remove(); }, quiet ? 0 : 750);
+      setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1500);   // 발표용: 모션 끝 알림
+    }
+    function frame(now) {
+      if (ended) return; if (!t0) t0 = now; var t = (now - t0) / 1000;
+      if (kpOff(tg.h1)) { finish(true); return; }
+      var head = -1e9;
+      if (t < HOP) hop(D.cx, D.cy, sx, floor, t / HOP, mob ? 18 : 34);
+      else if (t < HOP + ROLL) { var u = (t - HOP) / ROLL, x = mix(sx, ex, io(u)), land = Math.max(0, 1 - (t - HOP) / 0.16) * 0.28; put(x, floor, 1 + land, 1 - land); head = x; }
+      else if (t < HOP + ROLL + HOLD) { put(ex, floor, 1, 1); head = 1e9; if (!lit) { lit = true; chars.forEach(function (ch) { ch.el.classList.add('lit'); }); } }
+      else if (t < HOP + ROLL + HOLD + BACK) { head = 1e9; var v = (t - HOP - ROLL - HOLD) / BACK; hop(ex, floor, D.cx, D.cy, v, mob ? 22 : 40); if (v > 0.35) chars.forEach(function (ch) { ch.el.classList.add('bye'); }); }
+      else { finish(false); return; }
+      var swap = now - lastSwap > 55; if (swap) lastSwap = now;
+      chars.forEach(function (ch) {
+        if (ch.done) return;
+        if (head >= ch.x) { ch.done = true; ch.el.textContent = ch.c; ch.el.style.opacity = 1; ch.el.classList.add('ok'); }
+        else if (head > ch.x - sw * 3) { ch.el.style.opacity = 0.8; if (swap && ch.c !== '-') ch.el.textContent = POOL.charAt(Math.random() * POOL.length | 0); }   // 점이 다가오면 글자가 빠르게 바뀜
+      });
+      raf = requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', function () { finish(true); }, { once: true });
     raf = requestAnimationFrame(frame);
   }
 
