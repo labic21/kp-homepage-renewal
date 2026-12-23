@@ -26,3 +26,7 @@
 .ct-sec legend .ct-n{line-height:1;margin-top:4px}
 @media (max-width:640px){.ct-sec legend .ct-n{margin-top:2.5px}}
 .ct-sec legend em{margin-top:7px;line-height:1.2}
+
+/* 타이틀 옆 설명문: 아래 옆단(DIRECT)과 시작선을 맞춤 — .ct-grid 열 너비와 같게 */
+@media (min-width:1101px){.ct-hd{grid-template-columns:minmax(0,1fr) 320px!important;gap:96px!important}}
+@media (min-width:861px) and (max-width:1100px){.ct-hd{grid-template-columns:minmax(0,1fr) 260px!important;gap:56px!important}.ct-desc{font-size:15px!important}}
