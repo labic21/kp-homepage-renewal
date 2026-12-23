@@ -15,14 +15,15 @@
     '.kpl-pulse{animation:kplPulse 2.8s ease-out infinite}' +
     '@keyframes kplPulse{0%{box-shadow:0 0 0 0 rgba(19,181,234,.45)}70%,100%{box-shadow:0 0 0 .5em rgba(19,181,234,0)}}' +
     '@keyframes kplRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}' +
-    '.kpl-on.kpl-nopop{animation:none;opacity:1;transform:none}';   // 개발자센터: 점이 굴러와 착지한 뒤라 커지는 동작 없이 링만
+    '.kpl-on.kpl-nopop{animation:none;opacity:1;transform:none}' +
+    '.kpl-on.kpl-noring::after{animation:none}';   // 개발자센터: 점이 굴러와 착지한 뒤라 커지는 동작 없이 링만
   document.head.appendChild(st);
   root.classList.add('kpl-wait');
   var done = false;
   function light(mode) {
     if (done) return; var d = document.querySelector(SEL); if (!d) return;
-    done = true; d.classList.add('kpl-on'); if (mode === 'glow') d.classList.add('kpl-nopop'); root.classList.remove('kpl-wait');
-    setTimeout(function () { d.classList.remove('kpl-on'); d.classList.add('kpl-pulse'); }, 1000);   // then keeps pulsing like the main copy's dot (fPulse 2.8s)
+    done = true; d.classList.add('kpl-on'); if (mode === 'glow' || mode === 'noring') d.classList.add('kpl-nopop'); if (mode === 'noring') d.classList.add('kpl-noring'); root.classList.remove('kpl-wait');
+    setTimeout(function () { d.classList.remove('kpl-on', 'kpl-noring'); d.classList.add('kpl-pulse'); }, 1000);   // then keeps pulsing like the main copy's dot (fPulse 2.8s)
   }
   var HOLD = !!(window.__kpDevBounce || window.__kpTitleFx);   // kp-devbounce · kp-titlefx가 등장 모션 끝난 뒤 직접 켬
   window.__kpLight = function (mode) { light(mode); root.classList.remove('kpl-wait'); };

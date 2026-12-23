@@ -19,12 +19,13 @@
   document.head.appendChild(st);
   root.classList.add('kpx-wait');
   var finished = false, seen = false, cut = false, away = false, again = false, gen = 0, tm = 0;   // seen: 끝까지 재생됨 · cut: 중간에 끊김 · away: 상세에 다녀옴
+  var ringed = false;                                  // 착지 물결을 여기서 이미 터뜨렸으면 점등 때 또 터뜨리지 않음
   var H1 = function () { return document.querySelector(MODE === 'insight' ? 'h1.i-h1' : 'h1.p-h1'); };
   function finish() {
     if (finished) return; finished = true; var t = H1(); if (!cut && t && t.getClientRects().length) seen = true;   // 제목이 사라진 채 끝나면 못 본 것
-    root.classList.remove('kpx-wait'); if (window.__kpLight) window.__kpLight('glow');
+    root.classList.remove('kpx-wait'); if (window.__kpLight) window.__kpLight(ringed ? 'noring' : 'glow');
     var h = again && H1(), d = h && h.querySelector(':scope > i');
-    if (d) { d.classList.add('kpl-on', 'kpl-nopop'); setTimeout(function () { d.classList.remove('kpl-on', 'kpl-nopop'); d.classList.add('kpl-pulse'); }, 1000); }
+    if (d) { d.classList.add('kpl-on', 'kpl-nopop'); if (ringed) d.classList.add('kpl-noring'); setTimeout(function () { d.classList.remove('kpl-on', 'kpl-nopop', 'kpl-noring'); d.classList.add('kpl-pulse'); }, 1000); }
   }
   var drop = function () { cut = true; finish(); };   // 못 본 채 끝남
   var eo = function (t) { return 1 - Math.pow(1 - t, 3); }, eio = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
@@ -140,7 +141,7 @@
       o.S.push({ a: Tn + 0.13, d: 0.46, f: function (t) { var u = eio(t) * 0.35 + t * 0.65, k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1;
         put(o, lerp(x0, tx, u), (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty, 1 / k, k); } });                    // 점프
       o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (!o.landed) { o.landed = true; nudgeEl(TT, 0, NUD * (1 + n * 0.3));
-          if (n < 2) { var rg = document.createElement('div'); rg.style.cssText = 'position:absolute;left:' + (tx - R) + 'px;top:' + (ty - R) + 'px;width:' + D + 'px;height:' + D + 'px;box-sizing:border-box;border-radius:50%;border:1.5px solid #13B5EA;opacity:0'; layer.appendChild(rg);   // 1·2번 착지에도 물결 (3번은 kp-dotlight가 켜면서)
+          { if (n === 2) ringed = true; var rg = document.createElement('div'); rg.style.cssText = 'position:absolute;left:' + (tx - R) + 'px;top:' + (ty - R) + 'px;width:' + D + 'px;height:' + D + 'px;box-sizing:border-box;border-radius:50%;border:1.5px solid #13B5EA;opacity:0'; layer.appendChild(rg);   // 세 번 모두 닿는 순간 물결
             if (rg.animate) rg.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(3.2)' }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' }); } } if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); o.fl._mk.style.opacity = (1 - t).toFixed(2); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
       o.S.push({ a: Tn + 0.77, d: 99, f: function () { put(o, tx, ty, 1, 1); } });
       seated = o; Tn += 0.82;
@@ -282,7 +283,7 @@
     var dot = h1.querySelector(':scope > i'); if (!dot) return;
     [].slice.call(h1.querySelectorAll('span')).forEach(function (sp) { sp.replaceWith(document.createTextNode(sp.textContent)); }); h1.normalize();   // 지난 연출이 감싼 글자 원복
     dot.__kpl = true; dot.classList.remove('kpl-on', 'kpl-nopop', 'kpl-pulse'); dot.style.cssText = '';
-    finished = false; cut = false; again = true; root.classList.add('kpx-wait'); go();
+    finished = false; cut = false; ringed = false; again = true; root.classList.add('kpx-wait'); go();
   }
   if (window.MutationObserver) new MutationObserver(function () {
     if (seen) return;
