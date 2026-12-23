@@ -23,10 +23,11 @@
   document.head.appendChild(st);
   root.classList.add('kpb-wait');
   var finished = false;
+  var landRing = false;
   function finish() {
     if (finished) return; finished = true;
     root.classList.remove('kpb-wait');
-    if (window.__kpLight) window.__kpLight('glow');
+    if (window.__kpLight) window.__kpLight(landRing ? 'noring' : 'glow');   // 착지 때 이미 물결이 터졌으면 다시 터뜨리지 않음
   }
 
   // 'ㅇ' 구멍 측정: 캔버스에 같은 글꼴로 글자를 그려 덩어리(빈 줄로 나뉜 부분)를 찾고, 그 안에서 왼쪽부터 '획-빈칸-획'으로 둘러싸인 구멍을 찾음
@@ -199,7 +200,7 @@
     // ③ 다시 '연'의 ㅇ에서 대포 → '상' 옆 제자리에 착지
     var fill2 = cannon(A, [tx, ty], Yn, 1.2 * em);
     var landed = false;
-    add(0.22, function (t) { if (!landed) { landed = true; fill2(); nudge(S, NUD * 2, 0); ring(tx, ty, D * 3.4, 2, 0.7, 460); } var s2 = Math.sin(Math.PI * t) * 0.26; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
+    add(0.22, function (t) { if (!landed) { landed = true; fill2(); nudge(S, NUD * 2, 0); landRing = true; ring(tx, ty, D * 3.2, 1.5, 0.9, 700); } var s2 = Math.sin(Math.PI * t) * 0.26; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
     var t0 = 0, raf = 0;
     var tick = function (now) {
       if (!t0) t0 = now; var e = (now - t0) / 1000;

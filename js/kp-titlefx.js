@@ -251,7 +251,8 @@
     arc(f1, f2, 0.5 * em, true);                                             // 통
     arc(f2, f3, 0.28 * em, true);                                            // 통
     arc(f3, [tx, ty], 0.38 * em, true);                                      // '스' 근처에서 튕겨 올라
-    segs.push({ d: 0.2, f: function (t) { var s = Math.sin(Math.PI * t) * 0.22; put(tx, ty, 1 + s, 1 - s); mk.style.opacity = (1 - t).toFixed(2); } });   // 안착 — 흰 점은 사라짐
+    segs.push({ d: 0.2, f: function (t) { if (!ringed) { ringed = true; var rg = document.createElement('div'); rg.style.cssText = 'position:absolute;left:' + (tx - D / 2) + 'px;top:' + (ty - D / 2) + 'px;width:' + D + 'px;height:' + D + 'px;box-sizing:border-box;border-radius:50%;border:1.5px solid #13B5EA;pointer-events:none;z-index:40;opacity:0'; document.body.appendChild(rg);   // 닿는 순간 물결 (인사이트와 같은 박자)
+          if (rg.animate) rg.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(3.2)' }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = function () { rg.remove(); }; else rg.remove(); } var s = Math.sin(Math.PI * t) * 0.22; put(tx, ty, 1 + s, 1 - s); mk.style.opacity = (1 - t).toFixed(2); } });   // 안착 — 흰 점은 사라짐
     put(P0[0], P0[1], 1, 1);
     var stop = play(segs, function () { fly.remove(); finish(); });
     return function () { stop(); fly.remove(); finish(); };
