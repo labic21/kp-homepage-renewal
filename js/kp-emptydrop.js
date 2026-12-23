@@ -45,6 +45,8 @@
     } else {                                                  // title scrolled away: appear above-left of the row
       title = null; D = window.innerWidth <= 640 ? 9 : 11; x = tr.left + sx + tr.width * 0.36; y = tr.top + sy + 8; op = 0; fadeIn = true;
     }
+    var over = Math.ceil(tr.bottom + 32 - window.innerHeight);      // 좁은 화면: 바닥선이 화면 아래로 잘리면 점이 보이도록 살짝 올려줌
+    if (over > 0 && tr.top < window.innerHeight) window.scrollBy({ top: over, behavior: 'smooth' });
     var R = D / 2; dot.style.width = dot.style.height = D + 'px'; document.body.appendChild(dot);
     td.classList.add('kpe-wait');
     var G = 2000, floorY = function () { return td.getBoundingClientRect().bottom + window.scrollY - 1 - R; };
