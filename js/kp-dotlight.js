@@ -29,7 +29,9 @@
   var go = function () { if (!HOLD) setTimeout(light, 450); };
   var ready = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go); };
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
-  setTimeout(function () { light(); root.classList.remove('kpl-wait'); }, HOLD ? 8000 : 2600);
+  // 등장 모션(.kpx-fx · .kpb-fly)이 아직 돌고 있으면 먼저 켜지 않고 기다림 — 먼저 켜면 착지 때 링이 안 보임
+  var safe = function () { if (document.querySelector('.kpx-fx, .kpb-fly')) { setTimeout(safe, 1000); return; } light(); root.classList.remove('kpl-wait'); };
+  setTimeout(safe, HOLD ? 8000 : 2600);
   // 목록을 다시 그릴 때(상세 → 목록보기) 새로 생긴 점도 다시 점등
   var relight = function () {
     if (!done) return; var d = document.querySelector(SEL);
