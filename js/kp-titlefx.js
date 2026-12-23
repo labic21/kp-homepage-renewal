@@ -139,7 +139,9 @@
       o.S.push({ a: Tn, d: 0.13, f: function (t) { var s = eio(t) * 0.26; put(o, x0, floorY, 1 + s, 1 - s); } });                     // 몸 낮춤
       o.S.push({ a: Tn + 0.13, d: 0.46, f: function (t) { var u = eio(t) * 0.35 + t * 0.65, k = t < .5 ? 1 + 0.14 * (1 - t * 2) : 1;
         put(o, lerp(x0, tx, u), (1 - t) * (1 - t) * floorY + 2 * t * (1 - t) * yc + t * t * ty, 1 / k, k); } });                    // 점프
-      o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (!o.landed) { o.landed = true; nudgeEl(TT, 0, NUD * (1 + n * 0.3)); } if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); o.fl._mk.style.opacity = (1 - t).toFixed(2); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
+      o.S.push({ a: Tn + 0.59, d: 0.18, f: function (t) { if (!o.landed) { o.landed = true; nudgeEl(TT, 0, NUD * (1 + n * 0.3));
+          if (n < 2) { var rg = document.createElement('div'); rg.style.cssText = 'position:absolute;left:' + (tx - R) + 'px;top:' + (ty - R) + 'px;width:' + D + 'px;height:' + D + 'px;box-sizing:border-box;border-radius:50%;border:1.5px solid #13B5EA;opacity:0'; layer.appendChild(rg);   // 1·2번 착지에도 물결 (3번은 kp-dotlight가 켜면서)
+            if (rg.animate) rg.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(3.2)' }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' }); } } if (prev) prev.fl.style.opacity = 0; var s = Math.sin(Math.PI * t) * (0.2 + n * 0.06); put(o, tx, ty, 1 + s, 1 - s); o.fl._mk.style.opacity = (1 - t).toFixed(2); } });   // 착지 — 통! (쌓일수록 조금 더 묵직하게)
       o.S.push({ a: Tn + 0.77, d: 99, f: function () { put(o, tx, ty, 1, 1); } });
       seated = o; Tn += 0.82;
     });
