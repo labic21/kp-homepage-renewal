@@ -146,17 +146,21 @@
       var pts = [], len = [0], pk = 0, i;
       for (i = 0; i <= N; i++) { pts.push(curve(lo, i / N)); if (i) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); if (pts[i][1] < pts[pk][1]) pk = i; }
       var L = len[N], sp = len[pk] / L, tm = [0];
-      var speed = function (f) { if (f < sp) { var u = f / sp; return 0.38 + 1.5 * (1 - u) * (1 - u); } var v = (f - sp) / Math.max(0.01, 1 - sp); return 0.38 + 2.4 * v * v; };
+      var speed = function (f) { if (f < sp) { var u = f / sp; return 0.16 + 2.2 * (1 - u) * (1 - u); } var v = (f - sp) / Math.max(0.01, 1 - sp); return 0.16 + 3.4 * v * v; };
       for (i = 1; i <= N; i++) tm.push(tm[i - 1] + (len[i] - len[i - 1]) / speed((len[i] + len[i - 1]) / 2 / L));
       var at = function (arr, v) { var k = 1; while (k < N && arr[k] < v) k++; return [k, (v - arr[k - 1]) / Math.max(1e-6, arr[k] - arr[k - 1])]; };
       var onLen = function (l) { var c = at(len, l), k = c[0]; return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * c[1], pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * c[1]]; };
-      var g = G * (opts.gk || 1), d = 2 * Math.sqrt(2 * H / g) * 1.2, started = false, dotAt = 0;
-      add(d, function (t) { if (!started) { started = true; lastDrop = null; dotAt = 0; if (opts.start) opts.start(); }
-        var c = at(tm, t * tm[N]), k = c[0], l = len[k - 1] + (len[k] - len[k - 1]) * c[1], xy = onLen(l);
-        var st = 1 + (opts.stretch || 0.12) * Math.min(1, Math.max(0, speed(l / L) - 0.38) / 1.5);
-        put(xy[0], xy[1], 1 / st, st, 1);
+      var g = G * (opts.gk || 1), d = 2 * Math.sqrt(2 * H / g) * 1.2, HANG = 0.25, tp = d * tm[pk] / tm[N], started = false, dotAt = 0;
+      var fill = function (l) { while (dotAt <= l) { var q = onLen(dotAt); lastDrop = null; drop(q[0], q[1]); dotAt += GAPD; } };
+      add(d + HANG, function (t) { if (!started) { started = true; lastDrop = null; dotAt = 0; if (opts.start) opts.start(); }
+        var tt = t * (d + HANG), hang = tt > tp && tt < tp + HANG, run = hang ? tp : (tt >= tp + HANG ? tt - HANG : tt);
+        var c = at(tm, run / d * tm[N]), k = c[0], l = len[k - 1] + (len[k] - len[k - 1]) * c[1], xy = onLen(l);
+        var st = hang ? 1 : 1 + (opts.stretch || 0.12) * Math.min(1, Math.max(0, speed(l / L) - 0.16) / 2);
+        var bob = hang ? Math.sin((tt - tp) / HANG * Math.PI) * R * 0.45 : 0;   // 꼭대기에서 둥실
+        put(xy[0], xy[1] - bob, 1 / st, st, 1);
         // 빨라지는 끝 구간에서도 점 간격이 일정하도록 곡선을 따라 채움
-        while (dotAt <= l) { var q = onLen(dotAt); lastDrop = null; drop(q[0], q[1]); dotAt += GAPD; } });
+        fill(l); });
+      return function () { fill(L); };   // 마지막 프레임과 착지 사이에 빠진 점 채우기
     };
     var floorY = floorEl.getBoundingClientRect().top + window.scrollY - R;
     // 떨어져서 바닥에 통통 5번 → 마지막에 점프해 목표(Q)로. 튈수록 낮아짐
@@ -177,20 +181,23 @@
     var cannon = function (P, Q, el, h, before) {
       add(0.32, function (t) { if (before) { before(); before = null; } var u = eio(t), q = 0.3 * u, wob = u > 0.6 ? Math.sin(t * 60) * R * 0.08 : 0; put(P[0] + wob, P[1], 1 + q, 1 - q, 1); });
       var back = Q[0] > P[0] ? -1 : 1;
-      lateArc(P, Q, h, { gk: 1.8, stretch: 0.3, start: function () { nudge(el, back * NUD * 3, 0); ring(P[0], P[1], ringS * 2.4, 2.5, 0.85, 520); muzzle(P[0], P[1], Math.atan2(-1.6, Q[0] > P[0] ? 1 : -1)); } });
+      return lateArc(P, Q, h, { gk: 1.8, stretch: 0.3, start: function () { nudge(el, back * NUD * 3, 0); ring(P[0], P[1], ringS * 2.4, 2.5, 0.85, 520); muzzle(P[0], P[1], Math.atan2(-1.6, Q[0] > P[0] ? 1 : -1)); } });
     };
     // ① '연'의 ㅇ에서 대포 → '상'의 ㅇ 속으로
-    cannon(A, Bp, Yn, 1.2 * em, function () { if (pk.parentNode) pk.remove(); put(A[0], A[1], 1, 1, 1); });
+    var fill1 = cannon(A, Bp, Yn, 1.2 * em, function () { if (pk.parentNode) pk.remove(); put(A[0], A[1], 1, 1, 1); });
     var inS = false;
-    add(0.12, function (t) { if (!inS) { inS = true; nudge(S, NUD * 2, 0); ring(Bp[0], Bp[1], ringS * 1.9, 2, 0.7, 460); } var q = Math.sin(Math.PI * t) * 0.24; put(Bp[0], Bp[1], 1 + q, 1 - q, 1); });
+    add(0.14, function (t) { if (!inS) { inS = true; fill1(); nudge(S, NUD * 2, 0); ring(Bp[0], Bp[1], ringS * 1.9, 2, 0.7, 460); } var k = Math.max(0.01, 1 - t * t); put(Bp[0], Bp[1], k, k, 1); });
+    var wig = false;
+    add(0.42, function (t) { put(Bp[0], Bp[1], 0.01, 0.01, 0); if (!wig && t > 0.55) { wig = true; nudge(S, -NUD, 0); } });   // ㅇ 안에서 잠깐
+    add(0.3, function (t) { var u = Math.min(1, t / 0.6), k = Math.max(0.01, u + Math.sin(Math.PI * u) * 0.25); put(Bp[0], Bp[1], k, k, 1); });   // 빼꼼
     // ② '상'의 ㅇ에서 떨어져 바닥에 통통 5번 → 왼쪽으로 와서 '연'의 ㅇ 속으로 쏙
     bounceTo(Bp, A);
     var inY = false;
     add(0.12, function (t) { if (!inY) { inY = true; nudge(Yn, -NUD, 0); } var q = Math.sin(Math.PI * t) * 0.2; put(A[0], A[1], 1 + q, 1 - q, 1); });
     // ③ 다시 '연'의 ㅇ에서 대포 → '상' 옆 제자리에 착지
-    cannon(A, [tx, ty], Yn, 1.2 * em);
+    var fill2 = cannon(A, [tx, ty], Yn, 1.2 * em);
     var landed = false;
-    add(0.22, function (t) { if (!landed) { landed = true; nudge(S, NUD * 2, 0); ring(tx, ty, D * 3.4, 2, 0.7, 460); } var s2 = Math.sin(Math.PI * t) * 0.26; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
+    add(0.22, function (t) { if (!landed) { landed = true; fill2(); nudge(S, NUD * 2, 0); ring(tx, ty, D * 3.4, 2, 0.7, 460); } var s2 = Math.sin(Math.PI * t) * 0.26; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
     var t0 = 0, raf = 0;
     var tick = function (now) {
       if (!t0) t0 = now; var e = (now - t0) / 1000;
