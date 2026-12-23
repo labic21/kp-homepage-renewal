@@ -221,10 +221,10 @@
     if (missing || back) {                                    // the '?' is still dotless: the dot rolls back first, then drops through the door
       var big0 = done && done.querySelector('.ct-done-dot'); if (big0) big0.style.display = 'none';
       var per0 = done && done.querySelector('h2 .ct-dot'); if (per0) per0.style.visibility = 'hidden';
-      setTimeout(function () { comeBack(function () { setTimeout(function () { doneLand(done, 350); }, 250); }); }, 900);
+      setTimeout(function () { comeBack(function () { setTimeout(function () { doneLand(done, 200); }, 150); }); }, 500);
       return;
     }
-    doneLand(done, 900);
+    doneLand(done, 450);
   };
   function doneLand(done, wait) {
     var tg = findTarget(), per = done && done.querySelector('h2 .ct-dot'), big = done && done.querySelector('.ct-done-dot');
@@ -262,14 +262,14 @@
     }
     function step(h) {
       tp += h;
-      if (phase === 'wait') { if (tp > 0.2) { phase = 'drop'; tp = 0; } }
+      if (phase === 'wait') { if (tp > 0.1) { phase = 'drop'; tp = 0; } }
       else if (phase === 'drop') {                             // 뚝
         vy += G * h; y += vy * h;
         var fl = hy - lw / 2 - R;
         if (y >= fl) { y = fl; if (vy > 120) vy = -vy * 0.3; else { vy = 0; phase = 'sit'; tp = 0; sPos = Math.abs(D.cx - hx); } }
-      } else if (phase === 'sit') { if (tp > 1.2) { phase = 'creak'; tp = 0; } }
+      } else if (phase === 'sit') { if (tp > 0.35) { phase = 'creak'; tp = 0; } }
       else if (phase === 'creak') {                            // 삐이이~ opens slowly; past ~9° the dot starts to roll down the door
-        var u = Math.min(1, tp / 1.7), jit = Math.max(0, Math.sin(tp * 24)) * 0.8 * (1 - u);
+        var u = Math.min(1, tp / 1.0), jit = Math.max(0, Math.sin(tp * 24)) * 0.8 * (1 - u);
         th = (30 * Math.pow(u, 1.3) - jit) * DEG;
         var a = G * (Math.sin(th) - 0.15) * (5 / 7);
         if (a > 0 || sV > 0) { sV = Math.max(0, sV + a * h); sPos += sV * h; }
@@ -317,7 +317,7 @@
     }
     function frame(now) {
       if (ended) return;
-      acc += Math.min(0.05, (now - last) / 1000); last = now;
+      acc += Math.min(0.05, (now - last) / 1000) * 1.35; last = now;   // 1.35배속: 접수 안내는 짧고 경쾌하게
       while (acc >= 1 / 240) { step(1 / 240); acc -= 1 / 240; }
       draw();
       if (held && doorDone) { ended = true; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1800); setTimeout(function () { L.el.style.borderTopColor = prevBorder; stage.remove(); running = false; }, 300); return; }
