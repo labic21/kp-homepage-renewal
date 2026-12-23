@@ -1,7 +1,7 @@
 /* AI 인사이트 — 실제 본문이 있는 글 (insight.js가 글 번호로 찾아 씀) */
 window.KP_INSIGHT_POSTS = {
   1: {
-    cat: '기술 인사이트',
+    cat: 'AI 트렌드',
     date: '2026.12.18',
     img: 'assets/insight_13.jpg',
     title: '특이점은 이미 왔다, 이제 고객센터에 전화를 거는 건 AI다',
