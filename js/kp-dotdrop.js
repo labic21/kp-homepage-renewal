@@ -222,7 +222,7 @@
     var stage = document.createElement('div'); stage.className = 'kpd-stage'; stage.style.height = (L.y + 40) + 'px';
     var st = document.createElement('style'); st.textContent = css +
       '.kpd-ch{position:absolute;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;line-height:1;color:#9AA3B5;opacity:0;transition:color .25s,opacity .2s}' +
-      '.kpd-ch.on{opacity:1;color:' + CYAN + ';text-shadow:0 0 12px rgba(19,181,234,.55);transition:none;animation:kpdIn .2s ease-out}@keyframes kpdIn{from{transform:translateY(5px) scale(1.25)}to{transform:none}}.kpd-ch.ok{color:' + NAVY + ';text-shadow:none}.kpd-ch.on.bye{color:' + CYAN + ';text-shadow:0 0 12px rgba(19,181,234,.55);animation:kpdOut .38s ease-in forwards}@keyframes kpdOut{0%{opacity:1;transform:none}40%{opacity:1;transform:translateY(-6px) scale(1.3)}100%{opacity:0;transform:translateY(5px) scale(.6)}}'; stage.appendChild(st);
+      '.kpd-ch.on{opacity:1;color:' + CYAN + ';text-shadow:0 0 12px rgba(19,181,234,.55);transition:none;animation:kpdIn .2s ease-out}@keyframes kpdIn{from{transform:translateY(5px) scale(1.25)}to{transform:none}}.kpd-ch.ok{color:' + NAVY + ';text-shadow:none}.kpd-ch.on.bye{color:' + CYAN + ';text-shadow:0 0 12px rgba(19,181,234,.55);animation:kpdOut .2s ease-in .12s forwards}@keyframes kpdOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(5px) scale(1.25)}}'; stage.appendChild(st);
     var chars = KEY.split('').map(function (c, i) {
       var e = document.createElement('div'); e.className = 'kpd-ch'; e.textContent = c;
       e.style.cssText = 'left:' + (x0 + i * sw) + 'px;top:' + (L.y - D.h - fs - (mob ? 4 : 7)) + 'px;width:' + sw + 'px;font-size:' + fs + 'px';
@@ -264,8 +264,8 @@
         if (!ch.at) { if (going && x >= ch.x + 2) { ch.at = t; ch.el.classList.add('on'); } return; }   // 점이 지나간 자리에 나타남
         var age = t - ch.at;
         if (age > 0.18) ch.el.classList.add('ok');
-        if (returning && !ch.off && x <= ch.x) { ch.off = t; ch.el.classList.add('bye'); }            // 되돌아오는 점이 지나가면: 다시 반짝이며 바뀌다가 톡 튀어 사라짐
-        if ((age < 0.14 || (ch.off && t - ch.off < 0.18)) && ch.c !== '-') ch.el.textContent = POOL.charAt(Math.random() * POOL.length | 0);
+        if (returning && !ch.off && x <= ch.x) { ch.off = t; ch.el.classList.add('bye'); }            // 되돌아오는 점이 지나가면: 나타날 때를 거꾸로: 반짝이며 바뀌다가 얌전히 내려앉으며 사라짐
+        if ((age < 0.14 || (ch.off && t - ch.off < 0.14)) && ch.c !== '-') ch.el.textContent = POOL.charAt(Math.random() * POOL.length | 0);
         else ch.el.textContent = ch.c;
       });
       raf = requestAnimationFrame(frame);
