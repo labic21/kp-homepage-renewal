@@ -31,10 +31,12 @@ try { const k2 = document.querySelector('.k2'), dot = document.getElementById('k
     if (!document.hidden) { const kr = k2.getBoundingClientRect(); if (kr.bottom > 0 && kr.top < window.innerHeight) {
       const P = WV.P, mob = svg.getBoundingClientRect().width < 700, ramp = Math.min(1, (now - WV.t0) / 1800), e0 = ramp * ramp * (3 - 2 * ramp);
       const since = now - WV.bT, bump = since < 0 ? 0 : Math.min(1, since / 260) * Math.exp(-Math.max(0, since - 260) / 900);
-      const A = (mob ? 9 : 5) * e0 + (mob ? 11 : 13) * bump, ph = (now / 1000) * (Math.PI * 2 / 6.5) + bump * 1.2;
+      const A = (mob ? 9 : 5) * e0 + (mob ? 17 : 22) * bump, ph = (now / 1000) * (Math.PI * 2 / 6.5) + bump * 1.2;
       let d = ''; const N = 96;
+      // 모바일: 선이 크게 꺾이는 고리 부분은 파동을 줄여 각이 생기지 않게
+      let uc = -9; if (mob) { let mx = -1e9; const ns = P.length; for (let i = 0; i <= N; i++) { const u = i / N, sg = Math.min(ns - 1, Math.floor(u * ns)), t = u * ns - sg, w = 1 - t, Q = P[sg], x = w * w * w * Q[0][0] + 3 * w * w * t * Q[1][0] + 3 * w * t * t * Q[2][0] + t * t * t * Q[3][0]; if (x > mx) { mx = x; uc = u; } } }
       for (let i = 0; i <= N; i++) { const u = i / N, v = 1 - u; const ns = P.length, sg = Math.min(ns - 1, Math.floor(u * ns)), t = u * ns - sg, w = 1 - t, Q = P[sg]; const x = w * w * w * Q[0][0] + 3 * w * w * t * Q[1][0] + 3 * w * t * t * Q[2][0] + t * t * t * Q[3][0]; const y0 = w * w * w * Q[0][1] + 3 * w * w * t * Q[1][1] + 3 * w * t * t * Q[2][1] + t * t * t * Q[3][1];
-        const env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.04)), 1.4), off = A * env * Math.sin(Math.PI * 2 * (mob ? 0.8 : 1.35) * u - ph);
+        const env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.04)), 1.4), off = A * env * (1 - 0.9 * Math.exp(-Math.pow((u - uc) / 0.16, 2))) * Math.sin(Math.PI * 2 * (mob ? 0.8 : 1.35) * u - ph);
         let nx = 0, ny = 1; if (mob) { const dx = 3 * w * w * (Q[1][0] - Q[0][0]) + 6 * w * t * (Q[2][0] - Q[1][0]) + 3 * t * t * (Q[3][0] - Q[2][0]), dy = 3 * w * w * (Q[1][1] - Q[0][1]) + 6 * w * t * (Q[2][1] - Q[1][1]) + 3 * t * t * (Q[3][1] - Q[2][1]), dl = Math.hypot(dx, dy) || 1; nx = -dy / dl; ny = dx / dl; }
         d += (i ? ' L ' : 'M ') + (x + nx * off).toFixed(1) + ' ' + (y0 + ny * off).toFixed(1); }
       wavePaths().forEach((p) => p.setAttribute('d', d)); } }
