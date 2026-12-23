@@ -216,14 +216,20 @@
     function opac() { return parseFloat(getComputedStyle(wmt).opacity) || 0; }
     function nextHop(sv) { var hs = path.hops; for (var i = 0; i < hs.length; i++) if (hs[i] > sv + 0.5) return hs[i]; return Infinity; }
     function hide() { ant.style.opacity = 0; }
+    // PC: 화면이 닫히면 그 자리에서 멈췄다가, 다시 열면 이어서 진행 (처음부터 다시 나오지 않음)
+    var offAt = 0;
+    function busy() { return state === 'wait' || state === 'walk' || state === 'finale'; }
+    function freeze() { if (!offAt) offAt = performance.now(); hide(); wasLit = false; }
+    function thaw(now) { if (!offAt) return; var d = Math.max(0, now - offAt); offAt = 0; holdUntil += d; pauseUntil += d; nextPause += d; runUntil += d; sweatAt += d; }
     function frame(now) {
       raf = requestAnimationFrame(frame);
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       var lit = PC ? (window.__kpWmOn ? 1 : 0) : Math.max(0, Math.min(1, (opac() - 0.35) / 0.5)), isLit = lit > 0.5;
-      if (state === 'finale') { finale(now, dt); return; }
+      if (PC && busy()) { if (!isLit) { freeze(); return; } thaw(now); }
+      if (state === 'finale') { wasLit = isLit; finale(now, dt); return; }
       if (PC && finDone) { hide(); return; }
       // every time the band lights up → schedule a new entrance
-      if (isLit && !wasLit) { state = 'wait'; holdUntil = now + (EGG ? 600 : HOLD); path = null; s = 0; }
+      if (isLit && !wasLit && !(PC && busy())) { state = 'wait'; holdUntil = now + (EGG ? 600 : HOLD); path = null; s = 0; }
       if (!isLit && wasLit && state !== 'idle') { state = 'idle'; }
       wasLit = isLit;
       if (state === 'idle' || state === 'done') { hide(); return; }
@@ -463,7 +469,7 @@
     wm.addEventListener('mouseleave', function () { mx = my = -1e4; });
     window.addEventListener('resize', function () { path = null; if (state === 'walk') { state = 'wait'; holdUntil = 0; } });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) startLoop(); else { stopLoop(); wasLit = false; if (state === 'finale') finishNow(); else state = 'idle'; hide(); } }); }, { threshold: 0.3 }).observe(wm);
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) startLoop(); else { stopLoop(); if (PC) { if (busy()) freeze(); } else { if (state === 'finale') finishNow(); else state = 'idle'; } wasLit = false; hide(); } }); }, { threshold: 0.3 }).observe(wm);
     } else startLoop();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { path = null; });
   }
