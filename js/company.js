@@ -51,8 +51,8 @@ try { const k2 = document.querySelector('.k2'), dot = document.getElementById('k
   const rs = k2.querySelector('.k2-rs'); let idx = 0;
   const roll = () => { if (!rs) return; idx++; rs.style.transform = 'translateY(' + (-idx * 1.02) + 'em)'; WV.bT = performance.now();
     if (idx === 3) this.k2T3 = setTimeout(() => { rs.style.transition = 'none'; rs.style.transform = 'translateY(0)'; idx = 0; void rs.offsetWidth; rs.style.transition = ''; }, 1100);
-    this.k2T2 = setTimeout(roll, 9400); };
-  const start = () => { if (reduce) { k2.classList.add('k2-lit'); return; } set(true); this.k2T1 = setTimeout(() => { k2.classList.add('k2-lit'); this.k2T4 = setTimeout(waveStart, 700); }, 2100); this.k2T2 = setTimeout(roll, 6800); };
+    this.k2T2 = setTimeout(roll, 7000); };
+  const start = () => { if (reduce) { k2.classList.add('k2-lit'); return; } set(true); this.k2T1 = setTimeout(() => { k2.classList.add('k2-lit'); this.k2T4 = setTimeout(waveStart, 700); }, 2100); this.k2T2 = setTimeout(roll, 5000); };
   const fr = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 100px Pretendard'), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
   fr.then(() => requestAnimationFrame(() => setTimeout(start, 60)));
   this.k2Rs = () => set(false); window.addEventListener('resize', this.k2Rs);
