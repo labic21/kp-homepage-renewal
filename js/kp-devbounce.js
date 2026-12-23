@@ -81,9 +81,10 @@
     var mk = document.createElement('b'); mk.style.cssText = 'position:absolute;left:30%;top:28%;width:28%;height:28%;margin:-14% 0 0 -14%;border-radius:50%;background:rgba(255,255,255,.45)';
     spin.appendChild(mk); core.style.position = 'relative'; core.appendChild(spin);
     var ang = 0, lastX = null;
-    var put = function (x, y, kx, ky, op) {
+    var put = function (x, y, kx, ky, op, dir) {   // dir 이 있으면 그 방향으로 늘림
       fly.style.transform = 'translate(' + (x - R).toFixed(2) + 'px,' + (y - R).toFixed(2) + 'px)';
-      core.style.transform = 'scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; fly.style.opacity = op;
+      var sc = 'scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')';
+      core.style.transform = dir == null ? sc : 'rotate(' + dir.toFixed(3) + 'rad) ' + sc + ' rotate(' + (-dir).toFixed(3) + 'rad)'; fly.style.opacity = op;
       if (lastX !== null) ang += (x - lastX) / R; lastX = x; spin.style.transform = 'rotate(' + ang.toFixed(3) + 'rad)';
     };
     var segs = [], T = 0, add = function (d, f) { segs.push({ a: T, d: d, f: f }); T += d; };
@@ -121,7 +122,7 @@
     var lastDrop = null, GAPD = Math.max(8, D * 1.15);
     var drop = function (x, y) {
       if (lastDrop && Math.hypot(x - lastDrop[0], y - lastDrop[1]) < GAPD) return; lastDrop = [x, y];
-      var sz = Math.max(4.4, R * 1.18), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
+      var sz = Math.max(3.6, R * 0.95), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
       document.body.appendChild(p); fx.push(p);
       if (p.animate) p.animate([{ opacity: 1 }, { opacity: 1, offset: 0.67 }, { opacity: 0 }], { duration: 3000, fill: 'forwards' }).onfinish = function () { p.remove(); }; else p.remove();
     };
@@ -146,19 +147,16 @@
       var pts = [], len = [0], pk = 0, i;
       for (i = 0; i <= N; i++) { pts.push(curve(lo, i / N)); if (i) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); if (pts[i][1] < pts[pk][1]) pk = i; }
       var L = len[N], sp = len[pk] / L, tm = [0];
-      var speed = function (f) { if (f < sp) { var u = f / sp; return 0.16 + 2.2 * (1 - u) * (1 - u); } var v = (f - sp) / Math.max(0.01, 1 - sp); return 0.16 + 3.4 * v * v; };
+      var speed = function (f) { if (f < sp) { var u = f / sp; return 0.5 + 1.4 * (1 - u) * (1 - u); } var v = (f - sp) / Math.max(0.01, 1 - sp); return 0.5 + 2.2 * v * v; };
       for (i = 1; i <= N; i++) tm.push(tm[i - 1] + (len[i] - len[i - 1]) / speed((len[i] + len[i - 1]) / 2 / L));
       var at = function (arr, v) { var k = 1; while (k < N && arr[k] < v) k++; return [k, (v - arr[k - 1]) / Math.max(1e-6, arr[k] - arr[k - 1])]; };
       var onLen = function (l) { var c = at(len, l), k = c[0]; return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * c[1], pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * c[1]]; };
-      var g = G * (opts.gk || 1), d = 2 * Math.sqrt(2 * H / g) * 1.2, HANG = 0.25, tp = d * tm[pk] / tm[N], started = false, dotAt = 0;
+      var g = G * (opts.gk || 1), d = 2 * Math.sqrt(2 * H / g) * 1.1, started = false, dotAt = 0;
       var fill = function (l) { while (dotAt <= l) { var q = onLen(dotAt); lastDrop = null; drop(q[0], q[1]); dotAt += GAPD; } };
-      add(d + HANG, function (t) { if (!started) { started = true; lastDrop = null; dotAt = 0; if (opts.start) opts.start(); }
-        var tt = t * (d + HANG), hang = tt > tp && tt < tp + HANG, run = hang ? tp : (tt >= tp + HANG ? tt - HANG : tt);
-        var c = at(tm, run / d * tm[N]), k = c[0], l = len[k - 1] + (len[k] - len[k - 1]) * c[1], xy = onLen(l);
-        var st = hang ? 1 : 1 + (opts.stretch || 0.12) * Math.min(1, Math.max(0, speed(l / L) - 0.16) / 2);
-        var bob = hang ? Math.sin((tt - tp) / HANG * Math.PI) * R * 0.45 : 0;   // 꼭대기에서 둥실
-        put(xy[0], xy[1] - bob, 1 / st, st, 1);
-        // 빨라지는 끝 구간에서도 점 간격이 일정하도록 곡선을 따라 채움
+      add(d, function (t) { if (!started) { started = true; lastDrop = null; dotAt = 0; if (opts.start) opts.start(); }
+        var c = at(tm, t * tm[N]), k = c[0], l = len[k - 1] + (len[k] - len[k - 1]) * c[1], xy = onLen(l), nx = onLen(Math.min(L, l + 3)), pv = onLen(Math.max(0, l - 3));
+        var st = 1 + (opts.stretch || 0.12) * Math.min(1, Math.max(0, speed(l / L) - 0.5) / 1.6);
+        put(xy[0], xy[1], st, 1 / st, 1, Math.atan2(nx[1] - pv[1], nx[0] - pv[0]));
         fill(l); });
       return function () { fill(L); };   // 마지막 프레임과 착지 사이에 빠진 점 채우기
     };
@@ -187,9 +185,8 @@
     var fill1 = cannon(A, Bp, Yn, 1.2 * em, function () { if (pk.parentNode) pk.remove(); put(A[0], A[1], 1, 1, 1); });
     var inS = false;
     add(0.14, function (t) { if (!inS) { inS = true; fill1(); nudge(S, NUD * 2, 0); ring(Bp[0], Bp[1], ringS * 1.9, 2, 0.7, 460); } var k = Math.max(0.01, 1 - t * t); put(Bp[0], Bp[1], k, k, 1); });
-    var wig = false;
-    add(0.42, function (t) { put(Bp[0], Bp[1], 0.01, 0.01, 0); if (!wig && t > 0.55) { wig = true; nudge(S, -NUD, 0); } });   // ㅇ 안에서 잠깐
-    add(0.3, function (t) { var u = Math.min(1, t / 0.6), k = Math.max(0.01, u + Math.sin(Math.PI * u) * 0.25); put(Bp[0], Bp[1], k, k, 1); });   // 빼꼼
+    add(0.2, function () { put(Bp[0], Bp[1], 0.01, 0.01, 0); });   // ㅇ 안에서 잠깐
+    add(0.2, function (t) { var k = Math.max(0.01, eo(t)); put(Bp[0], Bp[1], k, k, 1); });   // 빼꼼
     // ② '상'의 ㅇ에서 떨어져 바닥에 통통 5번 → 왼쪽으로 와서 '연'의 ㅇ 속으로 쏙
     bounceTo(Bp, A);
     var inY = false;
