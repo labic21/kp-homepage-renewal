@@ -116,14 +116,16 @@
     me.raf = requestAnimationFrame(keep);
   }
 
-  var seen = null;
+  var seen = null, wait = 0;
   function check() {
     var td = document.querySelector(EMPTY);
     if (td && td !== seen) {
       seen = td;
       if (reduce) return;
       td.classList.add('kpe-wait');
-      setTimeout(function () { if (td.isConnected) start(td); }, 380);
+      var t = document.querySelector(TITLE), r = t && t.getBoundingClientRect();
+      var glow = r && r.width && r.bottom > 0 ? 1350 : 380;   // 타이틀 점이 보이면 제자리에서 켜지고 물결(kp-dotlight)이 끝난 뒤 튕겨 나감
+      clearTimeout(wait); wait = setTimeout(function () { if (td.isConnected) start(td); }, glow);
     } else if (!td) { seen = null; if (run) abort(); }
   }
   new MutationObserver(check).observe(document.documentElement, { childList: true, subtree: true });
