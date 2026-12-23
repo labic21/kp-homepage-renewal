@@ -118,12 +118,12 @@
     var ringS = Math.max(hc.ow, hs.ow);
     var arcPt = function (P, Q, hgt, u) { var x = P[0] + (Q[0] - P[0]) * u, y = P[1] + (Q[1] - P[1]) * u - 4 * hgt * u * (1 - u); return [x, y]; };
     // 궤적 점선: 지나간 자리에 작은 점을 남기고, 잠시 뒤 스르륵 사라짐 (최근 궤적만 보임)
-    var lastDrop = null, GAPD = Math.max(5, D * 0.75);
+    var lastDrop = null, GAPD = Math.max(8, D * 1.15);
     var drop = function (x, y) {
       if (lastDrop && Math.hypot(x - lastDrop[0], y - lastDrop[1]) < GAPD) return; lastDrop = [x, y];
-      var sz = Math.max(2.6, R * 0.6), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
+      var sz = Math.max(5, R * 1.4), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
       document.body.appendChild(p); fx.push(p);
-      if (p.animate) p.animate([{ opacity: 0.9 }, { opacity: 0.9, offset: 0.55 }, { opacity: 0 }], { duration: 1500, fill: 'forwards' }).onfinish = function () { p.remove(); }; else p.remove();
+      if (p.animate) p.animate([{ opacity: 1 }, { opacity: 1, offset: 0.67 }, { opacity: 0 }], { duration: 3000, fill: 'forwards' }).onfinish = function () { p.remove(); }; else p.remove();
     };
     // 포물선 한 구간: P → Q, 더 높은 쪽보다 h만큼 위가 꼭짓점. 중력 G로 시간 계산 (포트폴리오·인사이트와 같은 물리)
     //  hit: 출발하는 순간 바닥에 닿아 찌그러졌다 펴짐 · 그 뒤엔 속도에 따라 위아래로 살짝 늘어남 · trail: 궤적 점선(대포 때만)
