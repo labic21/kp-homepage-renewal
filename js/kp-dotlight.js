@@ -22,7 +22,8 @@
   var done = false;
   function light(mode) {
     if (done) return; var d = document.querySelector(SEL); if (!d) return;
-    done = true; d.classList.add('kpl-on'); if (mode === 'glow' || mode === 'noring') d.classList.add('kpl-nopop'); if (mode === 'noring') d.classList.add('kpl-noring'); root.classList.remove('kpl-wait');
+    done = true; if (/[?&]end=1/.test(location.search)) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1200);   // 발표용: 제목 점 모션 끝 알림
+    d.classList.add('kpl-on'); if (mode === 'glow' || mode === 'noring') d.classList.add('kpl-nopop'); if (mode === 'noring') d.classList.add('kpl-noring'); root.classList.remove('kpl-wait');
     setTimeout(function () { d.classList.remove('kpl-on', 'kpl-noring'); d.classList.add('kpl-pulse'); }, 1000);   // then keeps pulsing like the main copy's dot (fPulse 2.8s)
   }
   var HOLD = !!(window.__kpDevBounce || window.__kpTitleFx);   // kp-devbounce · kp-titlefx가 등장 모션 끝난 뒤 직접 켬
