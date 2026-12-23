@@ -221,10 +221,39 @@
     function busy() { return state === 'wait' || state === 'walk' || state === 'finale'; }
     function freeze() { if (!offAt) offAt = performance.now(); hide(); wasLit = false; }
     function thaw(now) { if (!offAt) return; var d = Math.max(0, now - offAt); offAt = 0; holdUntil += d; pauseUntil += d; nextPause += d; runUntil += d; sweatAt += d; }
+    // PC: 다른 메뉴에 다녀와도 이어지게 진행 지점을 저장 (새로고침하면 처음부터)
+    var SK = 'kpant:pc', saved = null, restoreAt = 0, finT = 0, ff = false;
+    if (PC && !EGG) {
+      try {
+        var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (nv && nv.type === 'reload') sessionStorage.removeItem(SK); else saved = JSON.parse(sessionStorage.getItem(SK) || 'null');
+      } catch (e) {}
+      window.addEventListener('pagehide', function () {
+        if (saved) return;   // 아직 이어보기 전이면 이전 기록을 그대로 둠
+        var d = finDone ? { st: 'done' } : state === 'finale' ? { st: 'finale', t: finT } : state === 'walk' && total ? { st: 'walk', f: s / total } : null;
+        if (d) try { sessionStorage.setItem(SK, JSON.stringify(d)); } catch (e) {}
+      });
+    }
+    function restore(now) {
+      if (!build()) return;
+      if (saved.st === 'done') { settle(); state = 'done'; finDone = true; }
+      else if (saved.st === 'finale') {                          // 지난 장면까지 빠르게 되감기 (효과는 생략)
+        state = 'finale'; fin = null; finT = 0; ff = true;
+        for (var n = Math.min(3000, Math.floor(saved.t * 30)); n > 0 && state === 'finale'; n--) finale(now, 1 / 30);
+        ff = false;
+      } else { state = 'walk'; s = saved.f * total; nextPause = now + 4000; jumpWait = -1; landed = !!(path.landAt && s >= path.landAt); }
+      wasLit = true; saved = null;
+    }
     function frame(now) {
       raf = requestAnimationFrame(frame);
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       var lit = PC ? (window.__kpWmOn ? 1 : 0) : Math.max(0, Math.min(1, (opac() - 0.35) / 0.5)), isLit = lit > 0.5;
+      if (saved) {
+        if (!isLit) { restoreAt = 0; hide(); return; }
+        if (!restoreAt) restoreAt = now + 800;
+        if (now >= restoreAt) restore(now);
+        return;
+      }
       if (PC && busy()) { if (!isLit) { freeze(); return; } thaw(now); }
       if (state === 'finale') { wasLit = isLit; finale(now, dt); return; }
       if (PC && finDone) { hide(); return; }
@@ -256,7 +285,7 @@
       ant.className = 'kp-ant ' + cls;
       ant.style.opacity = String(lit * cur.al);
       ant.style.transform = 'translate(' + (cur.x - 13).toFixed(1) + 'px,' + (cur.y - 12).toFixed(1) + 'px) rotate(' + cur.a.toFixed(3) + 'rad) scale(' + scale + ',' + (scale * cur.side) + ')';
-      if (s >= total) { hide(); if (path.mobile) { state = 'wait'; holdUntil = now + 10000; s = 0; if (EGG && !window.__kpEggEnd) { window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 800); } } else { state = 'finale'; fin = null; } }
+      if (s >= total) { hide(); if (path.mobile) { state = 'wait'; holdUntil = now + 10000; s = 0; if (EGG && !window.__kpEggEnd) { window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 800); } } else { state = 'finale'; fin = null; finT = 0; } }
     }
     // ---------- PC 피날레 ----------
     // 퇴장한 개미가 큰 시안닷을 낑낑 뒷걸음으로 끌고 나와 '트' 위에 놓고 → 한숨 돌리고 → 톡: 간판처럼 트→날 흰색 점등
@@ -273,12 +302,12 @@
       var l = document.createElement('span'); l.className = 'kp-kk'; l.textContent = txt; l.style.left = x + 'px'; l.style.top = y + 'px'; wm.appendChild(l);
       if (l.animate) l.animate([{ opacity: 0, transform: 'translate(-50%,0) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-8px) scale(1)', offset: 0.25 }, { opacity: 0, transform: 'translate(-50%,-22px) scale(1)' }], { duration: 900, easing: 'ease-out' }).onfinish = function () { l.remove(); }; else l.remove();
     }
-    function sweat(x, y) {                                      // a drop flicked off the forehead
+    function sweat(x, y) { if (ff) return;                                      // a drop flicked off the forehead
       var d = document.createElement('i'); d.className = 'kp-sw'; d.style.left = x + 'px'; d.style.top = y + 'px'; wm.appendChild(d);
       var vx = -10 - Math.random() * 8;
       if (d.animate) d.animate([{ opacity: 1, transform: 'translate(0,0)' }, { opacity: 1, transform: 'translate(' + vx * 0.6 + 'px,-9px)', offset: 0.35 }, { opacity: 0, transform: 'translate(' + vx + 'px,6px)' }], { duration: 650, easing: 'ease-in' }).onfinish = function () { d.remove(); }; else d.remove();
     }
-    function ring(x, y, D, col) {
+    function ring(x, y, D, col) { if (ff) return;
       var r = document.createElement('div'); r.className = 'kp-br'; r.style.width = r.style.height = D + 'px'; if (col) r.style.borderColor = col; wm.appendChild(r);
       var tr = 'translate(' + (x - D / 2).toFixed(1) + 'px,' + (y - D / 2).toFixed(1) + 'px) ';
       if (r.animate) r.animate([{ opacity: 0.9, transform: tr + 'scale(1)' }, { opacity: 0, transform: tr + 'scale(3.2)' }], { duration: 850, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = function () { r.remove(); }; else r.remove();
@@ -320,18 +349,18 @@
       var r = wm.getBoundingClientRect(); confetti(r.left + fin.dx, r.top + fin.P.floor - fin.P.D);
       setTimeout(function () { if (fin && bd) { ring(fin.dx, fin.P.y, fin.P.D, C_); kick(0.1); } }, back + n * 120 + 500);
     }
-    function puff(x, y, dir) {                                  // dust kicked up by scrabbling feet
+    function puff(x, y, dir) { if (ff) return;                                  // dust kicked up by scrabbling feet
       var d = document.createElement('i'); d.className = 'kp-du'; d.style.left = x + 'px'; d.style.top = y + 'px'; wm.appendChild(d);
       var vx = dir * (6 + Math.random() * 8), vy = -(3 + Math.random() * 5), s = 0.6 + Math.random() * 0.6;
       if (d.animate) d.animate([{ opacity: 0.7, transform: 'translate(0,0) scale(' + s + ')' }, { opacity: 0, transform: 'translate(' + vx + 'px,' + vy + 'px) scale(' + (s * 2.2) + ')' }], { duration: 520 + Math.random() * 200, easing: 'ease-out' }).onfinish = function () { d.remove(); }; else d.remove();
     }
-    function spark(x, y, col, n, len, dir) {                         // little rays at the point of contact
+    function spark(x, y, col, n, len, dir) { if (ff) return;                         // little rays at the point of contact
       for (var i = 0; i < n; i++) { var a = ((dir == null ? -90 : dir) - 65 + 130 * (i / (n - 1))) * Math.PI / 180, l = document.createElement('i'); l.className = 'kp-sp'; l.style.background = col; l.style.left = x + 'px'; l.style.top = y + 'px'; wm.appendChild(l);
         var deg = a * 180 / Math.PI, tr = 'rotate(' + deg + 'deg) ';
         if (l.animate) l.animate([{ opacity: 1, transform: tr + 'translateX(3px) scaleX(.2)' }, { opacity: 1, transform: tr + 'translateX(' + (len * 0.6) + 'px) scaleX(1)', offset: 0.45 }, { opacity: 0, transform: tr + 'translateX(' + len + 'px) scaleX(.3)' }], { duration: 420, easing: 'ease-out' }).onfinish = (function (el) { return function () { el.remove(); }; })(l); else l.remove(); }
     }
     function kick(a) { if (fin) { fin.sqA = a; fin.sqT = 0; } }  // the dot wobbles like jelly
-    function confetti(cx, cy) {                                 // same confetti as the careers game
+    function confetti(cx, cy) { if (ff) return;                                 // same confetti as the careers game
       var cv = document.createElement('canvas'); cv.className = 'kp-cf'; var dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.appendChild(cv); var c = cv.getContext('2d'); c.scale(dpr, dpr);
       var COL = ['#13B5EA', '#13B5EA', '#FFFFFF', '#8AD8F5', '#C5CAD3'], Pp = [];
@@ -358,6 +387,7 @@
     window.addEventListener('resize', function () { if (finDone && bd) setTimeout(function () { path = null; build(); placeDot(); }, 60); });
     function finishNow() { settle(); state = 'done'; finDone = true; fin = null; hide(); }
     function finale(now, dt) {
+      finT += dt;
       if (!fin) {
         var P = spot(), SC = scale, start = P.vw + P.R + 6, L = start - P.x;
         bd = document.createElement('div'); bd.className = 'kp-bd'; bd.innerHTML = '<i></i>'; bd.style.width = bd.style.height = P.D + 'px'; bd.style.opacity = 0; bd.style.transformOrigin = '50% 100%'; wm.appendChild(bd);
