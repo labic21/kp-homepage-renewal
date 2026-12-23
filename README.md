@@ -15,7 +15,7 @@ kp-site/
 ├─ index.html        메인 (스크롤 스토리 인트로 4꼭지 + 서비스·포트폴리오·클로징)
 ├─ developer.html    개발자센터 (KnowledgeTalk 4.0 단일)
 ├─ insight.html      AI 인사이트 (글 데이터: js/insight-posts.js)
-├─ portfolio.html    포트폴리오 (상세: portfolio.html#p1 ~ #p6)
+├─ portfolio.html    포트폴리오 (상세: portfolio.html#p01 ~ #p06)
 ├─ company.html      회사소개
 ├─ contact.html      프로젝트 문의 (contact.html?type=license → 라이선스 발급 신청 모드)
 ├─ privacy.html      개인정보처리방침
@@ -40,6 +40,7 @@ kp-site/
 | 6 | 404/게임 | `404.html`은 숨은 게임 화면으로 씀 | 운영에서 `game.html` 등으로 이름을 바꾸면 `kp-game.js` 태그의 `data-game` 값만 맞추면 됨. 서버 404를 따로 둘지는 결정 필요 |
 | 7 | 메타 | — | `og:image`를 절대 URL로 바꾸고, canonical, sitemap.xml, robots.txt 추가 |
 | 8 | 실기기 QA | — | iOS Safari, 삼성 인터넷, 안드로이드 크롬에서 확인. 특히 인트로 영상, 숨은 게임, 제목 모션 |
+| 9 | 포트폴리오 상세 정보 | `수행 범위`, `제공 환경` 값이 `—`로 비어 있음 | `js/portfolio.js`의 `INFO`(6번째 프로젝트는 바로 아래 기본 목록)에 프로젝트별 값 입력 |
 
 ### 개인정보처리방침
 - 보호책임자는 이철원 이사(연구소장 / 개발총괄이사(CTO))로 넣었습니다. 연락처는 070-4325-4033, 이메일은 maverick@knowledgepoint.co.kr입니다.
