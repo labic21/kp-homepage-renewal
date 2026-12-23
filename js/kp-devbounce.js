@@ -200,7 +200,8 @@
     // ③ 다시 '연'의 ㅇ에서 대포 → '상' 옆 제자리에 착지
     var fill2 = cannon(A, [tx, ty], Yn, 1.2 * em);
     var landed = false;
-    add(0.22, function (t) { if (!landed) { landed = true; fill2(); nudge(S, NUD * 2, 0); landRing = true; ring(tx, ty, D * 3.2, 1.5, 0.9, 700); } var s2 = Math.sin(Math.PI * t) * 0.26; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
+    add(0.22, function (t) { if (!landed) { landed = true; fill2(); nudge(S, NUD * 2, 0); landRing = true; var rg = document.createElement('div'); rg.className = 'kpb-land'; rg.style.cssText = 'position:absolute;left:' + (tx - D / 2) + 'px;top:' + (ty - D / 2) + 'px;width:' + D + 'px;height:' + D + 'px;box-sizing:border-box;border-radius:50%;border:1.5px solid #13B5EA;z-index:39;pointer-events:none;opacity:0'; document.body.appendChild(rg); fx.push(rg);   // 인사이트와 똑같은 물결
+          if (rg.animate) rg.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(3.2)' }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = function () { rg.remove(); }; else rg.remove(); } var s2 = Math.sin(Math.PI * t) * 0.26; put(tx, ty, 1 + s2, 1 - s2, 1); mk.style.opacity = (1 - t).toFixed(2); });   // 흰 점은 스르륵 사라짐(제자리 점과 같아짐)
     var t0 = 0, raf = 0;
     var tick = function (now) {
       if (!t0) t0 = now; var e = (now - t0) / 1000;
