@@ -222,7 +222,7 @@
     var stage = document.createElement('div'); stage.className = 'kpd-stage'; stage.style.height = (L.y + 40) + 'px';
     var st = document.createElement('style'); st.textContent = css +
       '.kpd-ch{position:absolute;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;line-height:1;color:#9AA3B5;opacity:0;transition:color .25s,opacity .2s}' +
-      '.kpd-ch.on{opacity:1;color:' + CYAN + ';text-shadow:0 0 12px rgba(19,181,234,.55);transition:none}.kpd-ch.ok{color:' + NAVY + ';text-shadow:none}.kpd-ch.bye{opacity:0!important;transition:opacity .18s}'; stage.appendChild(st);
+      '.kpd-ch.on{opacity:1;color:' + CYAN + ';text-shadow:0 0 12px rgba(19,181,234,.55);transition:none;animation:kpdIn .2s ease-out}@keyframes kpdIn{from{transform:translateY(5px) scale(1.25)}to{transform:none}}.kpd-ch.ok{color:' + NAVY + ';text-shadow:none}.kpd-ch.bye{opacity:0!important;transition:opacity .18s}'; stage.appendChild(st);
     var chars = KEY.split('').map(function (c, i) {
       var e = document.createElement('div'); e.className = 'kpd-ch'; e.textContent = c;
       e.style.cssText = 'left:' + (x0 + i * sw) + 'px;top:' + (L.y - D.h - fs - (mob ? 4 : 7)) + 'px;width:' + sw + 'px;font-size:' + fs + 'px';
@@ -233,7 +233,7 @@
     var hl = document.createElement('i'); hl.style.cssText = 'position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 14%,transparent 16%)'; dot.appendChild(hl);
     stage.appendChild(dot); stage.appendChild(ring); document.body.appendChild(stage);
     hideOrig(tg, true, D.split);
-    var ex = Math.min(L.x1 - R, x0 + KEY.length * sw + R), FALL = 0.46, B1 = 0.26, B2 = 0.16, GO = 1.0, WAIT = 0.55, RET = 0.75, UP = 0.46, t0 = 0, raf = 0, ended = false, px = null, roll = 0;
+    var ex = Math.min(L.x1 - R, x0 + KEY.length * sw + R), FALL = 0.46, B1 = 0.26, B2 = 0.16, GO = 1.45, WAIT = 0.5, RET = 1.15, UP = 0.46, t0 = 0, raf = 0, ended = false, px = null, roll = 0;
     var mix = function (a, b, u) { return a + (b - a) * u; };
     function put(x, y, kx, ky) { dot.style.transformOrigin = '50% 100%'; dot.style.transform = 'translate(' + (x - D.w / 2).toFixed(2) + 'px,' + (y - D.h / 2).toFixed(2) + 'px) scale(' + kx.toFixed(3) + ',' + ky.toFixed(3) + ')'; }
     function hop(x0, y0, x1, y1, u, lift) { var st2 = Math.sin(Math.PI * u) * 0.14; put(mix(x0, x1, u), mix(y0, y1, u) - 4 * lift * u * (1 - u), 1 - st2, 1 + st2); }
@@ -254,14 +254,14 @@
       if (t < T1) { var u = t / T1; x = mix(D.cx, a1, u); hop(D.cx, D.cy, a1, floor, u * u * 0.35 + u * 0.65, mob ? 12 : 24); }
       else if (t < T2) { var v = (t - T1) / B1; x = mix(a1, a2, v); if (t - T1 < 0.05) squash(a1, t - T1); else hop(a1, floor, a2, floor, v, mob ? 9 : 16); }
       else if (t < T3) { var w = (t - T2) / B2; x = mix(a2, a3, w); if (t - T2 < 0.04) squash(a2, t - T2); else hop(a2, floor, a3, floor, w, mob ? 3 : 6); }
-      else if (t < T4) { x = mix(a3, ex, io((t - T3) / GO)); squash(x, t - T3); going = true; onFloor = true; }
+      else if (t < T4) { var g = (t - T3) / GO; x = mix(a3, ex, g * 0.75 + io(g) * 0.25); squash(x, t - T3); going = true; onFloor = true; }
       else if (t < T5) { x = ex; put(x, floor, 1, 1); going = true; onFloor = true; }
-      else if (t < T6) { var r = (t - T5) / RET; x = mix(ex, back, r * r); put(x, floor, 1, 1); returning = onFloor = true; }   // 점점 빨라지며 되돌아와 코드를 지움
+      else if (t < T6) { var r = (t - T5) / RET; x = mix(ex, back, r * 0.65 + r * r * 0.35); put(x, floor, 1, 1); returning = onFloor = true; }   // 점점 빨라지며 되돌아와 코드를 지움
       else if (t < T7) { var z = (t - T6) / UP; x = mix(back, D.cx, z); returning = true; hop(back, floor, D.cx, D.cy, z, mob ? 26 : 46); }   // 그 힘으로 튕겨 올라감
       else { finish(false); return; }
       if (px !== null && onFloor) roll += (x - px) / R; px = x; hl.style.opacity = onFloor ? 0.5 : 0; hl.style.transform = 'rotate(' + roll.toFixed(3) + 'rad)';
       chars.forEach(function (ch) {
-        if (!ch.at) { if (going && x <= ch.x) { ch.at = t; ch.el.classList.add('on'); } return; }   // 점이 지나간 자리에 나타남
+        if (!ch.at) { if (going && x >= ch.x + 2) { ch.at = t; ch.el.classList.add('on'); } return; }   // 점이 지나간 자리에 나타남
         var age = t - ch.at;
         if (age > 0.18) ch.el.classList.add('ok');
         if (returning && x <= ch.x) ch.el.classList.add('bye');                                       // 되돌아오는 점이 지나가면 지워짐
