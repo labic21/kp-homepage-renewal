@@ -122,7 +122,7 @@
     var lastDrop = null, GAPD = Math.max(8, D * 1.15);
     var drop = function (x, y) {
       if (lastDrop && Math.hypot(x - lastDrop[0], y - lastDrop[1]) < GAPD) return; lastDrop = [x, y];
-      var sz = Math.max(3.6, R * 0.95), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
+      var sz = Math.max(3, R * 0.8), p = document.createElement('div'); p.style.cssText = 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#13B5EA;z-index:39;pointer-events:none';
       document.body.appendChild(p); fx.push(p);
       if (p.animate) p.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 1700, fill: 'forwards' }).onfinish = function () { p.remove(); }; else p.remove();
     };
@@ -135,6 +135,7 @@
         var tt = t * d, x = P[0] + (Q[0] - P[0]) * t, y = P[1] - v0 * tt + 0.5 * g * tt * tt, kx, ky;
         if (opts.hit && tt < 0.08) { var sq = (1 - tt / 0.08) * (opts.hit); kx = 1 + sq; ky = 1 - sq; }
         else { var v = Math.abs(-v0 + g * tt) / (g * 0.35), st = 1 + (opts.stretch || 0.12) * Math.min(1, v); kx = 1 / st; ky = st; }
+        if (opts.grow && tt < 0.16) { var gr = 0.35 + 0.65 * (tt / 0.16); kx *= gr; ky *= gr; }
         put(x, y, kx, ky, 1); if (opts.trail) drop(x, y); });
     };
     // 늦게 꺾이는 포물선(대포 전용): 길고 완만하게 뻗어 70% 지점에서 정점 → 살짝 뜸 → 가파르게 내리꽂음
@@ -162,9 +163,9 @@
     };
     var floorY = floorEl.getBoundingClientRect().top + window.scrollY - R;
     // 떨어져서 바닥에 통통 5번 → 마지막에 점프해 목표(Q)로. 튈수록 낮아짐
-    var bounceTo = function (P, Q, first) {
-      var dX = Q[0] - P[0], fr = [0.08, 0.3, 0.48, 0.62, 0.74], hh = [0.62, 0.42, 0.28, 0.18], C = fr.map(function (f) { return [P[0] + dX * f, floorY]; });
-      para(P, C[0], 0.22 * em, { start: first });
+    var bounceTo = function (P, Q, first, spit) {
+      var dX = Q[0] - P[0], fr = [spit ? 0.16 : 0.08, 0.3, 0.48, 0.62, 0.74], hh = [0.62, 0.42, 0.28, 0.18], C = fr.map(function (f) { return [P[0] + dX * f, floorY]; });
+      para(P, C[0], (spit ? 0.42 : 0.22) * em, { start: first, grow: spit });
       for (var i = 0; i < 4; i++) para(C[i], C[i + 1], hh[i] * em, { hit: 0.3 - i * 0.04 });
       para(C[4], Q, 0.34 * em, { hit: 0.22 });
     };
@@ -188,10 +189,12 @@
     add(0.3, function (t) { var up = 4 * t * (1 - t), v = Math.abs(1 - 2 * t) * 0.12; put(Bp[0], Bp[1] - up * R * 3.2, 1 - v, 1 + v, 1); });
     var sunk = false;
     add(0.14, function (t) { if (!sunk) { sunk = true; nudge(S, NUD, 0); } var k = Math.max(0.01, 1 - t * t); put(Bp[0], Bp[1] + t * R * 0.5, k, k, 1); });
-    add(0.2, function () { put(Bp[0], Bp[1], 0.01, 0.01, 0); });   // ㅇ 안에서 잠깐
-    add(0.2, function (t) { var k = Math.max(0.01, eo(t)); put(Bp[0], Bp[1], k, k, 1); });   // 빼꼼
-    // ② '상'의 ㅇ에서 떨어져 바닥에 통통 5번 → 왼쪽으로 와서 '연'의 ㅇ 속으로 쏙
-    bounceTo(Bp, A);
+    var squeeze = function (frames, ms) { if (S.animate) S.animate(frames.map(function (v) { return { transform: 'scale(' + v[0] + ',' + v[1] + ')', transformOrigin: '50% 80%' }; }), { duration: ms, easing: 'ease-in-out' }); };
+    add(0.42, function () { put(Bp[0], Bp[1], 0.01, 0.01, 0); });   // ㅇ 안에서 잠깐 멈칫
+    var puff = false;
+    add(0.24, function () { if (!puff) { puff = true; squeeze([[1, 1], [1.07, 0.9], [1.09, 0.88]], 240); } put(Bp[0], Bp[1], 0.01, 0.01, 0); });   // 오므리며 머금기
+    // ② '상'이 살짝 뱉어냄 → 바닥에 통통 5번 → 왼쪽으로 와서 '연'의 ㅇ 속으로 쏙
+    bounceTo(Bp, A, function () { squeeze([[1.09, 0.88], [0.94, 1.09], [1.02, 0.98], [1, 1]], 320); ring(Bp[0], Bp[1], ringS * 1.4, 1.5, 0.5, 340); }, true);
     var inY = false;
     add(0.12, function (t) { if (!inY) { inY = true; nudge(Yn, -NUD, 0); } var q = Math.sin(Math.PI * t) * 0.2; put(A[0], A[1], 1 + q, 1 - q, 1); });
     // ③ 다시 '연'의 ㅇ에서 대포 → '상' 옆 제자리에 착지
