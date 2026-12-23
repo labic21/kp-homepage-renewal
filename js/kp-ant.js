@@ -219,10 +219,12 @@
     // PC: 화면이 닫히면 그 자리에서 멈췄다가, 다시 열면 이어서 진행 (처음부터 다시 나오지 않음)
     var offAt = 0;
     function busy() { return state === 'wait' || state === 'walk' || state === 'finale'; }
-    function freeze() { if (!offAt) offAt = performance.now(); hide(); wasLit = false; }
+    function freeze() {   // 개미는 숨기지 않고 그 자리에 선 자세로 둠 → 화면을 열면 보이는 상태에서 이어짐
+      if (!offAt) { offAt = performance.now(); ant.className = 'kp-ant sniff' + (state === 'finale' ? ' push' : ''); }
+      litAt = 0; wasLit = false; }
     function thaw(now) { if (!offAt) return; var d = Math.max(0, now - offAt); offAt = 0; holdUntil += d; pauseUntil += d; nextPause += d; runUntil += d; sweatAt += d; }
     // PC: 다른 메뉴에 다녀와도 이어지게 진행 지점을 저장 (새로고침하면 처음부터)
-    var SK = 'kpant:pc', saved = null, restoreAt = 0, finT = 0, ff = false;
+    var SK = 'kpant:pc', saved = null, litAt = 0, finT = 0, ff = false;
     if (PC && !EGG) {
       try {
         var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -241,20 +243,22 @@
         state = 'finale'; fin = null; finT = 0; ff = true;
         for (var n = Math.min(3000, Math.floor(saved.t * 30)); n > 0 && state === 'finale'; n--) finale(now, 1 / 30);
         ff = false;
-      } else { state = 'walk'; s = saved.f * total; nextPause = now + 4000; jumpWait = -1; landed = !!(path.landAt && s >= path.landAt); }
-      wasLit = true; saved = null;
+      } else {
+        state = 'walk'; s = saved.f * total; nextPause = now + 4000; jumpWait = -1; landed = !!(path.landAt && s >= path.landAt);
+        var c = at(s); ant.style.opacity = String(c.al); ant.style.transform = 'translate(' + (c.x - 13).toFixed(1) + 'px,' + (c.y - 12).toFixed(1) + 'px) rotate(' + c.a.toFixed(3) + 'rad) scale(' + scale + ',' + (scale * c.side) + ')';
+      }
+      saved = null; if (busy()) freeze();
     }
     function frame(now) {
       raf = requestAnimationFrame(frame);
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       var lit = PC ? (window.__kpWmOn ? 1 : 0) : Math.max(0, Math.min(1, (opac() - 0.35) / 0.5)), isLit = lit > 0.5;
-      if (saved) {
-        if (!isLit) { restoreAt = 0; hide(); return; }
-        if (!restoreAt) restoreAt = now + 800;
-        if (now >= restoreAt) restore(now);
-        return;
+      if (saved) { restore(now); return; }
+      if (PC && busy()) {
+        if (!isLit) { freeze(); return; }
+        if (offAt) { if (!litAt) litAt = now; if (now - litAt < 600) return; }   // 화면이 다 열리고 잠깐 뒤에 움직임 시작
+        thaw(now);
       }
-      if (PC && busy()) { if (!isLit) { freeze(); return; } thaw(now); }
       if (state === 'finale') { wasLit = isLit; finale(now, dt); return; }
       if (PC && finDone) { hide(); return; }
       // every time the band lights up → schedule a new entrance
@@ -499,9 +503,12 @@
     wm.addEventListener('mouseleave', function () { mx = my = -1e4; });
     window.addEventListener('resize', function () { path = null; if (state === 'walk') { state = 'wait'; holdUntil = 0; } });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) startLoop(); else { stopLoop(); if (PC) { if (busy()) freeze(); } else { if (state === 'finale') finishNow(); else state = 'idle'; } wasLit = false; hide(); } }); }, { threshold: 0.3 }).observe(wm);
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) startLoop(); else { stopLoop(); if (PC) { if (busy()) freeze(); } else { if (state === 'finale') finishNow(); else state = 'idle'; } wasLit = false; if (!PC) hide(); } }); }, { threshold: 0.3 }).observe(wm);
     } else startLoop();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { path = null; });
+    // 저장된 장면은 화면을 열기 전에 미리 그려 둠
+    var early = function () { setTimeout(function () { if (saved) restore(performance.now()); }, 150); };
+    if (saved) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(early); else early(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   if (EGG) setTimeout(function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); }, 900);   // 시연: PC·모바일 모두 맨 아래 워드마크로
