@@ -38,7 +38,7 @@
     '.kp-sp{position:absolute;z-index:4;width:7px;height:2px;margin-top:-1px;border-radius:1px;transform-origin:0 50%;pointer-events:none}' +
     '.kp-cf{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60}' +
     '.kp-ant.push .ant-dot{display:none}' +
-'@media (max-width:640px){.kp-ant{color:#2A3140}}';
+'@media (max-width:640px){.kp-ant{color:#2A3140}}@media (min-width:641px){.kp-ant{color:#8C95A8}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var SVG = '<svg width="26" height="16" viewBox="-13 -12 26 16">' +
@@ -75,7 +75,8 @@
 
     var path = null, total = 0, s = 0, scale = 1, raf = 0, last = 0;
     var G = null, fin = null, finDone = false, bd = null;
-    var wasNear = false, sweatAt = 0;
+    var wasNear = false, sweatAt = 0, strolls = 0;
+    function postEnd(ms) { if (window.__kpEggEnd) return; window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, ms); }   // 발표용: 모션 끝 알림
     var landed = false, state = 'idle', holdUntil = 0, pauseUntil = 0, nextPause = 0, runUntil = 0, wasLit = false, mx = -1e4, my = -1e4, jumpWait = -1;
 
     function build() {
@@ -264,13 +265,15 @@
         thaw(now);
       }
       if (state === 'finale') { wasLit = isLit; finale(now, dt); return; }
-      if (PC && finDone) { hide(); return; }
+      if (PC && finDone && state !== 'wait' && state !== 'walk') {   // 마무리(구슬·빛) 뒤: 잠시 있다가 왼쪽에서 산책
+        hide(); if (!isLit) return; state = 'wait'; holdUntil = now + (strolls ? 15000 : 6000); path = null; s = 0; return;
+      }
       // every time the band lights up → schedule a new entrance
-      if (isLit && !wasLit && !(PC && busy())) { state = 'wait'; holdUntil = now + (EGG ? 600 : HOLD); path = null; s = 0; }
+      if (isLit && !wasLit && !(PC && (busy() || finDone))) { state = 'wait'; holdUntil = now + (EGG ? 600 : HOLD); path = null; s = 0; }
       if (!isLit && wasLit && state !== 'idle') { state = 'idle'; }
       wasLit = isLit;
       if (state === 'idle' || state === 'done') { hide(); return; }
-      if (state === 'wait') { hide(); if (now < holdUntil) return; if (!path && !build()) return; state = 'walk'; s = 0; nextPause = now + 4000 + Math.random() * 2500; jumpWait = -1; landed = false; }
+      if (state === 'wait') { hide(); if (now < holdUntil) return; if (!path && !build()) return; if (PC && !finDone) { state = 'finale'; fin = null; finT = 0; return; } state = 'walk'; s = 0; ant.style.zIndex = 4; nextPause = now + 4000 + Math.random() * 2500; jumpWait = -1; landed = false; }
       if (path.skip && s > path.skip[0] && s < path.skip[1]) s = path.skip[1];
       var cur = at(s), cls = 'walk', v = WALK * scale;
       var near = !path.mobile && Math.hypot(mx - cur.x, my - (cur.y - 6)) < 90 * scale;
@@ -293,7 +296,7 @@
       ant.className = 'kp-ant ' + cls;
       ant.style.opacity = String(lit * cur.al);
       ant.style.transform = 'translate(' + (cur.x - 13).toFixed(1) + 'px,' + (cur.y - 12).toFixed(1) + 'px) rotate(' + cur.a.toFixed(3) + 'rad) scale(' + scale + ',' + (scale * cur.side) + ')';
-      if (s >= total) { hide(); if (path.mobile) { state = 'wait'; holdUntil = now + 10000; s = 0; if (EGG && !window.__kpEggEnd) { window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 800); } } else { state = 'finale'; fin = null; finT = 0; } }
+      if (s >= total) { hide(); if (path.mobile) { state = 'wait'; holdUntil = now + 10000; s = 0; if (EGG && !window.__kpEggEnd) { window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 800); } } else { state = 'done'; strolls++; } }
     }
     // ---------- PC 피날레 ----------
     // 퇴장한 개미가 큰 시안닷을 낑낑 뒷걸음으로 끌고 나와 '트' 위에 놓고 → 한숨 돌리고 → 톡: 간판처럼 트→날 흰색 점등
@@ -389,7 +392,7 @@
       M.mb.style.opacity = M.floor.style.opacity = E(k).toFixed(3); if (bd) bd.firstChild.style.opacity = (1 - E(k)).toFixed(3);
     }
     function settle(instant) {
-      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, PC ? 7000 : 1500);   // 발표용: 모션 끝 알림 (PC는 빛이 한 번 훑은 뒤)
+      if (EGG) postEnd(PC ? 14000 : 1500);   // 발표용: 모션 끝 알림 (PC는 산책 나오는 모습까지 보인 뒤)
       window.__kpWmDone = true; wmt.getAnimations && wmt.getAnimations().forEach(function (a) { a.cancel(); }); wmt.style.opacity = PC ? '0.2' : '0.9';
       if (sign) { sign.el.remove(); sign = null; } wm.querySelectorAll('.kp-wl,.kp-kk,.kp-sw,.kp-br').forEach(function (n) { n.remove(); });
       placeDot();
