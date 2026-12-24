@@ -351,3 +351,8 @@
 .pf-lb{color:#4A5263}
 @media (min-width:641px){.pf-lb{font-size:14px}}
 @media (max-width:640px){.pf::before{left:20px;right:20px}}
+
+/* 시안닷 → 영상: 원이 점만 할 때는 시안색, 살짝 커지면 영상으로 */
+.sx-fill{position:absolute;inset:0;background:#13B5EA;opacity:0;pointer-events:none}
+.sx-ball .f-dot{visibility:hidden}
+@media (max-width:640px){.sx-open .f-h1{translate:0 0!important}} /* 원이 다 열린 뒤에 제목이 내려감 */
