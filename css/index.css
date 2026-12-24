@@ -127,7 +127,8 @@
 .sx-glow{display:none!important}
 .f-h1 .sx-l:last-child .sx-ls>span{transition:opacity .25s}
 .sx-out .f-h1 .sx-l:last-child .sx-ls>span:not(:nth-child(2)){opacity:0}
-.pf{position:relative;z-index:1;background:#F6F7F9;font-family:'Pretendard',system-ui,sans-serif;color:#0B0F1A;padding:140px 56px 120px;border-top:1px solid rgba(11,15,26,.08)}
+.pf{position:relative;z-index:1;background:#F6F7F9;font-family:'Pretendard',system-ui,sans-serif;color:#0B0F1A;padding:140px 56px 120px}
+.pf::before{content:'';position:absolute;top:0;left:56px;right:56px;height:1px;background:rgba(11,15,26,.08)}
 .pf-in{max-width:1328px;margin:0 auto}
 .pf-hd{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:88px}
 .pf-eb{margin-bottom:24px;color:#0B0F1A}
@@ -349,3 +350,4 @@
 .pf-st b em[data-n^="1"]{margin-left:-.1em} /* 1로 시작하는 숫자의 왼쪽 빈틈 보정 → 라벨과 정렬 */
 .pf-lb{color:#4A5263}
 @media (min-width:641px){.pf-lb{font-size:14px}}
+@media (max-width:640px){.pf::before{left:20px;right:20px}}
