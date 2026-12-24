@@ -28,8 +28,8 @@
     '.kp-br{position:absolute;left:0;top:0;z-index:2;border-radius:50%;border:2px solid #fff;pointer-events:none;opacity:0}' +
     '.kp-wl{position:absolute;pointer-events:none;z-index:0;color:#fff}' +
     '.kp-wl .kp-ch{opacity:0;transition:text-shadow .6s ease}' +
-    '.kp-tl{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .5s ease}' +
-    '.kp-mf,.kp-mb{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .8s ease}' +
+    '.kp-tl{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.8s ease}' +
+    '.kp-mf,.kp-mb{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .3s linear}' +
     '.kp-mf{z-index:1}.kp-mf i{position:absolute;border-radius:50%}.kp-mb{z-index:3;border-radius:50%}' +
     '.kp-kk{position:absolute;z-index:4;pointer-events:none;font:700 13px/1 Pretendard,system-ui,sans-serif;color:#C5CAD3;white-space:nowrap;opacity:0}' +
     '.kp-sw{position:absolute;z-index:4;width:4px;height:5px;margin:-2px 0 0 -2px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8AD8F5;pointer-events:none}' +
@@ -384,9 +384,11 @@
     function dimSign(x, vw) {                                   // 개미가 걸어 나가는 만큼 흰빛이 빠져 → 다 나가면 다크 톤
       if (!sign || !fin) return; if (fin.ex0 == null) fin.ex0 = x;
       var k = Math.max(0, Math.min(1, (x - fin.ex0) / (vw + 30 - fin.ex0))); sign.el.style.opacity = (1 - E(k)).toFixed(3);
+      marbleEnsure(); var P = spot(); marble(P.D * 4, P.x, P.y);          // 흰빛이 빠지는 만큼 점은 조금씩 입체로
+      M.mb.style.opacity = M.floor.style.opacity = E(k).toFixed(3); if (bd) bd.firstChild.style.opacity = (1 - E(k)).toFixed(3);
     }
     function settle(instant) {
-      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, PC ? 6000 : 1500);   // 발표용: 모션 끝 알림 (PC는 빛이 한 번 훑은 뒤)
+      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, PC ? 7000 : 1500);   // 발표용: 모션 끝 알림 (PC는 빛이 한 번 훑은 뒤)
       window.__kpWmDone = true; wmt.getAnimations && wmt.getAnimations().forEach(function (a) { a.cancel(); }); wmt.style.opacity = PC ? '0.2' : '0.9';
       if (sign) { sign.el.remove(); sign = null; } wm.querySelectorAll('.kp-wl,.kp-kk,.kp-sw,.kp-br').forEach(function (n) { n.remove(); });
       placeDot();
@@ -403,20 +405,26 @@
     }
     function torchBuild() {
       var glow = document.createElement('div'); glow.className = 'kp-tl'; wm.insertBefore(glow, bd);
+      T.layers = [glow, torchLayer('#13B5EA'), torchLayer('#FFFFFF')]; T.px = T.py = -1e4;
+      marbleEnsure();
+      void glow.offsetWidth;                                          // 빛이 0 → 1로 천천히 켜지도록
+    }
+    var M = null;
+    function marbleEnsure() {
+      if (M) return;
       var floor = document.createElement('div'); floor.className = 'kp-mf'; floor.innerHTML = '<i></i><i></i>'; wm.appendChild(floor);
-      var mb = document.createElement('div'); mb.className = 'kp-mb'; wm.appendChild(mb);
-      T.layers = [glow, torchLayer('#13B5EA'), torchLayer('#FFFFFF'), floor, mb]; T.px = T.py = -1e4;
-      void mb.offsetWidth;                                            // 0 → 1 전환이 걸리도록
+      var mb = document.createElement('div'); mb.className = 'kp-mb'; mb.style.transformOrigin = '50% 100%'; wm.appendChild(mb);
+      M = { floor: floor, mb: mb };
     }
     // 유리구슬: 반짝임은 빛이 있는 쪽, 안쪽 맺힘·바닥 번짐은 반대쪽
-    function marble(R) {
-      var P = spot(), D = P.D, floor = T.layers[3], mb = T.layers[4];
-      var dx = T.x - P.x, dy = T.y - P.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / R), ux = dx / d * m, uy = dy / d * m;
+    function marble(R, lx, ly) {
+      var P = spot(), D = P.D, floor = M.floor, mb = M.mb;
+      var dx = lx - P.x, dy = ly - P.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / R), ux = dx / d * m, uy = dy / d * m;
       var hx = 50 + ux * 28 - (1 - m) * 16, hy = 50 + uy * 28 - (1 - m) * 20, cx = 100 - hx, cy = 100 - hy;
-      var lum = Math.max(0.7, Math.min(1, 1 - (d - R * 0.7) / (R * 3)));
+      var lum = Math.max(0.82, Math.min(1, 1 - (d - R * 0.7) / (R * 3)));
       var at_ = function (x, y) { return 'circle at ' + x.toFixed(1) + '% ' + y.toFixed(1) + '%,'; };
       var st_ = mb.style;
-      st_.width = st_.height = D + 'px'; st_.transform = 'translate(' + (P.x - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px)';
+      st_.width = st_.height = D + 'px'; st_.transform = (bd && bd.style.transform) || 'translate(' + (P.x - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px)';   // 점이 출렁이면 같이
       st_.background = 'radial-gradient(' + at_(hx, hy) + '#fff 0,#fff 5%,rgba(255,255,255,.55) 8%,transparent 16%),' +
         'radial-gradient(' + at_(50 + (cx - 50) * 1.25, 50 + (cy - 50) * 1.25) + 'rgba(214,250,255,.95) 0,rgba(110,224,252,.6) 18%,transparent 42%),' +
         'radial-gradient(' + at_(hx, hy) + '#8FE3FA 0,#13B5EA 34%,#0A76A6 66%,#06405F 100%)';
@@ -429,7 +437,7 @@
     }
     function torchPaint() {
       var R = Math.max(150, wm.clientWidth * 0.17), at_ = ' at ' + T.x.toFixed(1) + 'px ' + T.y.toFixed(1) + 'px,';
-      marble(R);
+      marble(R, T.x, T.y);
       T.layers[0].style.background = 'radial-gradient(circle ' + (R * 1.9).toFixed(0) + 'px' + at_ + 'rgba(19,181,234,.11),rgba(19,181,234,.04) 45%,transparent 100%)';
       [[1, 'circle ' + (R * 1.45).toFixed(0) + 'px' + at_ + 'rgba(0,0,0,.85) 0,rgba(0,0,0,.45) 55%,transparent 100%'],
        [2, 'circle ' + R.toFixed(0) + 'px' + at_ + '#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,.2) 70%,transparent 100%']].forEach(function (m) {
@@ -444,11 +452,11 @@
       };
       var run = function (now) {
         requestAnimationFrame(run);
-        var vis = !!window.__kpWmOn; T.layers.forEach(function (l) { l.style.opacity = vis ? 1 : 0; });
+        var vis = !!window.__kpWmOn; T.layers.concat([M.floor, M.mb]).forEach(function (l) { l.style.opacity = vis ? 1 : 0; });
         var dt = Math.min(0.05, (now - (T.last || now)) / 1000); T.last = now;
         if (!vis) return;
         if (!T.t0) T.t0 = now;
-        var P2 = spot(), tx = P2.x, ty = P2.y, k = 3, t = (now - T.t0 - 500) / 4200;
+        var P2 = spot(), tx = P2.x, ty = P2.y, k = 3, t = (now - T.t0 - 1300) / 4200;
         if (T.mouse) { tx = T.mouse.x; ty = T.mouse.y; k = 7; T.touched = true; }
         else if (!T.touched && t > 0 && t < 1) {                      // 처음 한 번: 점 → 첫 글자까지 훑고 돌아옴
           var u = (1 - Math.cos(t * Math.PI * 2)) / 2; tx = P2.x + (wm.clientWidth * 0.1 - P2.x) * u; ty = P2.y + (wm.clientHeight * 0.55 - P2.y) * u; k = 9; }
@@ -461,7 +469,7 @@
     wm.addEventListener('mousemove', torchPoint);
     wm.addEventListener('mouseleave', function () { if (T) T.mouse = null; });
     wm.addEventListener('touchmove', function (e) { if (e.touches[0]) torchPoint(e.touches[0]); }, { passive: true });
-    window.addEventListener('resize', function () { if (T && T.layers) setTimeout(function () { T.layers.forEach(function (l) { l.remove(); }); torchBuild(); }, 120); });
+    window.addEventListener('resize', function () { if (T && T.layers) setTimeout(function () { T.layers.concat([M.floor, M.mb]).forEach(function (l) { l.remove(); }); M = null; torchBuild(); }, 120); });
     function placeDot() {                                       // the dot stays on '트' for good
       var P = spot(); if (!bd) { bd = document.createElement('div'); bd.className = 'kp-bd'; bd.innerHTML = '<i></i>'; wm.appendChild(bd); }
       bd.style.width = bd.style.height = P.D + 'px'; bd.style.opacity = 1; bd.style.transform = 'translate(' + (P.x - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px)';
@@ -568,6 +576,7 @@
       if (!bd) return;
       bd.style.transform = 'translate(' + (F.dx - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px) scale(' + bsx.toFixed(3) + ',' + bsy.toFixed(3) + ')';
       bd.firstChild.style.transform = 'rotate(' + F.rot.toFixed(3) + 'rad)';
+      if (M) M.mb.style.transform = bd.style.transform;              // 출렁일 때 구슬이 어긋나지 않게
       if (st.k !== 'fade') {
         ant.className = 'kp-ant ' + F.cls; ant.style.opacity = 1; ant.style.zIndex = F.z;
         ant.style.transform = 'translate(' + (F.ax - 13).toFixed(1) + 'px,' + (F.ay - 12).toFixed(1) + 'px) rotate(' + F.aa.toFixed(3) + 'rad) scale(' + (SC * F.face * F.sx).toFixed(3) + ',' + (SC * F.sy).toFixed(3) + ')';
