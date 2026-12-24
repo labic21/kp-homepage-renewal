@@ -453,7 +453,7 @@
     }
     function torchPaint() {
       var R = Math.max(150, wm.clientWidth * 0.17), at_ = ' at ' + T.x.toFixed(1) + 'px ' + T.y.toFixed(1) + 'px,';
-      var P3 = spot(), lit = Math.max(0, 1 - Math.hypot(T.x - P3.x, T.y - P3.y) / (R * 1.4)) * T.f;
+      var P3 = spot(), lit = Math.max(0, 1 - Math.hypot(T.x - P3.x, T.y - P3.y) / (R * 1.4)) * (T.vis ? T.f : 0);
       marble(R, T.x, T.y, mix(DIMC, LITC, lit));
       T.layers[0].style.background = 'radial-gradient(circle ' + (R * 1.9).toFixed(0) + 'px' + at_ + 'rgba(19,181,234,.11),rgba(19,181,234,.04) 45%,transparent 100%)';
       [[1, 'circle ' + (R * 1.45).toFixed(0) + 'px' + at_ + 'rgba(0,0,0,.85) 0,rgba(0,0,0,.45) 55%,transparent 100%'],
@@ -469,9 +469,11 @@
       };
       var run = function (now) {
         requestAnimationFrame(run);
-        var vis = !!window.__kpWmOn; T.layers.concat([M.floor, M.mb]).forEach(function (l) { l.style.opacity = vis ? 1 : 0; });
+        var vis = !!window.__kpWmOn; T.layers.forEach(function (l) { l.style.opacity = vis ? 1 : 0; });
+        M.mb.style.opacity = M.floor.style.opacity = 1;                // 구슬은 화면이 덜 열려 있어도 그대로 (평면 점이 보이지 않게)
+        if (vis !== T.vis) { T.vis = vis; T.px = -1e4; }
         var dt = Math.min(0.05, (now - (T.last || now)) / 1000); T.last = now;
-        if (!vis) return;
+        if (!vis) { if (T.px === -1e4) { T.px = T.x; T.py = T.y; torchPaint(); } return; }
         if (!T.t0) T.t0 = now;
         T.f = Math.min(1, (now - T.t0) / 1800); if (T.f < 1) T.px = -1e4;      // 빛이 켜지는 동안 구슬 속 글자도 같이 밝아짐
         var P2 = spot(), tx = P2.x, ty = P2.y, k = 3, t = (now - T.t0 - 1300) / 4200;
