@@ -259,12 +259,31 @@
     }
     var HINT = mob ? '탭해서 <em>발사</em> · 드래그로 바 이동' : '클릭해서 <em>발사</em> · 마우스로 바 이동';
     var best = 0; try { best = parseInt(localStorage.getItem(KEY), 10) || 0; if (!localStorage.getItem('kpgame:x10')) { best *= 10; localStorage.setItem(KEY, String(best)); localStorage.setItem('kpgame:x10', '1'); } if (!localStorage.getItem('kpgame:x5')) { best = Math.min(SMAX, best * 5); localStorage.setItem(KEY, String(best)); localStorage.setItem('kpgame:x5', '1'); } } catch (e) {}   // 점수 단위 ×10 전환: 예전 최고점도 10배로 한 번만 환산
-    function showBest() {   // PC: TIME처럼 7자리(백만 단위)를 채우고 앞쪽 0은 흐리게
-      if (mob) { bestEl.textContent = fmt(best); return; }
-      var t = ('0000000' + Math.min(best, 9999999)).slice(-7), h = '', lead = true;
+    function showBest(v) {   // PC: TIME처럼 7자리(백만 단위)를 채우고 앞쪽 0은 흐리게
+      if (v == null) v = best;
+      if (mob) { bestEl.textContent = fmt(v); return; }
+      var t = ('0000000' + Math.min(v, 9999999)).slice(-7), h = '', lead = true;
       for (var k = 0; k < 7; k++) { if (t[k] !== '0' || k === 6) lead = false; h += '<i' + (lead ? ' class="z"' : '') + '>' + t[k] + '</i>'; if (k === 0 || k === 3) h += '<s' + (lead ? ' class="z"' : '') + '>,</s>'; }
       bestEl.innerHTML = h;
     } showBest();
+    // 최고 기록 갱신: 넘어서는 순간 BEST 상자가 번쩍 → 빛이 훑고 불꽃이 튐 → 이후 점수를 따라 올라감
+    var recBase = best, recOn = false, bestBox = bestEl.parentNode, bestLb = bestBox.querySelector('.bg-k');
+    var rs0 = document.createElement('style'); rs0.textContent = '.bg-r{position:relative}.bg-best.rec{position:relative;overflow:hidden;border-color:#13B5EA!important;box-shadow:0 0 0 3px #0B0F1A,0 0 0 4px rgba(19,181,234,.55),0 0 26px rgba(19,181,234,.45)!important}' +
+      '.bg-best.rec::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:40%;background:linear-gradient(100deg,transparent,rgba(189,235,250,.65),transparent);animation:bgSweep 2.4s ease-in-out infinite;pointer-events:none}@keyframes bgSweep{0%{left:-45%}45%,100%{left:110%}}' +
+      '.bg-r .bg-k.rec{color:#FFFFFF;text-shadow:0 0 12px #13B5EA,0 0 4px #13B5EA}.bg-spk{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#BDEBFA;box-shadow:0 0 8px 2px rgba(19,181,234,.8);pointer-events:none}' +
+      '@media (prefers-reduced-motion:reduce){.bg-best.rec::after{display:none}}';
+    document.head.appendChild(rs0);
+    function record() {
+      if (recOn) return; recOn = true; bestEl.classList.add('rec'); bestLb.classList.add('rec'); bestLb.textContent = mob ? 'NEW' : 'NEW BEST'; S.mul(5);
+      if (reduce || !bestEl.animate) return;
+      bestEl.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.18)', filter: 'brightness(2.2)', offset: 0.3 }, { transform: 'scale(.96)', filter: 'brightness(1.2)', offset: 0.65 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 720, easing: 'ease-out' });
+      var cx = bestEl.offsetLeft + bestEl.offsetWidth / 2, cy = bestEl.offsetTop + bestEl.offsetHeight / 2, hw = bestEl.offsetWidth / 2, hh = bestEl.offsetHeight / 2;
+      for (var i = 0; i < 22; i++) (function (k) {
+        var a = k / 22 * Math.PI * 2 + Math.random() * 0.25, c = Math.cos(a), d = Math.sin(a), far = 22 + Math.random() * 34, e = document.createElement('i'); e.className = 'bg-spk'; e.style.left = (cx + c * hw * 0.92) + 'px'; e.style.top = (cy + d * hh * 0.92) + 'px'; bestBox.appendChild(e);
+        e.animate([{ transform: 'translate(0,0) scale(1.2)', opacity: 1 }, { transform: 'translate(' + (c * far) + 'px,' + (d * far) + 'px) scale(.7)', opacity: 1, offset: 0.6 }, { transform: 'translate(' + (c * far * 1.15) + 'px,' + (d * far * 1.15 + 14) + 'px) scale(0)', opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = function () { e.remove(); };
+      })(i);
+    }
+    function recordOff() { recBase = best; recOn = false; bestEl.classList.remove('rec'); bestLb.classList.remove('rec'); bestLb.textContent = 'BEST'; showBest(); }
     function drawSnd() { sndBtn.className = 'bg-snd ' + (sndOn ? 'on' : 'off'); sndBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (sndOn ? '<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>') + '</svg>' + (mob ? '' : 'SOUND ' + (sndOn ? 'ON' : 'OFF')); sndBtn.setAttribute('aria-label', 'SOUND ' + (sndOn ? 'ON' : 'OFF')); }
     drawSnd();
     sndBtn.addEventListener('click', function (e) { e.stopPropagation(); sndOn = !sndOn; try { localStorage.setItem(SKEY, sndOn ? '1' : '0'); } catch (er) {} drawSnd(); if (sndOn) S.ui(); });
@@ -275,6 +294,7 @@
     for (var di = 0; di < NDG; di++) { var dg = document.createElement('div'); dg.className = 'bg-dg z'; var sp = document.createElement('div'); sp.className = 'bg-st'; var h = ''; for (var k = 0; k < 10; k++) h += '<span>' + k + '</span>'; sp.innerHTML = h; dg.appendChild(sp); reelEl.appendChild(dg); dgs.push({ el: dg, st: sp, v: 0 }); }
     var CELL = mob ? 50 : 62;   // 숫자 칸 높이(px, 정수) — 칸 높이와 굴림 거리가 정확히 같아야 숫자마다 높이가 안 어긋남
     function setReel(v) {
+      if (recBase > 0 && v > recBase) { showBest(Math.min(Math.round(v), SMAX)); record(); }
       var s = String(Math.min(9999999, Math.round(v))); while (s.length < NDG) s = '0' + s; var lead = true;
       for (var i = 0; i < NDG; i++) { var d = +s[i]; if (d) lead = false; var o = dgs[i]; o.el.classList.toggle('z', lead && i < NDG - 1);
         if (o.v !== d) { o.v = d; (function (e) { e.classList.add('up', 'rl'); setTimeout(function () { e.classList.remove('up'); }, 230); clearTimeout(e.__rt); e.__rt = setTimeout(function () { e.classList.remove('rl'); }, 380); })(o.el); o.st.style.transitionDelay = ((NDG - 1 - i) * 0.035) + 's'; o.st.style.transform = 'translateY(' + (-d * CELL) + 'px)'; } }
@@ -622,7 +642,7 @@
     function lose() {
       lives--; drawLives(); endRally(); chain = 0; setMult(1); shake(8); doFlash(RED, 0.45, 500); S.lose(); endEffects(); tScale = alive === 1 ? 0.78 : 1;
       if (lives <= 0) { mode = 'over'; hb.style.opacity = 0; S.over(); pop('GAME OVER', RED, 'big', 1800);
-        var nb = score > best; if (nb) { best = score; showBest(); try { localStorage.setItem(KEY, String(score)); } catch (e) {} }
+        var nb = score > best; if (nb) { best = score; showBest(); record(); try { localStorage.setItem(KEY, String(score)); } catch (e) {} }
         say('STAGE ' + (stage + 1) + ' · ' + STAGES[stage].name + '에서 종료' + (mob ? '<br>' : ' · ') + 'SCORE <b>' + fmt(score) + '</b>' + (nb ? ' · 최고 기록!' : '') + ' <button type="button">다시 하기</button>'); msgEl.querySelector('button').onclick = restart; return; }
       pop('앗!', RED); mkBall(padX, padY() - R, 0, 0); ready();
     }
@@ -849,7 +869,7 @@
       clkEl.classList.remove('low'); if (clkEl.animate && !reduce) clkEl.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' });
       var fin = stage >= STAGES.length - 1;
       if (!fin) { lb = 0; total = Math.min(SMAX, score + tb); }
-      var nb = fin && total > best; if (nb) { best = total; showBest(); try { localStorage.setItem(KEY, String(total)); } catch (e) {} }
+      var nb = fin && total > best; if (nb) { best = total; try { localStorage.setItem(KEY, String(total)); } catch (e) {} }
       pop(fin ? (nb ? 'ALL CLEAR!<small>NEW RECORD</small>' : 'ALL CLEAR!') : 'STAGE CLEAR!', null, 'big rb', 2200); rays(); if (fin) { if (reduce) fireworks(3); else fwStart('salvo'); } setTimeout(function () { stardust(mob ? (fin ? 40 : 20) : (fin ? 70 : 35), -10, H * 0.3); }, 600); S.win(); endEffects();
       say('');
       // 남은 보너스 공: 하나씩 점수판으로 날아가 +50,000씩 꽂히며 숫자판이 굴러감
@@ -862,7 +882,7 @@
       // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 500점씩 숫자판으로
       if (tb > 0) { var dStart = tEnd; tEnd = dStart + Math.max(1300, Math.min(3000, remT * 0.016)) + 650 + 280 + 1600 + 100; setTimeout(function () { timeBonus(remT, tb); }, dStart); }
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); if (!fin) { stageCard(stage + 1, nextStage); return; }
-        say('<span class="w-t">ALL CLEAR</span><span class="w-s">FROM BUILD TO MAINTENANCE</span><span class="w-r"><span class="w-l">SCORE</span><span class="w-n">' + fmt(total) + '</span>' + (nb ? '<span class="w-b">최고 기록!</span>' : '') + '</span><button type="button">다시 하기</button>'); msgEl.className = 'bg-msg win'; msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (!reduce) fwStart('grand'); }, tEnd);
+        say('<span class="w-t">ALL CLEAR</span><span class="w-s">FROM BUILD TO MAINTENANCE</span><span class="w-r"><span class="w-l">SCORE</span><span class="w-n">' + fmt(total) + '</span>' + (nb ? '<span class="w-b">최고 기록!</span>' : '') + '</span><button type="button">다시 하기</button>'); msgEl.className = 'bg-msg win'; msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (nb) { showBest(); record(); } if (!reduce) fwStart('grand'); }, tEnd);
       var keep = lastBall && balls.indexOf(lastBall) >= 0 ? lastBall : balls[0];
       balls.slice().forEach(function (b) { if (b !== keep) killBall(b); });
       if (!fin && keep) {   // 중간 판: 공은 바로 위로 내려앉았다가 다음 판에서 다시 출발
@@ -880,7 +900,7 @@
     function restart() {
       fwStop(); S.ui(); balls.slice().forEach(killBall); bricks.forEach(function (b) { if (b.ghost) b.ghost.remove(); b.el.remove(); });
       floor.querySelectorAll('.bg-g').forEach(function (g) { g.remove(); });
-      stage = 0; applyStage(); lives = 3; score = 0; disp = 0; setReel(0); tStart = 0; tmFrozen = false; remMs = TLIM * 1000; tmSec = TLIM; setClk(remMs); clkEl.classList.remove('low', 'zero', 'dim'); clkEl.classList.add('idle'); speedMul = 1; alive = LIST.length; chain = combo = 0; tScale = 1; recent = []; chunks = []; rallyPts = 0; upN = 0; slowMo = 0; cmb.style.opacity = 0; endEffects(); setMult(1);
+      stage = 0; applyStage(); lives = 3; score = 0; disp = 0; recordOff(); setReel(0); tStart = 0; tmFrozen = false; remMs = TLIM * 1000; tmSec = TLIM; setClk(remMs); clkEl.classList.remove('low', 'zero', 'dim'); clkEl.classList.add('idle'); speedMul = 1; alive = LIST.length; chain = combo = 0; tScale = 1; recent = []; chunks = []; rallyPts = 0; upN = 0; slowMo = 0; cmb.style.opacity = 0; endEffects(); setMult(1);
       hb.style.opacity = 0; drawLives(); slot.classList.remove('on'); build(); padX = padTarget = W / 2; putPad(); mkBall(padX, padY() - R, 0, 0); ready();
     }
 
