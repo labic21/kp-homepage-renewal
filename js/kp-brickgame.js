@@ -12,6 +12,9 @@
 (function () {
   if (window.__kpBrickGame) return; window.__kpBrickGame = true;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (/[?&]reset=1(&|$)/.test(location.search)) {   // 최고 기록 지우기: 주소에 &reset=1 (한 번 지우고 주소에서 뺌)
+    try { localStorage.removeItem('kpgame:score'); history.replaceState(null, '', location.pathname + location.search.replace(/([?&])reset=1&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) {}
+  }
   var BG = '#0B0F1A', CY = '#13B5EA', GD = '#13B5EA', GL = '#FFFFFF', IV = '#FFFFFF', MG = '#E6EBF2', YE = '#E6EBF2', LI = '#E6EBF2', PU = '#E6EBF2', OR = '#E6EBF2', SA = '#E6EBF2', AQ = '#E6EBF2', RED = '#E0435E';
   var ROWC = [YE, SA, AQ, LI, PU, MG, YE, SA];
   var RAIN = ['#FFFFFF', '#BDEBFA', '#13B5EA', '#7FD8F5'];
