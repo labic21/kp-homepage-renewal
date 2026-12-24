@@ -3,7 +3,7 @@
 class Page {
   componentDidMount() { try { const wmt = document.getElementById('k2-wmt'), wm = document.getElementById('k2-wm'); let wa = null, on = false, wT = 0, lastY = window.scrollY || 0, dir = 1, snapping = false, snT = 0;
   const op = () => parseFloat(getComputedStyle(wmt).opacity) || 0.2;
-  const PEAK = () => (window.__kpAntPC ? (window.__kpWmDone ? 0.9 : 0.2) : 0.9);   // PC 이스터에그: 개미가 점을 가져다 놓기 전엔 30%
+  const PEAK = () => (window.__kpAntPC ? (window.__kpWmDone && !window.__kpWmDim ? 0.9 : 0.2) : 0.9);   // PC 이스터에그: 개미가 점을 가져다 놓기 전엔 30%
   const anim = (show) => { window.__kpWmOn = !!show; if (!wmt || !wmt.animate) return; const cur = op(); if (wa) { wa.cancel(); wa = null; }
     if (show && window.__kpAntPC) { wa = wmt.animate([{ opacity: cur }, { opacity: PEAK() }], { duration: 800, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }); return; }
     if (show) { const up = Math.max(0, 1 - cur), d = Math.max(260, Math.round(800 * Math.min(1, up / 0.8))); const now = Date.now(), flash = cur < 0.5 && (now - wT) > 1500; if (flash) wT = now;

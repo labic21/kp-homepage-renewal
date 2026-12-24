@@ -28,6 +28,7 @@
     '.kp-br{position:absolute;left:0;top:0;z-index:2;border-radius:50%;border:2px solid #fff;pointer-events:none;opacity:0}' +
     '.kp-wl{position:absolute;pointer-events:none;z-index:0;color:#fff}' +
     '.kp-wl .kp-ch{opacity:0;transition:text-shadow .6s ease}' +
+    '.kp-tl{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .5s ease}' +
     '.kp-kk{position:absolute;z-index:4;pointer-events:none;font:700 13px/1 Pretendard,system-ui,sans-serif;color:#C5CAD3;white-space:nowrap;opacity:0}' +
     '.kp-sw{position:absolute;z-index:4;width:4px;height:5px;margin:-2px 0 0 -2px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8AD8F5;pointer-events:none}' +
     '.kp-du{position:absolute;z-index:1;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#3A4252;pointer-events:none}' +
@@ -238,7 +239,7 @@
     }
     function restore(now) {
       if (!build()) return;
-      if (saved.st === 'done') { settle(); state = 'done'; finDone = true; }
+      if (saved.st === 'done') { settle(true); state = 'done'; finDone = true; }
       else if (saved.st === 'finale') {                          // 지난 장면까지 빠르게 되감기 (효과는 생략)
         state = 'finale'; fin = null; finT = 0; ff = true;
         for (var n = Math.min(3000, Math.floor(saved.t * 30)); n > 0 && state === 'finale'; n--) finale(now, 1 / 30);
@@ -378,12 +379,64 @@
           if (p.sq) c.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); else { c.beginPath(); c.arc(0, 0, p.r * 0.75, 0, 6.283); c.fill(); } c.restore(); });
         if (alive) requestAnimationFrame(f); else cv.remove(); })(t0);
     }
-    function settle() {
-      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1500);   // 발표용: 모션 끝 알림                                         // final state: white word at 100%, no dot
+    function settle(instant) {
+      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, PC ? 9500 : 1500);   // 발표용: 모션 끝 알림 (PC는 불 꺼지고 빛이 한 번 훑은 뒤)
       window.__kpWmDone = true; wmt.getAnimations && wmt.getAnimations().forEach(function (a) { a.cancel(); }); wmt.style.opacity = '0.9';
       if (sign) { sign.el.remove(); sign = null; } wm.querySelectorAll('.kp-wl,.kp-kk,.kp-sw,.kp-br').forEach(function (n) { n.remove(); });
       placeDot();
+      if (PC) torch(instant || ff);
     }
+    // ---------- 마무리: 불이 꺼지고 마우스를 따라 비추는 빛 (PC) ----------
+    var T = null;
+    function torchLayer(color) {
+      var box = document.createElement('div'); box.className = 'kp-tl';
+      var w = wmt.cloneNode(true); w.removeAttribute('id'); w.querySelectorAll('.kp-ant,.k2-wk').forEach(function (n) { n.remove(); });
+      var cs = getComputedStyle(wmt); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'whiteSpace', 'display', 'alignItems', 'justifyContent', 'boxSizing', 'padding'].forEach(function (k) { w.style[k] = cs[k]; });
+      w.style.position = 'absolute'; w.style.left = wmt.offsetLeft + 'px'; w.style.top = wmt.offsetTop + 'px'; w.style.width = wmt.offsetWidth + 'px'; w.style.height = wmt.offsetHeight + 'px'; w.style.margin = '0'; w.style.opacity = '1'; w.style.color = color;
+      box.appendChild(w); wm.insertBefore(box, bd); return box;
+    }
+    function torchBuild() {
+      var glow = document.createElement('div'); glow.className = 'kp-tl'; wm.insertBefore(glow, bd);
+      T.layers = [glow, torchLayer('#13B5EA'), torchLayer('#FFFFFF')]; T.px = T.py = -1e4;
+    }
+    function torchPaint() {
+      var R = Math.max(150, wm.clientWidth * 0.17), at_ = ' at ' + T.x.toFixed(1) + 'px ' + T.y.toFixed(1) + 'px,';
+      T.layers[0].style.background = 'radial-gradient(circle ' + (R * 1.9).toFixed(0) + 'px' + at_ + 'rgba(19,181,234,.11),rgba(19,181,234,.04) 45%,transparent 100%)';
+      [[1, 'circle ' + (R * 1.45).toFixed(0) + 'px' + at_ + 'rgba(0,0,0,.85) 0,rgba(0,0,0,.45) 55%,transparent 100%'],
+       [2, 'circle ' + R.toFixed(0) + 'px' + at_ + '#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,.2) 70%,transparent 100%']].forEach(function (m) {
+        var st_ = T.layers[m[0]].style, v = 'radial-gradient(' + m[1] + ')'; st_.webkitMaskImage = v; st_.maskImage = v; });
+    }
+    function torch(instant) {
+      if (T) return;
+      var P = spot(); T = { x: P.x, y: P.y, px: -1, mouse: null, t0: 0, last: 0, on: false, layers: null };
+      var start = function () {
+        window.__kpWmDim = true;                                      // 밴드가 다시 열려도 어두운 톤 유지
+        if (wmt.getAnimations) wmt.getAnimations().forEach(function (a) { a.cancel(); });
+        var end = function () { wmt.style.opacity = '0.2'; T.on = true; T.t0 = 0; torchBuild(); requestAnimationFrame(run); };
+        if (instant || !wmt.animate) { wmt.style.opacity = '0.2'; return end(); }
+        wmt.style.opacity = '0.2';
+        wmt.animate([{ opacity: 0.9 }, { opacity: 0.2 }], { duration: 2000, easing: 'cubic-bezier(.45,0,.55,1)' }).onfinish = end;
+      };
+      var run = function (now) {
+        requestAnimationFrame(run);
+        var vis = !!window.__kpWmOn; T.layers.forEach(function (l) { l.style.opacity = vis ? 1 : 0; });
+        var dt = Math.min(0.05, (now - (T.last || now)) / 1000); T.last = now;
+        if (!vis) return;
+        if (!T.t0) T.t0 = now;
+        var P2 = spot(), tx = P2.x, ty = P2.y, k = 3, t = (now - T.t0 - 500) / 4200;
+        if (T.mouse) { tx = T.mouse.x; ty = T.mouse.y; k = 7; T.touched = true; }
+        else if (!T.touched && t > 0 && t < 1) {                      // 처음 한 번: 점 → 첫 글자까지 훑고 돌아옴
+          var u = (1 - Math.cos(t * Math.PI * 2)) / 2; tx = P2.x + (wm.clientWidth * 0.1 - P2.x) * u; ty = P2.y + (wm.clientHeight * 0.55 - P2.y) * u; k = 9; }
+        var a = 1 - Math.exp(-k * dt); T.x += (tx - T.x) * a; T.y += (ty - T.y) * a;
+        if (Math.abs(T.x - T.px) + Math.abs(T.y - T.py) > 0.3) { T.px = T.x; T.py = T.y; torchPaint(); }
+      };
+      if (instant) start(); else setTimeout(start, 1500);
+    }
+    function torchPoint(e) { if (!T) return; var r = wm.getBoundingClientRect(); T.mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    wm.addEventListener('mousemove', torchPoint);
+    wm.addEventListener('mouseleave', function () { if (T) T.mouse = null; });
+    wm.addEventListener('touchmove', function (e) { if (e.touches[0]) torchPoint(e.touches[0]); }, { passive: true });
+    window.addEventListener('resize', function () { if (T && T.layers) setTimeout(function () { T.layers.forEach(function (l) { l.remove(); }); torchBuild(); }, 120); });
     function placeDot() {                                       // the dot stays on '트' for good
       var P = spot(); if (!bd) { bd = document.createElement('div'); bd.className = 'kp-bd'; bd.innerHTML = '<i></i>'; wm.appendChild(bd); }
       bd.style.width = bd.style.height = P.D + 'px'; bd.style.opacity = 1; bd.style.transform = 'translate(' + (P.x - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px)';
