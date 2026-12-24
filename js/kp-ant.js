@@ -379,14 +379,18 @@
           if (p.sq) c.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); else { c.beginPath(); c.arc(0, 0, p.r * 0.75, 0, 6.283); c.fill(); } c.restore(); });
         if (alive) requestAnimationFrame(f); else cv.remove(); })(t0);
     }
+    function dimSign(x, vw) {                                   // 개미가 걸어 나가는 만큼 흰빛이 빠져 → 다 나가면 다크 톤
+      if (!sign || !fin) return; if (fin.ex0 == null) fin.ex0 = x;
+      var k = Math.max(0, Math.min(1, (x - fin.ex0) / (vw + 30 - fin.ex0))); sign.el.style.opacity = (1 - E(k)).toFixed(3);
+    }
     function settle(instant) {
-      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, PC ? 9500 : 1500);   // 발표용: 모션 끝 알림 (PC는 불 꺼지고 빛이 한 번 훑은 뒤)
-      window.__kpWmDone = true; wmt.getAnimations && wmt.getAnimations().forEach(function (a) { a.cancel(); }); wmt.style.opacity = '0.9';
+      if (EGG) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, PC ? 6000 : 1500);   // 발표용: 모션 끝 알림 (PC는 빛이 한 번 훑은 뒤)
+      window.__kpWmDone = true; wmt.getAnimations && wmt.getAnimations().forEach(function (a) { a.cancel(); }); wmt.style.opacity = PC ? '0.2' : '0.9';
       if (sign) { sign.el.remove(); sign = null; } wm.querySelectorAll('.kp-wl,.kp-kk,.kp-sw,.kp-br').forEach(function (n) { n.remove(); });
       placeDot();
       if (PC) torch(instant || ff);
     }
-    // ---------- 마무리: 불이 꺼지고 마우스를 따라 비추는 빛 (PC) ----------
+    // ---------- 마무리: 마우스를 따라 비추는 빛 (PC) ----------
     var T = null;
     function torchLayer(color) {
       var box = document.createElement('div'); box.className = 'kp-tl';
@@ -411,11 +415,7 @@
       var P = spot(); T = { x: P.x, y: P.y, px: -1, mouse: null, t0: 0, last: 0, on: false, layers: null };
       var start = function () {
         window.__kpWmDim = true;                                      // 밴드가 다시 열려도 어두운 톤 유지
-        if (wmt.getAnimations) wmt.getAnimations().forEach(function (a) { a.cancel(); });
-        var end = function () { wmt.style.opacity = '0.2'; T.on = true; T.t0 = 0; torchBuild(); requestAnimationFrame(run); };
-        if (instant || !wmt.animate) { wmt.style.opacity = '0.2'; return end(); }
-        wmt.style.opacity = '0.2';
-        wmt.animate([{ opacity: 0.9 }, { opacity: 0.2 }], { duration: 2000, easing: 'cubic-bezier(.45,0,.55,1)' }).onfinish = end;
+        wmt.style.opacity = '0.2'; T.on = true; T.t0 = 0; torchBuild(); requestAnimationFrame(run);
       };
       var run = function (now) {
         requestAnimationFrame(run);
@@ -430,7 +430,7 @@
         var a = 1 - Math.exp(-k * dt); T.x += (tx - T.x) * a; T.y += (ty - T.y) * a;
         if (Math.abs(T.x - T.px) + Math.abs(T.y - T.py) > 0.3) { T.px = T.x; T.py = T.y; torchPaint(); }
       };
-      if (instant) start(); else setTimeout(start, 1500);
+      if (instant) start(); else setTimeout(start, 500);
     }
     function torchPoint(e) { if (!T) return; var r = wm.getBoundingClientRect(); T.mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; }
     wm.addEventListener('mousemove', torchPoint);
@@ -459,7 +459,7 @@
           { k: 'look', d: 2.3 },
           { k: 'back', d: 0.45 }, { k: 'crouch', d: 0.3 }, { k: 'leap', d: 0.5 },
           { k: 'topjoy', d: 1.0 }, { k: 'toppose', d: 2.6 }, { k: 'hopdown', d: 0.5 },
-          { k: 'exit' }, { k: 'edge', d: 0.9 }, { k: 'exit2' }, { k: 'fade', d: 2.0 }
+          { k: 'exit' }, { k: 'edge', d: 0.9 }, { k: 'exit2' }
         ];
         fin = { P: P, SC: SC, plan: plan, i: -1, tp: 0, dx: start, rot: 0, ax: 0, ay: P.floor, aa: 0, sx: 1, sy: 1, face: 1, cls: 'walk push', reach: P.R + 8.5 * SC, wait: EGG ? 0.4 : 1.0, from: 0, afrom: 0, ayfrom: P.floor, z: 3, sqA: 0, sqT: 0, dust: 0 };
         fin.ax = start - fin.reach;
@@ -528,14 +528,12 @@
           break;
         case 'exit': case 'exit2':                               // 으쓱으쓱 걸어서 퇴장
           F.cls = 'walk push'; F.sy = 1; F.aa = -0.06; F.face = 1; F.ax += 46 * SC * dt; F.ay = P.floor - Math.abs(Math.sin(F.tp * 8)) * 1.6 * SC;
+          dimSign(F.ax, P.vw);
           if (st.k === 'exit' && F.ax > P.vw - 20) u = 1; else if (st.k === 'exit2' && F.ax > P.vw + 30) u = 1; else u = 0;
           break;
         case 'edge':                                             // 화면 끝에서 뒤돌아 한 번 보고, 끄덕
           F.ay = P.floor - (u > 0.45 && u < 0.62 ? Math.sin(Math.PI * (u - 0.45) / 0.17) * 5 * SC : 0); F.face = u > 0.12 && u < 0.8 ? -1 : 1; F.aa = 0; F.cls = 'sniff push';
           if (!st.s && u > 0.5) { st.s = 1; kick(0.14); }   // 개미가 돌아보면 점도 '응!' 하고 출렁
-          break;
-        case 'fade':
-          hide(); if (!st.go) { st.go = 1; if (sign && sign.el.animate) sign.el.animate([{ opacity: 1 }, { opacity: 0.9 }], { duration: 1800, easing: 'ease', fill: 'forwards' }); if (sign) sign.ch.forEach(function (c) { if (c.animate) c.animate([{ color: '#fff', textShadow: GW }, { color: '#fff', textShadow: '0 0 0 rgba(255,255,255,0),0 0 0 rgba(255,255,255,0)' }], { duration: 1800, easing: 'ease', fill: 'forwards' }); }); }
           break;
       }
       if (u >= 1) {
