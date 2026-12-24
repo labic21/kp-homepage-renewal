@@ -29,6 +29,8 @@
     '.kp-wl{position:absolute;pointer-events:none;z-index:0;color:#fff}' +
     '.kp-wl .kp-ch{opacity:0;transition:text-shadow .6s ease}' +
     '.kp-tl{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .5s ease}' +
+    '.kp-mf,.kp-mb{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .8s ease}' +
+    '.kp-mf{z-index:1}.kp-mf i{position:absolute;border-radius:50%}.kp-mb{z-index:3;border-radius:50%}' +
     '.kp-kk{position:absolute;z-index:4;pointer-events:none;font:700 13px/1 Pretendard,system-ui,sans-serif;color:#C5CAD3;white-space:nowrap;opacity:0}' +
     '.kp-sw{position:absolute;z-index:4;width:4px;height:5px;margin:-2px 0 0 -2px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8AD8F5;pointer-events:none}' +
     '.kp-du{position:absolute;z-index:1;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#3A4252;pointer-events:none}' +
@@ -401,10 +403,33 @@
     }
     function torchBuild() {
       var glow = document.createElement('div'); glow.className = 'kp-tl'; wm.insertBefore(glow, bd);
-      T.layers = [glow, torchLayer('#13B5EA'), torchLayer('#FFFFFF')]; T.px = T.py = -1e4;
+      var floor = document.createElement('div'); floor.className = 'kp-mf'; floor.innerHTML = '<i></i><i></i>'; wm.appendChild(floor);
+      var mb = document.createElement('div'); mb.className = 'kp-mb'; wm.appendChild(mb);
+      T.layers = [glow, torchLayer('#13B5EA'), torchLayer('#FFFFFF'), floor, mb]; T.px = T.py = -1e4;
+      void mb.offsetWidth;                                            // 0 → 1 전환이 걸리도록
+    }
+    // 유리구슬: 반짝임은 빛이 있는 쪽, 안쪽 맺힘·바닥 번짐은 반대쪽
+    function marble(R) {
+      var P = spot(), D = P.D, floor = T.layers[3], mb = T.layers[4];
+      var dx = T.x - P.x, dy = T.y - P.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / R), ux = dx / d * m, uy = dy / d * m;
+      var hx = 50 + ux * 28 - (1 - m) * 16, hy = 50 + uy * 28 - (1 - m) * 20, cx = 100 - hx, cy = 100 - hy;
+      var lum = Math.max(0.7, Math.min(1, 1 - (d - R * 0.7) / (R * 3)));
+      var at_ = function (x, y) { return 'circle at ' + x.toFixed(1) + '% ' + y.toFixed(1) + '%,'; };
+      var st_ = mb.style;
+      st_.width = st_.height = D + 'px'; st_.transform = 'translate(' + (P.x - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px)';
+      st_.background = 'radial-gradient(' + at_(hx, hy) + '#fff 0,#fff 5%,rgba(255,255,255,.55) 8%,transparent 16%),' +
+        'radial-gradient(' + at_(50 + (cx - 50) * 1.25, 50 + (cy - 50) * 1.25) + 'rgba(214,250,255,.95) 0,rgba(110,224,252,.6) 18%,transparent 42%),' +
+        'radial-gradient(' + at_(hx, hy) + '#8FE3FA 0,#13B5EA 34%,#0A76A6 66%,#06405F 100%)';
+      st_.boxShadow = 'inset 0 0 ' + (D * 0.14).toFixed(1) + 'px rgba(2,26,44,.6),inset 0 0 1.5px rgba(200,245,255,.9),0 0 ' + (D * 0.35).toFixed(1) + 'px rgba(19,181,234,' + (0.18 + 0.2 * lum).toFixed(2) + ')';
+      st_.filter = 'brightness(' + lum.toFixed(3) + ')';
+      var sh = floor.children[0].style, ca = floor.children[1].style, base = P.floor;
+      var put = function (e, w, h, x, bg) { e.width = w + 'px'; e.height = h + 'px'; e.left = (x - w / 2).toFixed(1) + 'px'; e.top = (base - h / 2).toFixed(1) + 'px'; e.background = bg; };
+      put(sh, D * 1.05, D * 0.22, P.x - ux * D * 0.22, 'radial-gradient(closest-side,rgba(2,8,18,.6),rgba(2,8,18,.25) 60%,transparent)');
+      put(ca, D * 1.5, D * 0.24, P.x - ux * D * 0.85, 'radial-gradient(closest-side,rgba(19,181,234,' + (0.75 * lum).toFixed(2) + '),rgba(19,181,234,.2) 60%,transparent)');
     }
     function torchPaint() {
       var R = Math.max(150, wm.clientWidth * 0.17), at_ = ' at ' + T.x.toFixed(1) + 'px ' + T.y.toFixed(1) + 'px,';
+      marble(R);
       T.layers[0].style.background = 'radial-gradient(circle ' + (R * 1.9).toFixed(0) + 'px' + at_ + 'rgba(19,181,234,.11),rgba(19,181,234,.04) 45%,transparent 100%)';
       [[1, 'circle ' + (R * 1.45).toFixed(0) + 'px' + at_ + 'rgba(0,0,0,.85) 0,rgba(0,0,0,.45) 55%,transparent 100%'],
        [2, 'circle ' + R.toFixed(0) + 'px' + at_ + '#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,.2) 70%,transparent 100%']].forEach(function (m) {
