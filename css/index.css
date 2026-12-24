@@ -356,3 +356,5 @@
 .sx-fill{position:absolute;inset:0;background:#13B5EA;opacity:0;pointer-events:none}
 .sx-ball .f-dot{visibility:hidden}
 @media (max-width:640px){.sx-open .f-h1{translate:0 0!important}} /* 원이 다 열린 뒤에 제목이 내려감 */
+/* PC: 선이 시안닷에 닿고 → '기술의'가 '날리지'로 바뀐 다음 → 실이 풀림 (js/index.js REL) */
+@media (min-width:1000px){.on .f-h1 .f-rs{animation-delay:calc(var(--d) - 1.1s)}}

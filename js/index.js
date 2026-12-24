@@ -54,7 +54,7 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
     // 하트로 감긴 실 → '날리지'가 되면 오른쪽에서 당겨지듯 풀려 기존 라인이 됨
     // (실 길이를 유지한 채 각도로 계산: 하트가 둥글게 느슨해지고, 고리가 커지며 실 끝으로 빠져나감)
     const tsince = () => (this.knT0 == null || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) ? 1e9 : performance.now() - this.knT0;
-    const TAU = Math.PI * 2, NP = 1000, REL = 4650;
+    const TAU = Math.PI * 2, NP = 1000, REL = 4720, RV0 = 600, RV1 = 2200;
     const cub = (Q, t) => { const w = 1 - t; return [0, 1].map((a) => w * w * w * Q[0][a] + 3 * w * w * t * Q[1][a] + 3 * w * t * t * Q[2][a] + t * t * t * Q[3][a]); };
     const flat = (segs) => { const o = []; segs.forEach((Q, i) => { for (let j = i ? 1 : 0; j <= 80; j++) o.push(cub(Q, j / 80)); }); return o; };
     const lens = (p) => { const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return L; };
@@ -93,10 +93,14 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
       const F = (s, c, w) => sm((s - c) / w + 0.5);
       for (let i = 0; i < NP; i++) { const s = (i + 0.5) * ds, f = F(s, s0, w0); R.push(tv[i] - TAU * dir * f - at(tb, (s - w0 * (1 - ADV) * f) / ds - 0.5)); }
       const lv2 = [0, 4, 9, 18, 34, 60].map((q) => blur(R, Math.round(q * 2.2 / ds)));
-      return (this.knB = { key, P0: BP[0], tb, R: lv2, K, F, dir, w0, s0, ds, bl, S, loop }); };
+      // 머리가 지나가는 시간표: 실이 흐르듯 고르게, 굽은 곳은 조금 천천히, 끝은 살며시 닿음
+      const kk = hk(W, H), Q = V.map((v, i) => [v[0] + K[i][0], v[1] + K[i][1]]), ta = ang(Q); let e = Q.findIndex((v, i) => i > 20 && v[0] > W + 30); if (e < 0) e = NP;
+      let sl = ta.map((a, i) => 1 + 17 * kk * Math.min(0.06, Math.abs(ta[Math.min(NP - 1, i + 1)] - ta[Math.max(0, i - 1)]) / (2 * ds))); sl = blur(sl, Math.max(1, Math.round(50 * kk / ds)));
+      const hd = new Array(e + 1); hd[e] = 0; for (let i = e - 1; i >= 0; i--) { const s = i * ds; hd[i] = hd[i + 1] + sl[i] / (1 - 0.72 * sm(1 - s / (260 * kk))); } const hT = hd[0]; for (let i = 0; i <= e; i++) hd[i] /= hT;
+      return (this.knB = { e, hd, kk, sc: h.lp + lv / 2, key, P0: BP[0], tb, R: lv2, K, F, dir, w0, s0, ds, bl, S, loop }); };
     const rel = (t, w, z) => { if (t <= 0) return 1; const d = w * Math.sqrt(1 - z * z); return Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
     const shape = (P) => { const B = build(P), T = tsince(), t = (T - REL) / 1000, now = performance.now() / 1000, ds = B.ds;
-      const idle = 0.022 * sm((T - 2800) / 900) * Math.sin(TAU * (T - 2800) / 3400), amp = 20 * sm((T - 6300) / 2600), live = t < 4.5;
+      const idle = 0.022 * sm((T - 3000) / 900) * Math.sin(TAU * (T - 3000) / 3400), amp = 20 * sm((T - 6300) / 2600), live = t < 4.5;
       const p = Math.max(0, Math.min(1, (t - 0.1) / 1.75)), go = p * p * (3 - 2 * p), w = B.w0 * (1 + 0.3 * go), sag = 0.5 * sm(t / 0.85) + 0.13 * sm((t - 0.6) / 2.2), c = B.s0 + (B.bl + w * 0.75 - B.s0) * go, ra = rel(t - 0.05, 3.1, 0.72) * (1 + idle);
       const q = 5 * sm(t / 0.75), q0 = Math.min(4, Math.floor(q)), qf = q - q0, kc = 1 - sm(t / 0.3), use = c - w / 2 < B.S, pts = [[B.P0[0], B.P0[1]]]; let x = B.P0[0], y = B.P0[1];
       for (let i = 0; i < NP; i++) { const s = (i + 0.5) * ds; let a;
@@ -105,18 +109,26 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
         x += Math.cos(a) * ds; y += Math.sin(a) * ds; pts.push([x, y]); }
       const o = []; for (let i = 0; i <= NP; i++) { let X = pts[i][0], Y = pts[i][1]; if (kc > 0) { X += B.K[i][0] * kc; Y += B.K[i][1] * kc; }
         if (amp > 0 && i && i < NP) { const v = 1 - Math.min(1, i * ds / B.bl), env = Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, v * 1.04))), 1.4), off = amp * env * Math.sin(TAU * 0.6 * v + now * TAU / 7), a = Math.atan2(pts[i + 1][1] - pts[i - 1][1], pts[i + 1][0] - pts[i - 1][0]); X += Math.sin(a) * off; Y -= Math.cos(a) * off; }
+        // 등장: 머리가 낸 구불구불한 길을 몸통이 따라가며 서서히 펴짐
+        if (T < REL && i && i < NP) { const s = i * ds, k = B.kk; let off = 0; if (i <= B.e) { const age = T - RV0 - B.hd[i] * (RV1 - RV0); off = 9 * k * Math.sin(TAU * s / (330 * k)) * sm((s - 120 * k) / (240 * k)) * Math.exp(-Math.max(0, age) / 520); }
+          { const z = (s - B.sc) / (75 * k); off *= 1 - Math.exp(-z * z * z * z); }   // 하트 골의 작은 고리는 모양 유지
+          if (off) { const a = Math.atan2(pts[i + 1][1] - pts[i - 1][1], pts[i + 1][0] - pts[i - 1][0]); X += Math.sin(a) * off; Y -= Math.cos(a) * off; } }
         o.push(X.toFixed(1) + ' ' + Y.toFixed(1)); }
+      let kf = 0;
+      if (T < RV1) { const x = Math.max(0, (T - RV0) / (RV1 - RV0)); let i = B.e; while (i > 0 && B.hd[i - 1] <= x) i--; kf = i > 0 ? i - Math.max(0, Math.min(1, (x - B.hd[i]) / (B.hd[i - 1] - B.hd[i] || 1))) : 0; kf = Math.min(B.e - 0.01, kf); }
+      if (kf > 0) { const k = Math.floor(kf), g = kf - k, a = o[k].split(' ').map(Number), b = o[k + 1].split(' ').map(Number), Oo = o.slice(k + 1, T < RV1 ? B.e + 1 : undefined).reverse(); Oo.push((a[0] + (b[0] - a[0]) * g).toFixed(1) + ' ' + (a[1] + (b[1] - a[1]) * g).toFixed(1)); return 'M ' + Oo.join(' L '); }
       return 'M ' + o.reverse().join(' L '); };
     this.geo = () => { const r = root(), dot = document.getElementById('f-dot'); if (!r || !dot) return null;
       let ox = 0, oy = 0, e = dot; while (e && e !== r) { ox += e.offsetLeft; oy += e.offsetTop; e = e.offsetParent; }
       const W = r.offsetWidth, H = r.offsetHeight, rd = dot.offsetWidth / 2, ex = ox + rd, ey = oy + rd;
       if (W < 700) { const T = ey - 480, H = ey - T, P = (x, y) => (+x).toFixed(1) + ' ' + (+y).toFixed(1); return 'M ' + P(W + 30, T) + ' C ' + P(W * 0.62, T + H * 0.10) + ' ' + P(W * 0.06, T + H * 0.30) + ' ' + P(W * 0.19, T + H * 0.50) + ' C ' + P(W * 0.30, T + H * 0.68) + ' ' + P(W * 1.16, ey - H * 0.07) + ' ' + P(ex + rd * 0.6, ey); }
       return 'M' + (W + 40) + ' ' + (H * 0.09) + ' C ' + (W * 0.80) + ' ' + (H * 0.13) + ', ' + (W * 0.66) + ' ' + ey + ', ' + (ex + rd * 0.6) + ' ' + ey; };
-    this.setLine = (animate) => { try { const d = this.geo(); if (!d) return; const nn = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); this.fwP = nn.length >= 8 ? (() => { const S = []; let p = [nn[0], nn[1]]; for (let i = 2; i + 5 < nn.length; i += 6) { const q = [nn[i + 4], nn[i + 5]]; S.push([p, [nn[i], nn[i + 1]], [nn[i + 2], nn[i + 3]], q]); p = q; } return S; })() : null; if (animate) this.fwOn = false;
+    this.setLine = (animate) => { try { const d = this.geo(); if (!d) return; const nn = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); this.fwP = nn.length >= 8 ? (() => { const S = []; let p = [nn[0], nn[1]]; for (let i = 2; i + 5 < nn.length; i += 6) { const q = [nn[i + 4], nn[i + 5]]; S.push([p, [nn[i], nn[i + 1]], [nn[i + 2], nn[i + 3]], q]); p = q; } return S; })() : null; if (animate) { this.fwOn = false; cancelAnimationFrame(this.fwRaf); this.fwRaf = 0; }
       measure(); const hOn = !!this.fwP && heartOn(); if (animate) dotWait(hOn); else dotGo(); const dr = hOn ? shape(this.fwP) : d;
       ['f-p', 'f-pg'].forEach((id) => { const p = document.getElementById(id); if (!p) return; if (p.getAnimations) p.getAnimations().forEach((a) => a.cancel()); p.setAttribute('d', dr); p.style.strokeLinejoin = 'round'; if (this.fwOn) { p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; return; } const L = p.getTotalLength(); p.style.strokeDasharray = L;
-        if (animate && p.animate) { p.style.strokeDashoffset = L; const an = p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: hOn ? 2100 : 1600, delay: 500, easing: hOn ? 'cubic-bezier(.45,.05,.6,.95)' : 'cubic-bezier(.55,.05,.25,1)', fill: 'forwards' }); if (hOn && id === 'f-p') an.onfinish = () => dotGo(); }
-        else p.style.strokeDashoffset = animate ? L : 0; }); } catch (e) {} };
+        if (hOn) { p.style.strokeLinecap = 'round'; p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; }
+        else if (animate && p.animate) { p.style.strokeDashoffset = L; const an = p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: hOn ? 2100 : 1600, delay: 500, easing: hOn ? 'cubic-bezier(.45,.05,.6,.95)' : 'cubic-bezier(.55,.05,.25,1)', fill: 'forwards' }); if (hOn && id === 'f-p') an.onfinish = () => dotGo(); }
+        else p.style.strokeDashoffset = animate ? L : 0; }); if (hOn && animate) this.fwStart(); } catch (e) {} };
 
 
     this.sigStart = () => { try { const svg = document.getElementById('f-svg'), base = document.getElementById('f-p'); if (!svg || !base) return; let sp = document.getElementById('f-ps'); if (!sp) { sp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); sp.setAttribute('id', 'f-ps'); sp.setAttribute('class', 'f-path sig'); svg.appendChild(sp); }
@@ -127,12 +139,13 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
         this.sigT = setTimeout(run, 3800); }; run(); } catch (e) {} };
     this.fwFrame = (now) => { this.fwRaf = 0; if (!this.fwOn || !this.fwP) return; const r = root(), svg = document.getElementById('f-svg');
       const vis = r && !document.hidden && (window.__sxP || 0) < 0.01 && !(svg && svg.classList.contains('sx-hide')) && r.getBoundingClientRect().bottom > 0;
+      if (tsince() >= RV1) dotGo();
       if (vis && heartOn()) { const d = shape(this.fwP); ['f-p', 'f-pg'].forEach((id) => { const p = document.getElementById(id); if (p) p.setAttribute('d', d); }); }
       else if (vis) { const P = this.fwP, mob = r.offsetWidth < 700, k = Math.min(1, (now - this.fwT0) / 1200), k2 = Math.max(0, Math.min(1, (now - this.fwT0 - 3400) / 1800)), e0 = 0.2 * k * k * (3 - 2 * k) + 0.8 * k2 * k2 * (3 - 2 * k2), A = (mob ? 16 : 30) * e0, ph = (now / 1000) * (Math.PI * 2 / 7); let d = ''; const N = 96;
         for (let i = 0; i <= N; i++) { const u = i / N, v = 1 - u; const ns = P.length, sg = Math.min(ns - 1, Math.floor(u * ns)), t = u * ns - sg, w = 1 - t, Q = P[sg]; const x = w * w * w * Q[0][0] + 3 * w * w * t * Q[1][0] + 3 * w * t * t * Q[2][0] + t * t * t * Q[3][0]; const y0 = w * w * w * Q[0][1] + 3 * w * w * t * Q[1][1] + 3 * w * t * t * Q[2][1] + t * t * t * Q[3][1]; const dx = 3 * w * w * (Q[1][0] - Q[0][0]) + 6 * w * t * (Q[2][0] - Q[1][0]) + 3 * t * t * (Q[3][0] - Q[2][0]), dy = 3 * w * w * (Q[1][1] - Q[0][1]) + 6 * w * t * (Q[2][1] - Q[1][1]) + 3 * t * t * (Q[3][1] - Q[2][1]), dl = Math.hypot(dx, dy) || 1; const env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.04)), 1.4), off = A * env * Math.sin(Math.PI * 2 * 0.6 * u + ph); d += (i ? ' L ' : 'M ') + (x - dy / dl * off).toFixed(1) + ' ' + (y0 + dx / dl * off).toFixed(1); }
         ['f-p', 'f-pg'].forEach((id) => { const p = document.getElementById(id); if (p) p.setAttribute('d', d); }); }
       this.fwRaf = requestAnimationFrame(this.fwFrame); };
-    this.fwStart = () => { if (this.fwOn || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; dotGo(); this.fwOn = true; this.fwT0 = performance.now(); ['f-p', 'f-pg'].forEach((id) => { const p = document.getElementById(id); if (!p) return; if (p.getAnimations) p.getAnimations().forEach((a) => a.cancel()); p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; }); if (!this.fwRaf) this.fwRaf = requestAnimationFrame(this.fwFrame); };
+    this.fwStart = () => { if (this.fwOn || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; this.fwOn = true; this.fwT0 = performance.now(); ['f-p', 'f-pg'].forEach((id) => { const p = document.getElementById(id); if (!p) return; if (p.getAnimations) p.getAnimations().forEach((a) => a.cancel()); p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; }); if (!this.fwRaf) this.fwRaf = requestAnimationFrame(this.fwFrame); };
     this.play = () => { const r = root(); if (!r) return; this.t0 = Date.now(); this.knT0 = performance.now(); clearTimeout(this.sxIT); this.sxIT = setTimeout(() => { if (window.__kpSave) return; const go = () => { if ((window.__sxP || 0) < 0.01 && this.sxGo && !this.sxAuto) { this.sxLast = 0.4525; this.sxGo(0.4525); } }; window.__kpWhen ? window.__kpWhen(1, go) : go(); }, 10000); clearTimeout(this.kpWT); this.kpWT = setTimeout(() => window.__kpWarm && window.__kpWarm(), 3200); r.classList.remove('on'); void r.offsetWidth; r.classList.add('on'); this.setLine(true); clearTimeout(this.fwST); this.fwST = setTimeout(() => this.fwStart(), 2800); };
     this.reset = () => { const r = root(); if (!r) return; clearTimeout(this.sxIT); r.classList.remove('on'); this.setLine(false); const p = document.getElementById('f-p'), g = document.getElementById('f-pg'); [p, g].forEach((x) => { if (x) x.style.strokeDashoffset = x.style.strokeDasharray; }); };
     let inV = false, fontsOk = false;
