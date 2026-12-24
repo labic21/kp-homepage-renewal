@@ -11,12 +11,14 @@ class Page {
       wa = wmt.animate(fr, { duration: flash ? d : Math.max(300, Math.round(900 * Math.abs(0.9 - cur) / 0.7)), easing: flash ? 'linear' : 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }); }
     else { const d = Math.max(300, Math.round(2400 * Math.min(1, Math.max(0, cur - 0.2) / 0.7))); wa = wmt.animate([{ opacity: cur }, { opacity: 0.2 }], { duration: d, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }); } };
   const scrub = (t) => { if (!wmt || !wmt.animate) return; const cur = op(); if (wa) { wa.cancel(); wa = null; } wa = wmt.animate([{ opacity: cur }, { opacity: t }], { duration: 220, easing: 'ease-out', fill: 'forwards' }); };
-  const maxY = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight;
+  const maxY = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - (document.documentElement.clientHeight || window.innerHeight);
   this.k2Sc = () => { if (!wm) return; const y = window.scrollY || 0; if (Math.abs(y - lastY) >= 2) { dir = y > lastY ? 1 : -1; lastY = y; }
     const toEnd = maxY() - y;
     if (toEnd <= 4) { if (!on) { on = true; anim(true); } } else if (on) { const k = Math.min(1, toEnd / 260); scrub(PEAK() - (PEAK() - 0.2) * k); if (k >= 1) { on = false; anim(false); } }
-    clearTimeout(snT); snT = setTimeout(() => { if (snapping) return; const H = wm.offsetHeight, m = maxY(), te = m - (window.scrollY || 0);
-      if (te > 2 && te < H - 2) { snapping = true; window.scrollTo({ top: dir > 0 ? m : m - H, behavior: 'smooth' }); setTimeout(() => { snapping = false; }, 700); } }, 220); };
+    clearTimeout(snT); snT = setTimeout(snap, 220); };
+  // 덜 열리거나 덜 닫힌 채 멈추지 않게: 붙이는 중이면 미뤘다가, 끝난 뒤에도 한 번 더 확인 (도중에 휠을 건드리면 부드러운 스크롤이 끊김)
+  const snap = () => { clearTimeout(snT); if (snapping) { snT = setTimeout(snap, 150); return; } const H = wm.offsetHeight, m = maxY(), te = m - (window.scrollY || 0);
+    if (te > 2 && te < H - 2) { snapping = true; window.scrollTo({ top: dir > 0 ? m : m - H, behavior: 'smooth' }); setTimeout(() => { snapping = false; clearTimeout(snT); snT = setTimeout(snap, 220); }, 700); } };
   window.addEventListener('scroll', this.k2Sc, { passive: true });
 } catch (e) {}
 try { const k2 = document.querySelector('.k2'), dot = document.getElementById('k2-dot'), svg = document.querySelector('.k2-svg');
