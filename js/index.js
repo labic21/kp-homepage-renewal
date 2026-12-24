@@ -54,7 +54,7 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
     // 하트로 감긴 실 → '날리지'가 되면 오른쪽에서 당겨지듯 풀려 기존 라인이 됨
     // (실 길이를 유지한 채 각도로 계산: 하트가 둥글게 느슨해지고, 고리가 커지며 실 끝으로 빠져나감)
     const tsince = () => (this.knT0 == null || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) ? 1e9 : performance.now() - this.knT0;
-    const TAU = Math.PI * 2, NP = 1000, REL = 4720, RV0 = 600, RV1 = 2200;
+    const TAU = Math.PI * 2, NP = 1000, REL = 5250, RV0 = 600, RV1 = 2200;
     const cub = (Q, t) => { const w = 1 - t; return [0, 1].map((a) => w * w * w * Q[0][a] + 3 * w * w * t * Q[1][a] + 3 * w * t * t * Q[2][a] + t * t * t * Q[3][a]); };
     const flat = (segs) => { const o = []; segs.forEach((Q, i) => { for (let j = i ? 1 : 0; j <= 80; j++) o.push(cub(Q, j / 80)); }); return o; };
     const lens = (p) => { const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return L; };
@@ -100,7 +100,7 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
       return (this.knB = { e, hd, kk, sc: h.lp + lv / 2, key, P0: BP[0], tb, R: lv2, K, F, dir, w0, s0, ds, bl, S, loop }); };
     const rel = (t, w, z) => { if (t <= 0) return 1; const d = w * Math.sqrt(1 - z * z); return Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
     const shape = (P) => { const B = build(P), T = tsince(), t = (T - REL) / 1000, now = performance.now() / 1000, ds = B.ds;
-      const idle = 0.022 * sm((T - 3000) / 900) * Math.sin(TAU * (T - 3000) / 3400), amp = 20 * sm((T - 6300) / 2600), live = t < 4.5;
+      const idle = 0.022 * sm((T - 3000) / 900) * Math.sin(TAU * (T - 3000) / 3400), amp = 20 * sm((T - 6800) / 2400), live = t < 4.5;
       const p = Math.max(0, Math.min(1, (t - 0.1) / 1.75)), go = p * p * (3 - 2 * p), w = B.w0 * (1 + 0.3 * go), sag = 0.5 * sm(t / 0.85) + 0.13 * sm((t - 0.6) / 2.2), c = B.s0 + (B.bl + w * 0.75 - B.s0) * go, ra = rel(t - 0.05, 3.1, 0.72) * (1 + idle);
       const q = 5 * sm(t / 0.75), q0 = Math.min(4, Math.floor(q)), qf = q - q0, kc = 1 - sm(t / 0.3), use = c - w / 2 < B.S, pts = [[B.P0[0], B.P0[1]]]; let x = B.P0[0], y = B.P0[1];
       for (let i = 0; i < NP; i++) { const s = (i + 0.5) * ds; let a;
@@ -146,7 +146,7 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
         ['f-p', 'f-pg'].forEach((id) => { const p = document.getElementById(id); if (p) p.setAttribute('d', d); }); }
       this.fwRaf = requestAnimationFrame(this.fwFrame); };
     this.fwStart = () => { if (this.fwOn || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; this.fwOn = true; this.fwT0 = performance.now(); ['f-p', 'f-pg'].forEach((id) => { const p = document.getElementById(id); if (!p) return; if (p.getAnimations) p.getAnimations().forEach((a) => a.cancel()); p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; }); if (!this.fwRaf) this.fwRaf = requestAnimationFrame(this.fwFrame); };
-    this.play = () => { const r = root(); if (!r) return; this.t0 = Date.now(); this.knT0 = performance.now(); clearTimeout(this.sxIT); this.sxIT = setTimeout(() => { if (window.__kpSave) return; const go = () => { if ((window.__sxP || 0) < 0.01 && this.sxGo && !this.sxAuto) { this.sxLast = 0.4525; this.sxGo(0.4525); } }; window.__kpWhen ? window.__kpWhen(1, go) : go(); }, 10000); clearTimeout(this.kpWT); this.kpWT = setTimeout(() => window.__kpWarm && window.__kpWarm(), 3200); r.classList.remove('on'); void r.offsetWidth; r.classList.add('on'); this.setLine(true); clearTimeout(this.fwST); this.fwST = setTimeout(() => this.fwStart(), 2800); };
+    this.play = () => { const r = root(); if (!r) return; this.t0 = Date.now(); this.knT0 = performance.now(); clearTimeout(this.sxIT); this.sxIT = setTimeout(() => { if (window.__kpSave) return; const go = () => { if ((window.__sxP || 0) < 0.01 && this.sxGo && !this.sxAuto) { this.sxLast = 0.4525; this.sxGo(0.4525); } }; window.__kpWhen ? window.__kpWhen(1, go) : go(); }, 7700); clearTimeout(this.kpWT); this.kpWT = setTimeout(() => window.__kpWarm && window.__kpWarm(), 3200); r.classList.remove('on'); void r.offsetWidth; r.classList.add('on'); this.setLine(true); clearTimeout(this.fwST); this.fwST = setTimeout(() => this.fwStart(), 2800); };
     this.reset = () => { const r = root(); if (!r) return; clearTimeout(this.sxIT); r.classList.remove('on'); this.setLine(false); const p = document.getElementById('f-p'), g = document.getElementById('f-pg'); [p, g].forEach((x) => { if (x) x.style.strokeDashoffset = x.style.strokeDasharray; }); };
     let inV = false, fontsOk = false;
     const tryPlay = () => { if (fontsOk && inV && document.visibilityState === 'visible' && !this.playing) { this.playing = true; this.play(); } };
