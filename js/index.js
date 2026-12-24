@@ -62,8 +62,13 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
     const shape = (P) => { const r = root(), W = r.offsetWidth, H = r.offsetHeight, mob = W < 700, T = tsince(), E = P[P.length - 1][3];
       const q = Math.max(0, Math.min(1, (T - 4750) / 1300)), k = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, ql = Math.min(1, q * 1.15), kl = ql * ql * (3 - 2 * ql);
       const cur = (u) => { const ns = P.length, sg = Math.min(ns - 1, Math.floor(u * ns)); return cub(P[sg], u * ns - sg); };
-      const wave = (pt, u, amp) => { const a = cur(Math.max(0, u - 0.004)), b = cur(Math.min(1, u + 0.004)), dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.04)), 1.4), off = amp * env * Math.sin(Math.PI * 2 * 0.6 * u + (performance.now() / 1000) * (Math.PI * 2 / 7)); return [pt[0] - (b[1] - a[1]) / dl * off, pt[1] + (b[0] - a[0]) / dl * off]; };
       const A = (mob ? 16 : 30) * Math.max(0, Math.min(1, (T - 5800) / 1800));
+      const now = performance.now() / 1000, TAU = Math.PI * 2;
+      const idle = (mob ? 4 : 7) * Math.max(0, Math.min(1, (T - 2800) / 600)) * (1 - Math.max(0, Math.min(1, (T - 4750) / 500)));
+      const tb = (T - 4750) / 1000, big = (tb > 0 && tb < 4.5) ? (mob ? 46 : 95) * Math.min(1, tb / 0.22) * Math.exp(-tb / 0.95) : 0;
+      const sway = (pt, u) => { const a = cur(Math.max(0, u - 0.004)), b = cur(Math.min(1, u + 0.004)), dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.04)), 1.4);
+        const off = env * (A * Math.sin(TAU * 0.6 * u + now * TAU / 7) + idle * Math.sin(TAU * 1.4 * u - now * TAU / 2.6) + big * Math.sin(TAU * 0.8 * u - tb * TAU / 1.25));
+        return [pt[0] - (b[1] - a[1]) / dl * off, pt[1] + (b[0] - a[0]) / dl * off]; };
       // 화면 좌표로 변환 (끝점은 실제 시안닷에 맞춤)
       const sx = W / 1264, sy = H / 605, dEx = E[0] - (509 - 24) * sx, dEy = E[1] - (429 - 16) * sy;
       const map = (p, w) => [(p[0] - 24) * sx + dEx * w, (p[1] - 16) * sy + dEy * w];
@@ -71,14 +76,14 @@ try { const tr = document.getElementById('sx-track'), ov = document.getElementBy
       if (!mob) {
         const a = run(PRE, 60).map((p) => map(p, 0)), c0 = map(CR, 0), b = run(POST, 160).map((p) => { const w = Math.max(0, Math.min(1, (838 - p[0]) / (838 - 509))); return map(p, w * w); });
         const base = a.concat(b.slice(1)), L = [0]; for (let i = 1; i < base.length; i++) L.push(L[i - 1] + Math.hypot(base[i][0] - base[i - 1][0], base[i][1] - base[i - 1][1]));
-        const pts = base.map((p, i) => { const f = L[i] / L[L.length - 1], t = wave(cur(f), f, A); return [p[0] + (t[0] - p[0]) * k, p[1] + (t[1] - p[1]) * k]; });
+        const pts = base.map((p, i) => { const f = L[i] / L[L.length - 1], c = cur(f); return sway([p[0] + (c[0] - p[0]) * k, p[1] + (c[1] - p[1]) * k], f); });
         pre = pts.slice(0, a.length); post = pts.slice(a.length); C = pts[a.length - 1];
         loop = run(LOOP, 40).map((p) => { const m = map(p, 0); return [m[0] - c0[0], m[1] - c0[1]]; });
       } else {
-        const pts = []; for (let i = 0; i <= 320; i++) { const u = i / 320; pts.push(wave(cur(u), u, A)); } const ic = 92; pre = pts.slice(0, ic + 1); post = pts.slice(ic + 1); C = pts[ic];
+        const pts = []; for (let i = 0; i <= 320; i++) { const u = i / 320; pts.push(sway(cur(u), u)); } const ic = 92; pre = pts.slice(0, ic + 1); post = pts.slice(ic + 1); C = pts[ic];
         loop = run(LOOP, 40).map((p) => [(p[0] - CR[0]) * 0.68, (p[1] - CR[1]) * 0.68]);
       }
-      const rot = kl * 0.5, cs = Math.cos(rot), sn = Math.sin(rot), lp = kl >= 1 ? [] : loop.map(([x, y]) => [C[0] + (x * cs - y * sn) * (1 - kl), C[1] + (x * sn + y * cs) * (1 - kl)]);
+      const rot = kl * 0.5 + 0.035 * (idle / (mob ? 4 : 7)) * Math.sin(now * TAU / 2.6), cs = Math.cos(rot), sn = Math.sin(rot), lp = kl >= 1 ? [] : loop.map(([x, y]) => [C[0] + (x * cs - y * sn) * (1 - kl), C[1] + (x * sn + y * cs) * (1 - kl)]);
       const all = pre.concat(lp, post); let d = ''; for (let i = 0; i < all.length; i++) d += (i ? ' L ' : 'M ') + all[i][0].toFixed(1) + ' ' + all[i][1].toFixed(1); return d; };
     this.geo = () => { const r = root(), dot = document.getElementById('f-dot'); if (!r || !dot) return null;
       let ox = 0, oy = 0, e = dot; while (e && e !== r) { ox += e.offsetLeft; oy += e.offsetTop; e = e.offsetParent; }
