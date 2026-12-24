@@ -30,7 +30,8 @@
     '.kp-wl .kp-ch{opacity:0;transition:text-shadow .6s ease}' +
     '.kp-tl{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.8s ease}' +
     '.kp-mf,.kp-mb{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .3s linear}' +
-    '.kp-mf{z-index:1}.kp-mf i{position:absolute;border-radius:50%}.kp-mb{z-index:3;border-radius:50%}' +
+    '.kp-mf{z-index:1}.kp-mf i{position:absolute;border-radius:50%}.kp-mb{z-index:3;border-radius:50%}.kp-mb>i{position:absolute;inset:0;border-radius:50%;overflow:hidden;font-style:normal}' +
+    '.kp-mb>i:first-child{background:#0B0F1A}' +
     '.kp-kk{position:absolute;z-index:4;pointer-events:none;font:700 13px/1 Pretendard,system-ui,sans-serif;color:#C5CAD3;white-space:nowrap;opacity:0}' +
     '.kp-sw{position:absolute;z-index:4;width:4px;height:5px;margin:-2px 0 0 -2px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8AD8F5;pointer-events:none}' +
     '.kp-du{position:absolute;z-index:1;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#3A4252;pointer-events:none}' +
@@ -384,7 +385,7 @@
     function dimSign(x, vw) {                                   // 개미가 걸어 나가는 만큼 흰빛이 빠져 → 다 나가면 다크 톤
       if (!sign || !fin) return; if (fin.ex0 == null) fin.ex0 = x;
       var k = Math.max(0, Math.min(1, (x - fin.ex0) / (vw + 30 - fin.ex0))); sign.el.style.opacity = (1 - E(k)).toFixed(3);
-      marbleEnsure(); var P = spot(); marble(P.D * 4, P.x, P.y);          // 흰빛이 빠지는 만큼 점은 조금씩 입체로
+      marbleEnsure(); var P = spot(); marble(P.D * 4, P.x, P.y, mix([255, 255, 255], DIMC, E(k)));          // 흰빛이 빠지는 만큼 점은 조금씩 입체로
       M.mb.style.opacity = M.floor.style.opacity = E(k).toFixed(3); if (bd) bd.firstChild.style.opacity = (1 - E(k)).toFixed(3);
     }
     function settle(instant) {
@@ -410,14 +411,21 @@
       void glow.offsetWidth;                                          // 빛이 0 → 1로 천천히 켜지도록
     }
     var M = null;
+    function mix(a, b, t) { return a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }); }
+    var DIMC = [60, 63, 72], LITC = [220, 244, 251];
     function marbleEnsure() {
       if (M) return;
       var floor = document.createElement('div'); floor.className = 'kp-mf'; floor.innerHTML = '<i></i><i></i>'; wm.appendChild(floor);
       var mb = document.createElement('div'); mb.className = 'kp-mb'; mb.style.transformOrigin = '50% 100%'; wm.appendChild(mb);
-      M = { floor: floor, mb: mb };
+      var lens = document.createElement('i'), glass = document.createElement('i');
+      var w = wmt.cloneNode(true); w.removeAttribute('id'); w.querySelectorAll('.kp-ant,.k2-wk').forEach(function (n) { n.remove(); });
+      var cs = getComputedStyle(wmt); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'whiteSpace', 'display', 'alignItems', 'justifyContent', 'boxSizing', 'padding'].forEach(function (k) { w.style[k] = cs[k]; });
+      w.style.position = 'absolute'; w.style.margin = '0'; w.style.opacity = '1'; w.style.width = wmt.offsetWidth + 'px'; w.style.height = wmt.offsetHeight + 'px';
+      lens.appendChild(w); mb.appendChild(lens); mb.appendChild(glass);
+      M = { floor: floor, mb: mb, text: w, glass: glass };
     }
     // 유리구슬: 반짝임은 빛이 있는 쪽, 안쪽 맺힘·바닥 번짐은 반대쪽
-    function marble(R, lx, ly) {
+    function marble(R, lx, ly, behind) {             // behind: 구슬 뒤 글자의 지금 색
       var P = spot(), D = P.D, floor = M.floor, mb = M.mb;
       var dx = lx - P.x, dy = ly - P.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / R), ux = dx / d * m, uy = dy / d * m;
       var hx = 50 + ux * 28 - (1 - m) * 16, hy = 50 + uy * 28 - (1 - m) * 20, cx = 100 - hx, cy = 100 - hy;
@@ -425,11 +433,19 @@
       var at_ = function (x, y) { return 'circle at ' + x.toFixed(1) + '% ' + y.toFixed(1) + '%,'; };
       var st_ = mb.style;
       st_.width = st_.height = D + 'px'; st_.transform = (bd && bd.style.transform) || 'translate(' + (P.x - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px)';   // 점이 출렁이면 같이
-      st_.background = 'radial-gradient(' + at_(hx, hy) + '#fff 0,#fff 5%,rgba(255,255,255,.55) 8%,transparent 16%),' +
-        'radial-gradient(' + at_(50 + (cx - 50) * 1.25, 50 + (cy - 50) * 1.25) + 'rgba(214,250,255,.95) 0,rgba(110,224,252,.6) 18%,transparent 42%),' +
-        'radial-gradient(' + at_(hx, hy) + '#8FE3FA 0,#13B5EA 34%,#0A76A6 66%,#06405F 100%)';
-      st_.boxShadow = 'inset 0 0 ' + (D * 0.14).toFixed(1) + 'px rgba(2,26,44,.6),inset 0 0 1.5px rgba(200,245,255,.9),0 0 ' + (D * 0.35).toFixed(1) + 'px rgba(19,181,234,' + (0.18 + 0.2 * lum).toFixed(2) + ')';
-      st_.filter = 'brightness(' + lum.toFixed(3) + ')';
+      // 뒤 'ㅌ' 획을 구슬 중심에서 확대해 굴절처럼 보이게
+      var tx = M.text.style, wl = wmt.offsetLeft, wt = wmt.offsetTop;
+      tx.left = (wl - (P.x - P.R)).toFixed(1) + 'px'; tx.top = (wt - (P.y - P.R)).toFixed(1) + 'px';
+      tx.transformOrigin = (P.x - wl).toFixed(1) + 'px ' + (P.y - wt).toFixed(1) + 'px'; tx.transform = 'scale(1.35,1.28)'; tx.filter = 'blur(.9px)';
+      tx.color = 'rgb(' + behind.join(',') + ')';
+      var g = M.glass.style;
+      g.background = 'radial-gradient(' + at_(hx, hy) + '#fff 0,#fff 5%,rgba(255,255,255,.55) 8%,transparent 16%),' +
+        'radial-gradient(' + at_(50 + (cx - 50) * 1.25, 50 + (cy - 50) * 1.25) + 'rgba(214,250,255,.9) 0,rgba(110,224,252,.5) 18%,transparent 42%),' +
+        'radial-gradient(circle at 50% 50%,transparent 46%,rgba(7,100,142,.5) 76%,rgba(4,52,80,.92) 100%),' +
+        'radial-gradient(' + at_(hx, hy) + 'rgba(143,227,250,.82) 0,rgba(19,181,234,.72) 34%,rgba(17,160,212,.62) 66%,rgba(10,118,166,.7) 100%)';
+      g.boxShadow = 'inset 0 0 1.5px rgba(200,245,255,.9)';
+      g.filter = 'brightness(' + lum.toFixed(3) + ')';
+      st_.boxShadow = '0 0 ' + (D * 0.35).toFixed(1) + 'px rgba(19,181,234,' + (0.18 + 0.2 * lum).toFixed(2) + ')';
       var sh = floor.children[0].style, ca = floor.children[1].style, base = P.floor;
       var put = function (e, w, h, x, bg) { e.width = w + 'px'; e.height = h + 'px'; e.left = (x - w / 2).toFixed(1) + 'px'; e.top = (base - h / 2).toFixed(1) + 'px'; e.background = bg; };
       put(sh, D * 1.05, D * 0.22, P.x - ux * D * 0.22, 'radial-gradient(closest-side,rgba(2,8,18,.6),rgba(2,8,18,.25) 60%,transparent)');
@@ -437,7 +453,8 @@
     }
     function torchPaint() {
       var R = Math.max(150, wm.clientWidth * 0.17), at_ = ' at ' + T.x.toFixed(1) + 'px ' + T.y.toFixed(1) + 'px,';
-      marble(R, T.x, T.y);
+      var P3 = spot(), lit = Math.max(0, 1 - Math.hypot(T.x - P3.x, T.y - P3.y) / (R * 1.4)) * T.f;
+      marble(R, T.x, T.y, mix(DIMC, LITC, lit));
       T.layers[0].style.background = 'radial-gradient(circle ' + (R * 1.9).toFixed(0) + 'px' + at_ + 'rgba(19,181,234,.11),rgba(19,181,234,.04) 45%,transparent 100%)';
       [[1, 'circle ' + (R * 1.45).toFixed(0) + 'px' + at_ + 'rgba(0,0,0,.85) 0,rgba(0,0,0,.45) 55%,transparent 100%'],
        [2, 'circle ' + R.toFixed(0) + 'px' + at_ + '#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,.2) 70%,transparent 100%']].forEach(function (m) {
@@ -445,7 +462,7 @@
     }
     function torch(instant) {
       if (T) return;
-      var P = spot(); T = { x: P.x, y: P.y, px: -1, mouse: null, t0: 0, last: 0, on: false, layers: null };
+      var P = spot(); T = { x: P.x, y: P.y, f: 0, px: -1, mouse: null, t0: 0, last: 0, on: false, layers: null };
       var start = function () {
         window.__kpWmDim = true;                                      // 밴드가 다시 열려도 어두운 톤 유지
         wmt.style.opacity = '0.2'; T.on = true; T.t0 = 0; torchBuild(); requestAnimationFrame(run);
@@ -456,6 +473,7 @@
         var dt = Math.min(0.05, (now - (T.last || now)) / 1000); T.last = now;
         if (!vis) return;
         if (!T.t0) T.t0 = now;
+        T.f = Math.min(1, (now - T.t0) / 1800); if (T.f < 1) T.px = -1e4;      // 빛이 켜지는 동안 구슬 속 글자도 같이 밝아짐
         var P2 = spot(), tx = P2.x, ty = P2.y, k = 3, t = (now - T.t0 - 1300) / 4200;
         if (T.mouse) { tx = T.mouse.x; ty = T.mouse.y; k = 7; T.touched = true; }
         else if (!T.touched && t > 0 && t < 1) {                      // 처음 한 번: 점 → 첫 글자까지 훑고 돌아옴
