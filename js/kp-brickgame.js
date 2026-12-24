@@ -1,5 +1,5 @@
 /* 날리지포인트 F — 숨은 게임: 네온 벽돌깨기 (게임 모드 전용 엔진, 404.html?game=1)
-   - 네온 모드: 배경이 어두워지고 벽돌은 줄마다 다른 네온 컬러 (PC 8×6 · 모바일 6×8 = 48장)
+   - 네온 모드: 배경이 어두워지고 벽돌은 줄마다 다른 네온 컬러 (PC 10×6 = 60장 · 모바일 6×8 = 48장)
    - 슬롯머신 점수판: 숫자가 릴처럼 굴러감 · 연속으로 깰수록 배율 ×2 ×3 ×4 ×5 · 한 번에 와르르 깨면 BRILLIANT(빛줄기 + 별가루)
    - 효과 벽돌(무지개로 반짝): 멀티볼 · 바 확장 · 슬로우 · 피버(점수 ×2, 8초) · 보너스 +1
    - 단단한 벽돌: 프로젝트 문의 · 레거시 · 보안관제 · 커넥티드카 (두 번)
@@ -119,7 +119,13 @@
     var pre = /\/f-[a-z0-9]+\.html$/.test(location.pathname) || /f-404\.html/.test(location.pathname) ? 'f-' : '';
     var mob = window.innerWidth <= 640;
     // 벽돌 사이·위쪽에 공이 지나갈 틈을 둠 (틈으로 파고들면 위에서 와르르)
-    var COLS = mob ? 6 : 8, GAP = mob ? 10 : 16, GAPY = mob ? 10 : 14, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 150 : 140, CEIL0 = CEIL, GAPY0 = GAPY;
+    if (!mob) {   // PC는 10칸×6줄: 맨 윗줄에 2장, 나머지에 10장 추가 · 늘어난 만큼 제한 시간↑
+      LIST.splice(8, 0, { t: '플랫폼' }, { t: '고도화' });
+      ['퍼블리싱', '반응형', '접근성', '인프라', '보안', '음성인식', 'OCR', 'OSS', 'BSS', 'eSIM'].forEach(function (t) { LIST.push({ t: t }); });
+      STAGES[0].t = TLIM = 240; STAGES[1].t = 230; STAGES[2].t = 220;
+    }
+    var PK = mob ? 1 : 0.8;   // PC는 벽돌이 25% 늘어 장당 점수를 낮춤 (총점 수준 유지)
+    var COLS = mob ? 6 : 10, GAP = mob ? 10 : 14, GAPY = mob ? 10 : 14, BH = mob ? 20 : 22, TOP = mob ? 116 : 120, CEIL = mob ? 150 : 140, CEIL0 = CEIL, GAPY0 = GAPY;
     var st = document.createElement('style');
     var GT = 'background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 36%,#BDEBFA 60%,#DDF3FB 100%);-webkit-background-clip:text;background-clip:text;color:transparent';
     var GB = 'linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 45%,#FFFFFF 56%,#FFFFFF 100%)';
@@ -319,7 +325,7 @@
     // 판마다 벽돌 배치 섞기: 맨 윗줄 8장(메뉴·단단한 벽돌)은 고정, 나머지 40장은 무작위
     // 효과 벽돌은 한 줄에 최대 2장, 위아래로 붙지 않게, 피버는 맨 아랫줄 제외
     function shuffled() {
-      var FIX = 8, head = LIST.slice(0, FIX), rest = LIST.slice(FIX), fx = rest.filter(function (d) { return d.fx; }), plain = rest.filter(function (d) { return !d.fx; });
+      var FIX = mob ? 8 : 10, head = LIST.slice(0, FIX), rest = LIST.slice(FIX), fx = rest.filter(function (d) { return d.fx; }), plain = rest.filter(function (d) { return !d.fx; });
       var N = rest.length, rows = Math.ceil(LIST.length / COLS), rowOf = function (k) { return Math.floor((FIX + k) / COLS); }, colOf = function (k) { return (FIX + k) % COLS; };
       var mix = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
       for (var tries = 0; tries < 300; tries++) {
@@ -574,7 +580,7 @@
       var cx = b.x + b.w / 2, cy = b.y + b.h / 2; b.hp--; if (!mob || glints.length < 2) glints.push({ x: b.x, y: b.y, w: b.w, h: b.h, t: 0 });
       if (b.hp > 0) { b.el.classList.add('cr'); S.hard(); shake(4); burst(cx, cy, '#fff', 12, 240); ring(cx, cy, b.c, 56); addScore(2500 * mult, cx, b.y, '#fff'); rallyPts += 2500 * mult; hitStop(0.06); chipOff(b, ball); return; }
       b.alive = false; alive--; chain++; combo++; setMult(multOf(chain));
-      var fv = eff.fever > 0, up = ball && ball.up, pts = (b.d.hp ? 12500 : b.d.fx ? 15000 : 5000) * mult * (fv ? 2 : 1) * (up ? 2 : 1); rallyPts += pts;
+      var fv = eff.fever > 0, up = ball && ball.up, pts = (b.d.hp ? 12500 : b.d.fx ? 15000 : 5000) * mult * (fv ? 2 : 1) * (up ? 2 : 1) * PK; rallyPts += pts;
       addScore(pts, cx, b.y, fv ? RAIN[combo % RAIN.length] : up ? CY : b.c);
       // 연타가 쌓일수록 멈칫 · 흔들림 · 파편 · 저음이 단계적으로 커짐
       if (tAll - lastBrickSnd > 0.035) { lastBrickSnd = tAll; S.brick(chain); if (chain >= 4) S.kick(chain); }
