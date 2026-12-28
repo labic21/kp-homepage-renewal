@@ -26,16 +26,16 @@
 @media (max-width:640px){
   .sx-sc[data-k="3"]{background-image:url(../assets/main_02_rcs_m.jpg?v=15)!important;background-size:100% auto;background-position:50% 0}
   .sx-sc[data-k="2"]{background-image:url(../assets/main_03_ota_m.jpg)!important;background-size:100% auto;background-position:50% 0}
-  /* DMS: 이미지 상단을 블러로 늘려 붙이고(240px=20vw) 그 확장 구간에서 페이드 — 머리는 선명하게 유지 */
-  .sx-sc[data-k="1"]{background-image:url(../assets/main_04_dms_m.jpg?v=4)!important;height:126vw;background-size:100% auto;background-position:50% 2vw;
-    -webkit-mask-image:linear-gradient(180deg,transparent 2vw,rgba(0,0,0,.35) 11vw,#000 21vw);mask-image:linear-gradient(180deg,transparent 2vw,rgba(0,0,0,.35) 11vw,#000 21vw)}
+  /* DMS: 창틀과 천장을 위로 이어 그린 세로형 이미지 — 상단 페이드 없이 화면 끝까지 선명하게 */
+  .sx-sc[data-k="1"]{background-image:url(../assets/main_04_dms_m.jpg?v=5)!important;height:126vw;background-size:100% auto;background-position:50% 0;
+    -webkit-mask-image:none;mask-image:none}
 }
 
 /* 모바일 01: 소녀·여자 영상 — 오른쪽 크롭 + 상단 확장한 세로형 영상(1080x1094)을 전체 폭으로, 다른 장면과 같은 크기감 */
 @media (max-width:640px){
   .sx-ov #sx-v,.sx-ov #sx-v2{top:-2.3vw;left:0;width:100%;height:101.3vw;object-fit:cover;object-position:50% 0;
-    -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8vw,#000 17vw,#000 68vw,transparent 101vw);
-    mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8vw,#000 17vw,#000 68vw,transparent 101vw)}
+    -webkit-mask-image:linear-gradient(180deg,#000 68vw,transparent 101vw);
+    mask-image:linear-gradient(180deg,#000 68vw,transparent 101vw)}
   .sx-ov #sx-v2{top:-2.8vw} /* 머리 윗선을 02 DMS 남자 머리(약 21vw)에 맞춤 */
 }
 
