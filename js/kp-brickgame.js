@@ -381,7 +381,7 @@
       if (reduce || !AN.nd || !AN.nd.length) return; var nd = AN.nd, sz = mob ? 0.85 : 1.2, X, Y, ang, hopd = 0;
       if (!AN.on) { if (mode === 'play') AN.rest -= dt; if (AN.rest > 0 || mode !== 'play') return; AN.on = true; AN.x = AN.way > 0 ? -30 : W + 30; AN.y = H; AN.a = 0; AN.f = AN.way; AN.at = -1; AN.g = AN.way > 0 ? -1 : AN.per; AN.visit = 0; AN.q = []; AN.gx = null; AN.up = -1; AN.out = AN.leave = false; AN.sc = AN.wait = AN.cel = 0; AN.hop = null; AN.flee = null; antNext(); }
       if (alive === 0 && !AN.won) { AN.won = true; AN.cel = 6; } else if (alive > 0) AN.won = false;
-      if (AN.sc > 0) AN.sc -= dt; var v = (mob ? 50 : 92) * (AN.sc > 0 ? 3 : 1);
+      if (AN.sc > 0) AN.sc -= dt; var v = (mob ? 36 : 60) * (AN.sc > 0 ? 2.8 : 1);
       if (AN.hop) { var h = AN.hop; h.t += dt / h.d; var u = Math.min(1, h.t); X = h.x0 + (h.x1 - h.x0) * u; Y = h.y0 + (h.y1 - h.y0) * u; hopd = Math.sin(Math.PI * u) * h.h; ang = h.a0 + Math.atan2(Math.sin(h.a1 - h.a0), Math.cos(h.a1 - h.a0)) * u; AN.x = X; AN.y = Y; if (u >= 1) { AN.hop = null; AN.a = ang; } }
       else if (AN.cel > 0) { AN.cel--; antHop(AN.x, AN.y, AN.a, 16 + Math.random() * 8); AN.hop.d = 0.3; X = AN.x; Y = AN.y; ang = AN.a; }
       else if (AN.wait > 0) { AN.wait -= dt; X = AN.x; Y = AN.y; ang = AN.a; }
