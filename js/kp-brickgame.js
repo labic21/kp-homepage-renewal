@@ -176,7 +176,7 @@
       '.bg-g{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;border:1px dashed rgba(19,181,234,.4);border-radius:2px;color:' + GL + ';font:600 ' + (mob ? 10 : 12.5) + 'px/1 Pretendard,system-ui,sans-serif;text-decoration:none;white-space:nowrap;opacity:0;transition:opacity .4s,background-color .2s,color .2s;z-index:1}' +
       '.bg-g.on{opacity:1}.bg-g:hover{color:#0B0F1A;background:' + GB + ';border-style:solid;border-color:#FFFFFF}' +
       // 바 · 공
-      '.bg-wmb{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}.bg-wm{position:absolute;left:0;top:0;pointer-events:none;z-index:0}canvas.bg-wm:first-child{opacity:.075}.bg-ant{position:absolute;left:0;top:0;width:26px;height:16px;transform-origin:13px 12px;pointer-events:none;z-index:0;color:#A9B4C8;will-change:transform}.bg-ant svg{display:block;overflow:visible}.bg-ant .ad{filter:drop-shadow(0 0 3px rgba(19,181,234,.9))}.bg-ant.walk .la,.bg-ant.run .la{animation:bgLeg .22s linear infinite alternate}.bg-ant.walk .lb,.bg-ant.run .lb{animation:bgLeg .22s linear infinite alternate-reverse}.bg-ant.run .la,.bg-ant.run .lb{animation-duration:.08s}.bg-ant.hop .lg{transform:rotate(-24deg)}@keyframes bgLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}' +
+      '.bg-wmb{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}.bg-wm{position:absolute;left:0;top:0;pointer-events:none;z-index:0}img.bg-wm{opacity:.075;max-width:none}.bg-ant{position:absolute;left:0;top:0;width:26px;height:16px;transform-origin:13px 12px;pointer-events:none;z-index:0;color:#A9B4C8;will-change:transform}.bg-ant svg{display:block;overflow:visible}.bg-ant .ad{filter:drop-shadow(0 0 3px rgba(19,181,234,.9))}.bg-ant.walk .la,.bg-ant.run .la{animation:bgLeg .22s linear infinite alternate}.bg-ant.walk .lb,.bg-ant.run .lb{animation:bgLeg .22s linear infinite alternate-reverse}.bg-ant.run .la,.bg-ant.run .lb{animation-duration:.08s}.bg-ant.hop .lg{transform:rotate(-24deg)}@keyframes bgLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}' +
       '.bg-line{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(19,181,234,.3),transparent)}' +
       '.bg-pad{position:absolute;left:0;bottom:0;height:4px;background:' + GB + ';border-radius:3px;box-shadow:0 0 14px rgba(19,181,234,.6);will-change:transform,width;z-index:3;transition:width .25s cubic-bezier(.3,.7,.3,1),box-shadow .25s}' +
       '.bg-pad.wide{box-shadow:0 0 22px rgba(255,255,255,.95)}.bg-pad.hitf{background:#FFFFFF}' +
@@ -326,14 +326,16 @@
     var lineEl = document.createElement('div'); lineEl.className = 'bg-line'; floor.appendChild(lineEl);
     // 벽돌 뒤 배경: 회사소개 맨 아래처럼 어두운 '날리지포인트' 글자. 공이 지나가는 자리만 빛에 드러나고, 개미가 글자 위를 걸어 다님
     var WM = { txt: mob ? ['날리지', '포인트'] : ['날리지포인트'], lx: null, ly: 0, ok: false, LR: mob ? 170 : 330 };
-    WM.dim = document.createElement('canvas'); WM.lit = document.createElement('canvas'); WM.dim.className = WM.lit.className = 'bg-wm'; WM.box = document.createElement('div'); WM.box.className = 'bg-wmb'; WM.box.appendChild(WM.dim); WM.box.appendChild(WM.lit); floor.insertBefore(WM.box, floor.firstChild);
+    WM.dim = document.createElement('img'); WM.dim.alt = ''; WM.lit = document.createElement('canvas'); WM.dim.className = WM.lit.className = 'bg-wm'; WM.box = document.createElement('div'); WM.box.className = 'bg-wmb'; WM.box.appendChild(WM.dim); WM.box.appendChild(WM.lit); floor.insertBefore(WM.box, floor.firstChild);
     function wmBuild() {
       if (!W || !H) return; var q = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'), x = c.getContext('2d'), n = WM.txt.length, F = function (z) { x.font = '800 ' + z + 'px Pretendard, sans-serif'; if ('letterSpacing' in x) x.letterSpacing = (-0.065 * z) + 'px'; };
       F(200); var mw = 0; WM.txt.forEach(function (t) { var m = x.measureText(t); mw = Math.max(mw, m.actualBoundingBoxRight + m.actualBoundingBoxLeft); }); var fs = 200 * (W - 4) / mw;
       c.width = Math.round(W * q); c.height = Math.round(H * q); x.setTransform(q, 0, 0, q, 0, 0); F(fs); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
       WM.txt.forEach(function (t, k) { var m = x.measureText(t); x.fillText(t, 2 + m.actualBoundingBoxLeft + (W - 4 - m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, H - (mob ? 34 : 30) - fs * 0.075 - (n - 1 - k) * fs * 0.98); });
       var bb = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY), g0 = x.createLinearGradient(0, bb - 90, 0, bb + 30); g0.addColorStop(0, 'rgba(0,0,0,.38)'); g0.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = g0; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';   // 벽돌 자리에서는 옅게
-      WM.src = c; WM.q = q; WM.fs = fs; WM.dim.width = c.width; WM.dim.height = c.height; WM.dim.style.width = W + 'px'; WM.dim.style.height = H + 'px'; WM.dim.getContext('2d').drawImage(c, 0, 0);
+      WM.src = c; WM.q = q; WM.fs = fs; WM.dim.style.width = W + 'px'; WM.dim.style.height = H + 'px';
+      // 한 번 그린 캔버스는 그래픽 메모리가 정리되면 비워질 수 있어서(긴 플레이, 탭 전환), 글자는 이미지로 바꿔 보관
+      WM.dim.onload = function () { if (WM.src === c) WM.src = WM.dim; }; WM.dim.src = c.toDataURL();
       var L = WM.LR * 2; WM.lit.width = WM.lit.height = Math.round(L); WM.lit.style.width = WM.lit.style.height = L + 'px'; WM.ok = true; antBuild(c);
     }
     function wmDraw(dt) {   // 공을 따라가는 빛 — 공 둘레만 다시 그려서 가벼움
@@ -611,7 +613,7 @@
     }
     // 빛망울 스프라이트 (전구 · 플레어) — 한 번만 그려두고 재사용
     function mkSpr(c) { var cv0 = document.createElement('canvas'); cv0.width = cv0.height = 64; var g = cv0.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, c); gr.addColorStop(0.35, c.replace(/[\d.]+\)$/, '0.35)')); gr.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return cv0; }
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, c); gr.addColorStop(0.35, c.replace(/[\d.]+\)$/, '0.35)')); gr.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); var im = new Image(); im.src = cv0.toDataURL(); return im; }
     var SPR = { warm: mkSpr('rgba(170,225,250,1)'), gold: mkSpr('rgba(19,181,234,1)'), ivory: mkSpr('rgba(255,255,255,1)'), ruby: mkSpr('rgba(224,67,94,1)') };
     var SPRC = [SPR.ivory, SPR.warm, SPR.gold, SPR.warm];
     function starPath(x, cx, cy, r) { x.beginPath(); x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r); x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill(); }
