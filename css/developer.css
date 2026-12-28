@@ -148,3 +148,9 @@
 .dv-s{font-size:15px;color:#4A5263}
 .dv-cols .dv-c .dv-sub{font-size:15px!important;color:#4A5263!important}
 @media (max-width:640px){.dv-cols .dv-c .dv-sub{font-size:15.5px!important}}
+/* SUPPORT 연락처: 문의 페이지(DIRECT)와 같은 크기 */
+.dv-tel,.dv-c .dv-mail{display:block;width:fit-content;color:#0B0F1A;text-decoration:none;background:linear-gradient(#0B0F1A,#0B0F1A) 0 100%/0 1px no-repeat;transition:background-size .4s cubic-bezier(.16,1,.3,1)}
+.dv-tel{font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1.15;background-size:0 2px}
+.dv-c .dv-mail{margin-top:6px;font-size:16px;font-weight:500}
+.dv-tel:hover{background-size:100% 2px}.dv-c .dv-mail:hover{background-size:100% 1px}
+@media (max-width:640px){.dv-tel{font-size:26px}}
