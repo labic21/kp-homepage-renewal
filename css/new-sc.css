@@ -3,6 +3,9 @@
 .sx-sc,.sx-sc[data-k="1"]{transform:scale(1.06);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
 .sx-sc.on,.sx-sc[data-k="1"].on{transform:scale(1)}
+/* 03 장면만 반대로: 01 커짐 · 02 작아짐 · 03 커짐 · 04 작아짐 */
+.sx-sc[data-k="2"]{transform:scale(1)}
+.sx-sc[data-k="2"].on{transform:scale(1.06)}
 
 /* PC·태블릿: 배경을 전체 폭으로 깔고 왼쪽 타이포 뒤로 연하게 겹침 */
 @media (min-width:641px){
