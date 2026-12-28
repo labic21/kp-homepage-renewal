@@ -22,15 +22,56 @@ class Page {
   window.addEventListener('scroll', this.k2Sc, { passive: true });
 } catch (e) {}
 try { const k2 = document.querySelector('.k2'), dot = document.getElementById('k2-dot'), svg = document.querySelector('.k2-svg');
+  // PC: 선이 바뀌는 단어(잇는·담는·여는)를 한 바퀴 감고 시안닷으로 — 위쪽은 글자 뒤, 아래쪽은 글자 앞으로 지나감
+  const LP = { pts: null }, TH = { speed: 3.3, freq: 0.58, freqX: 0.44, damp: 3.1, soft: 0.2, force: 4, side: 1.36, sway: 2.32 };
+  const loopGeo = (sl, ex, ey, rd) => { const r = k2.querySelector('.k2-r'), em = parseFloat(getComputedStyle(r).fontSize); let x = 0, y = 0, e = r; while (e && e !== k2) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    const cx = x - sl + r.offsetWidth / 2 - em * 0.03, cy = y + em * 0.52, X = ex + rd * 0.6, p = (a, b) => [cx + a * em, cy + b * em];
+    const S = [[-20, ey - em * 1.35], [cx * 0.42, ey - em * 0.72], p(-3.0, 0.42), p(-1.75, 0.52),   // 들어오는 선
+      p(-0.75, 0.60), p(0.99, 0.42), p(1.0, -0.08),      // 단어 아래 → 오른쪽
+      p(1.01, -0.42), p(0.55, -0.55), p(0.02, -0.53),    // 위로 (글자 뒤)
+      p(-0.55, -0.51), p(-1.02, -0.26), p(-1.0, 0.05),   // 왼쪽
+      p(-0.98, 0.40), p(-0.35, 0.60), p(0.75, 0.60),     // 다시 아래
+      [cx + em * 1.55, cy + em * 0.60], [X - em * 0.55, ey + em * 0.13], [X, ey]];
+    const raw = []; for (let i = 0; i + 3 < S.length; i += 3) for (let k = i ? 1 : 0; k <= 80; k++) { const t = k / 80, w = 1 - t, a = w * w * w, b = 3 * w * w * t, c = 3 * w * t * t, d = t * t * t; raw.push([a * S[i][0] + b * S[i + 1][0] + c * S[i + 2][0] + d * S[i + 3][0], a * S[i][1] + b * S[i + 1][1] + c * S[i + 2][1] + d * S[i + 3][1]]); }
+    let P = raw; const even = (Q, n) => { const L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); const T = L[L.length - 1], o = []; let j = 1; for (let i = 0; i <= n; i++) { const g = T * i / n; while (j < Q.length - 1 && L[j] < g) j++; const f = (g - L[j - 1]) / ((L[j] - L[j - 1]) || 1); o.push([Q[j - 1][0] + (Q[j][0] - Q[j - 1][0]) * f, Q[j - 1][1] + (Q[j][1] - Q[j - 1][1]) * f]); } o.T = T; return o; };
+    P = even(P, 420); for (let q = 0; q < 14; q++) { const O = P.map((v) => v.slice()); for (let i = 2; i < P.length - 2; i++) for (let c = 0; c < 2; c++) O[i][c] = (P[i - 1][c] + P[i][c] * 2 + P[i + 1][c]) / 4; P = O; } P = even(P, 420);   // 마디 없이 매끈하게
+    const step = P.T / 420; let top = 0, ty = 1e9; P.forEach((v, i) => { if (i > 100 && Math.abs(v[0] - cx) < em && v[1] < ty) { ty = v[1]; top = i; } });
+    LP.pts = P.map((v, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(420, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [v[0], v[1], -(b[1] - a[1]) / l, (b[0] - a[0]) / l, i * step]; });
+    LP.s0 = top * step; LP.T = P.T; LP.em = em; LP.cx = cx; LP.cy = cy; SM.uy = null;
+    const c2 = document.getElementById('k2-cr2'); if (c2) { c2.setAttribute('x', cx - em * 1.3); c2.setAttribute('width', em * 2.6); c2.setAttribute('y', cy); }
+    const c1 = document.getElementById('k2-cr'), gf = document.getElementById('k2-pgf'); if (c1) { c1.setAttribute('x', -9999); c1.setAttribute('width', 9999 + cx - em * 1.29); } if (gf) gf.style.display = 'none';   // 단어 앞까지는 선 전체가 글자 앞 — 중간에 앞뒤가 바뀌어 끊겨 보이지 않게
+    return 'M ' + LP.pts.map((v) => v[0].toFixed(1) + ' ' + v[1].toFixed(1)).join(' L '); };
+  // 실처럼 움직이게: 선을 421개 점으로 보고 장력·복원력·감쇠를 계산. 단어가 굴러 올라갈 때 닿는 아래 가닥이 먼저 끌리고, 위쪽은 조금 늦게 따라오며 힘이 선을 타고 퍼짐
+  const SM = { uy: null, last: 0, acc: 0 };
+  const simReset = () => { const n = LP.pts.length; ['uy', 'vy', 'ux', 'vx', 'tm'].forEach((k) => { SM[k] = new Float64Array(n); }); SM.last = 0; SM.acc = 0;
+    SM.w = LP.pts.map((v) => { const q = Math.min(1, Math.max(0, (Math.abs(v[4] - LP.s0) - LP.em * 2.9) / (LP.em * 1.8))); return 1 - q * q * (3 - 2 * q); });
+    SM.lo = LP.pts.map((v) => { const q = Math.min(1, Math.max(0, 0.5 + (v[1] - LP.cy) / LP.em)); return q * q * (3 - 2 * q); }); };
+  const pull = (t) => t <= 0 ? 0 : (t / 0.11) * Math.exp(1 - t / 0.11);   // 글자가 빠르게 올라가는 순간의 힘
+  // 한쪽이 먼저 당겨지고 반대쪽이 늦게 따라와서 좌우로 쏠렸다 넘어오고 살짝 기욺. 방향은 단어마다 번갈아 바뀜
+  const simStep = (dt, b) => { const n = LP.pts.length, h = LP.T / (n - 1), em = LP.em, c2 = Math.pow(em * TH.speed / h, 2), D = TH.damp, dir = SM.dir || 1, vis = TH.soft, M = SM.tm;
+    for (let ax = 0; ax < 2; ax++) { const U = ax ? SM.ux : SM.uy, V = ax ? SM.vx : SM.vy, K = Math.pow(Math.PI * 2 * (ax ? TH.freqX : TH.freq), 2), Dm = ax ? D * 0.78 : D;
+      for (let i = 1; i < n - 1; i++) { const w = SM.w[i]; let F = 0; if (w > 0 && b > 0 && b < 2) { const lo = SM.lo[i], dx = Math.max(-1.2, Math.min(1.2, (LP.pts[i][0] - LP.cx) / em)), f = pull(b - 0.11 * (1 + dir * dx * 0.85));   // 당기는 쪽부터 차례로
+            F = ax ? w * em * (TH.side * dx * f + dir * TH.sway * (0.45 + 0.75 * (1 - lo)) * pull(b - 0.06) - dir * TH.sway * 0.55 * lo * pull(b - 0.34)) : -w * em * TH.force * (lo - (1 - lo) * 0.12) * f; }
+        V[i] += dt * (c2 * (U[i - 1] - 2 * U[i] + U[i + 1]) - K * U[i] - Dm * V[i] + F); }
+      for (let k = 0; k < 3; k++) { for (let i = 1; i < n - 1; i++) M[i] = V[i] + vis * (V[i - 1] - 2 * V[i] + V[i + 1]); for (let i = 1; i < n - 1; i++) V[i] = M[i]; }
+      for (let i = 1; i < n - 1; i++) U[i] += dt * V[i]; } };
+  const loopFrame = (now) => { const e0 = Math.min(1, (now - WV.t0) / 1800), ramp = e0 * e0 * (3 - 2 * e0), em = LP.em, DT = 1 / 240; if (!SM.uy || SM.uy.length !== LP.pts.length) simReset();
+    if (WV.bT !== SM.bT) { SM.bT = WV.bT; SM.dir = SM.dir === 1 ? -1 : 1; }
+    const el = SM.last ? Math.min(0.1, (now - SM.last) / 1000) : 0; SM.last = now; SM.acc += el; while (SM.acc >= DT) { SM.acc -= DT; simStep(DT, (now - WV.bT) / 1000 - SM.acc); }
+    const X = LP.pts[LP.pts.length - 1][0], A = 4.5 * ramp * em / 104, t = now / 1000, ph = t * Math.PI * 2 / 6.5;
+    const tl = 0.026 * ramp * Math.sin(t * 0.72 + 2), sx = em * 0.028 * ramp * Math.sin(t * 0.83 + 0.6), wb = 0.022 * ramp;   // 평소에도 고리가 좌우로 천천히 떠다니며 모양이 조금씩 바뀜
+    return 'M ' + LP.pts.map((v, i) => { const u = Math.min(1, Math.max(0, v[0] / X)), env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.02)), 1.1), w = SM.w[i], dx = v[0] - LP.cx, dy = v[1] - LP.cy, near = w * Math.max(0, 1 - Math.pow(dx / (em * 2.6), 2)), rr = wb * Math.cos(2 * Math.atan2(dy * 1.9, dx) - t * 1.05);
+      return (v[0] + SM.ux[i] + near * (sx + dx * rr - dy * tl)).toFixed(2) + ' ' + (v[1] + A * env * Math.sin(Math.PI * 2 * 1.35 * u - ph) + SM.uy[i] + near * (dy * rr * 1.6 + dx * tl)).toFixed(2); }).join(' L '); };
   const geo = () => { if (!k2 || !dot || !svg) return null; let ox = 0, oy = 0, e = dot; while (e && e !== k2) { ox += e.offsetLeft; oy += e.offsetTop; e = e.offsetParent; } if (e !== k2) { const kr = k2.getBoundingClientRect(), dr = dot.getBoundingClientRect(); ox = dr.left - kr.left; oy = dr.top - kr.top; } const W = svg.getBoundingClientRect().width, rd = dot.offsetWidth / 2, ex = ox + rd - (svg.getBoundingClientRect().left - k2.getBoundingClientRect().left), ey = oy + rd; const sl = svg.getBoundingClientRect().left - k2.getBoundingClientRect().left; const w1 = document.getElementById('k2-w1'), cr = document.getElementById('k2-cr'); if (w1 && cr) { let wx = 0, q = w1; while (q && q !== k2) { wx += q.offsetLeft; q = q.offsetParent; } cr.setAttribute('x', wx - sl - 2); cr.setAttribute('width', w1.offsetWidth + 4); }
     if (!W || !isFinite(ey)) return null;   // 아직 레이아웃 전(폭 0)이면 그리지 않음
-    if (W < 700) { const T = 2, H = ey - T, X0 = -sl, VW = k2.offsetWidth, P = (x, y) => (X0 + (+x) * VW / W).toFixed(1) + ' ' + (+y).toFixed(1); return 'M ' + P(-40, T) + ' C ' + P(W * 0.256, T + H * 0.26) + ' ' + P(W * 0.564, T + H * 0.464) + ' ' + P(W * 0.769, T + H * 0.612) + ' C ' + P(W * 0.885, T + H * 0.694) + ' ' + P(W * 0.744, ey) + ' ' + (ex + rd * 0.6).toFixed(1) + ' ' + ey; }
-    return 'M -20 ' + (ey - 140) + ' C ' + (W * 0.29) + ' ' + (ey - 60) + ', ' + (W * 0.515) + ' ' + (ey + 100) + ', ' + (ex + rd * 0.6) + ' ' + ey; };
+    if (W < 700) { const gf = document.getElementById('k2-pgf'); if (gf) gf.style.display = ''; LP.pts = null; const T = 2, H = ey - T, X0 = -sl, VW = k2.offsetWidth, P = (x, y) => (X0 + (+x) * VW / W).toFixed(1) + ' ' + (+y).toFixed(1); return 'M ' + P(-40, T) + ' C ' + P(W * 0.256, T + H * 0.26) + ' ' + P(W * 0.564, T + H * 0.464) + ' ' + P(W * 0.769, T + H * 0.612) + ' C ' + P(W * 0.885, T + H * 0.694) + ' ' + P(W * 0.744, ey) + ' ' + (ex + rd * 0.6).toFixed(1) + ' ' + ey; }
+    return loopGeo(sl, ex, ey, rd); };
   const WV = { P: null, on: false, t0: 0, bT: -1e9, raf: 0,
-    parse: (d) => { const n = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); return n.length >= 8 ? (() => { const S = []; let p = [n[0], n[1]]; for (let i = 2; i + 5 < n.length; i += 6) { const q = [n[i + 4], n[i + 5]]; S.push([p, [n[i], n[i + 1]], [n[i + 2], n[i + 3]], q]); p = q; } return S; })() : null; } };
-  const wavePaths = () => ['k2-p', 'k2-pg', 'k2-pf', 'k2-pgf'].map((id) => document.getElementById(id)).filter(Boolean);
+    parse: (d) => { const n = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); return n.length > 60 ? n : n.length >= 8 ? (() => { const S = []; let p = [n[0], n[1]]; for (let i = 2; i + 5 < n.length; i += 6) { const q = [n[i + 4], n[i + 5]]; S.push([p, [n[i], n[i + 1]], [n[i + 2], n[i + 3]], q]); p = q; } return S; })() : null; } };
+  const wavePaths = () => ['k2-p', 'k2-pg', 'k2-pf', 'k2-pgf', 'k2-pf2'].map((id) => document.getElementById(id)).filter(Boolean);
   const waveFrame = (now) => { WV.raf = 0; if (!WV.on || !WV.P) return;
     if (!document.hidden) { const kr = k2.getBoundingClientRect(); if (kr.bottom > 0 && kr.top < window.innerHeight) {
+      if (LP.pts && svg.getBoundingClientRect().width >= 700) { const dd = loopFrame(now); wavePaths().forEach((p) => p.setAttribute('d', dd)); WV.raf = requestAnimationFrame(waveFrame); return; }
       const P = WV.P, mob = svg.getBoundingClientRect().width < 700, ramp = Math.min(1, (now - WV.t0) / 1800), e0 = ramp * ramp * (3 - 2 * ramp);
       const since = now - WV.bT, bump = since < 0 ? 0 : Math.min(1, since / 260) * Math.exp(-Math.max(0, since - 260) / 900);
       const A = (mob ? 9 : 5) * e0 + (mob ? 17 : 22) * bump, ph = (now / 1000) * (Math.PI * 2 / 6.5) + bump * 1.2;
@@ -49,14 +90,14 @@ try { const k2 = document.querySelector('.k2'), dot = document.getElementById('k
       if (sp.animate) { const a = sp.animate([{ strokeDashoffset: seg, opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.86 }, { strokeDashoffset: -L, opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }); a.onfinish = () => { if (dot.animate) dot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); }; } } catch (e) {} };
   const waveStart = () => { if (WV.on) return; WV.on = true; WV.t0 = performance.now(); wavePaths().forEach((p) => { if (p.getAnimations) p.getAnimations().forEach((a) => a.cancel()); p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; }); if (!WV.raf) WV.raf = requestAnimationFrame(waveFrame); };
   this.k2Wave = WV;
-  const set = (anim) => { const d = geo(); if (!d) return; WV.P = WV.parse(d); ['k2-p', 'k2-pg', 'k2-pf', 'k2-pgf'].forEach((id) => { const p = document.getElementById(id); if (!p) return; if (p.getAnimations) p.getAnimations().forEach((a) => a.cancel()); p.setAttribute('d', d); if (WV.on) { p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; return; } const L = p.getTotalLength(); p.style.strokeDasharray = L;
-    if (anim && p.animate) { p.style.strokeDashoffset = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 1600, delay: 500, easing: 'cubic-bezier(.55,.05,.25,1)', fill: 'forwards' }); } else p.style.strokeDashoffset = 0; }); };
+  const set = (anim) => { const d = geo(); if (!d) return; WV.P = WV.parse(d); ['k2-p', 'k2-pg', 'k2-pf', 'k2-pgf', 'k2-pf2'].forEach((id) => { const p = document.getElementById(id); if (!p) return; if (p.getAnimations) p.getAnimations().forEach((a) => a.cancel()); p.setAttribute('d', d); if (WV.on) { p.style.strokeDasharray = 'none'; p.style.strokeDashoffset = 0; return; } const L = p.getTotalLength(); p.style.strokeDasharray = L;
+    if (anim && p.animate) { p.style.strokeDashoffset = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: isMob() ? 1600 : 2300, delay: 500, easing: isMob() ? 'cubic-bezier(.55,.05,.25,1)' : 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }); } else p.style.strokeDashoffset = 0; }); };
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rs = k2.querySelector('.k2-rs'); let idx = 0;
   const roll = () => { if (!rs) return; idx++; rs.style.transform = 'translateY(' + (-idx * 1.02) + 'em)'; WV.bT = performance.now();
     if (idx === 3) this.k2T3 = setTimeout(() => { rs.style.transition = 'none'; rs.style.transform = 'translateY(0)'; idx = 0; void rs.offsetWidth; rs.style.transition = ''; }, 1100);
     this.k2T2 = setTimeout(roll, 7000); };
-  const start = () => { if (reduce) { k2.classList.add('k2-lit'); return; } set(true); this.k2T1 = setTimeout(() => { k2.classList.add('k2-lit'); this.k2T4 = setTimeout(waveStart, 700); }, 2100); this.k2T2 = setTimeout(roll, 5000); };
+  const start = () => { if (reduce) { k2.classList.add('k2-lit'); return; } set(true); this.k2T1 = setTimeout(() => { k2.classList.add('k2-lit'); this.k2T4 = setTimeout(waveStart, 700); }, isMob() ? 2100 : 2700); this.k2T2 = setTimeout(roll, 5000); };
   const fr = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 100px Pretendard'), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
   fr.then(() => requestAnimationFrame(() => setTimeout(start, 60)));
   this.k2Rs = () => set(false); window.addEventListener('resize', this.k2Rs);
