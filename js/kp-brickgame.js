@@ -176,7 +176,7 @@
       '.bg-g{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;border:1px dashed rgba(19,181,234,.4);border-radius:6px;color:' + GL + ';font:600 ' + (mob ? 10 : 12.5) + 'px/1 Pretendard,system-ui,sans-serif;text-decoration:none;white-space:nowrap;opacity:0;transition:opacity .4s,background-color .2s,color .2s;z-index:1}' +
       '.bg-g.on{opacity:1}.bg-g:hover{color:#0B0F1A;background:' + GB + ';border-style:solid;border-color:#FFFFFF}' +
       // 바 · 공
-      '.bg-wm{position:absolute;left:0;top:0;pointer-events:none;z-index:0}canvas.bg-wm:first-child{opacity:.075}.bg-b:not(.t2){background-color:#10162A!important}.bg-ant{position:absolute;left:0;top:0;width:26px;height:16px;transform-origin:13px 12px;pointer-events:none;z-index:0;color:#A9B4C8;will-change:transform}.bg-ant svg{display:block;overflow:visible}.bg-ant.walk .la,.bg-ant.run .la{animation:bgLeg .22s linear infinite alternate}.bg-ant.walk .lb,.bg-ant.run .lb{animation:bgLeg .22s linear infinite alternate-reverse}.bg-ant.run .la,.bg-ant.run .lb{animation-duration:.08s}.bg-ant.hop .lg{transform:rotate(-24deg)}@keyframes bgLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}' +
+      '.bg-wm{position:absolute;left:0;top:0;pointer-events:none;z-index:0}canvas.bg-wm:first-child{opacity:.075}.bg-b:not(.t2){background-color:#10162A!important}.bg-ant{position:absolute;left:0;top:0;width:26px;height:16px;transform-origin:13px 12px;pointer-events:none;z-index:0;color:#A9B4C8;will-change:transform}.bg-ant svg{display:block;overflow:visible}.bg-ant .ad{filter:drop-shadow(0 0 3px rgba(19,181,234,.9))}.bg-ant.walk .la,.bg-ant.run .la{animation:bgLeg .22s linear infinite alternate}.bg-ant.walk .lb,.bg-ant.run .lb{animation:bgLeg .22s linear infinite alternate-reverse}.bg-ant.run .la,.bg-ant.run .lb{animation-duration:.08s}.bg-ant.hop .lg{transform:rotate(-24deg)}@keyframes bgLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}' +
       '.bg-line{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(19,181,234,.3),transparent)}' +
       '.bg-pad{position:absolute;left:0;bottom:0;height:4px;background:' + GB + ';border-radius:3px;box-shadow:0 0 14px rgba(19,181,234,.6);will-change:transform,width;z-index:3;transition:width .25s cubic-bezier(.3,.7,.3,1),box-shadow .25s}' +
       '.bg-pad.wide{box-shadow:0 0 22px rgba(255,255,255,.95)}.bg-pad.hitf{background:#FFFFFF}' +
@@ -342,7 +342,7 @@
     // 개미: 왼쪽 밖에서 들어와 글자를 차례로 건너 오른쪽으로 나가고, 잠시 뒤 반대로 돌아옴. 글자 안에서 도는 길은 매번 다름
     // 벽돌에 가린 곳은 피하고(깨지면 그만큼 위로도 감), 공이 다가오면 놀라 반대로 달아났다가 가던 길로, 판을 깨면 폴짝폴짝
     var AN = { L: null }, antEl = document.createElement('div'); antEl.className = 'bg-ant'; antEl.style.opacity = 0;
-    antEl.innerHTML = '<svg width="26" height="16" viewBox="-13 -12 26 16"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g class="lg la" style="transform-origin:-1px -4px"><path d="M-1 -4 L-4 -2 L-6 0"/><path d="M1 -4 L2.5 -2 L4.5 0"/></g><g class="lg lb" style="transform-origin:0 -4px"><path d="M0 -4 L-1 -2 L-1.5 0"/><path d="M-1.5 -4 L-6.5 -2.4 L-9 0" opacity=".55"/><path d="M1.5 -4 L4 -2.2 L6.5 0" opacity=".55"/></g><path d="M5.4 -5.6 Q7 -9 9.6 -9.6"/></g><g fill="currentColor"><ellipse cx="-6.2" cy="-5" rx="4.6" ry="3.3"/><ellipse cx="-.4" cy="-4.6" rx="2.5" ry="1.7"/><circle cx="4.1" cy="-5" r="2.3"/></g></svg>';
+    antEl.innerHTML = '<svg width="26" height="16" viewBox="-13 -12 26 16"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g class="lg la" style="transform-origin:-1px -4px"><path d="M-1 -4 L-4 -2 L-6 0"/><path d="M1 -4 L2.5 -2 L4.5 0"/></g><g class="lg lb" style="transform-origin:0 -4px"><path d="M0 -4 L-1 -2 L-1.5 0"/><path d="M-1.5 -4 L-6.5 -2.4 L-9 0" opacity=".55"/><path d="M1.5 -4 L4 -2.2 L6.5 0" opacity=".55"/></g><path d="M5.4 -5.6 Q7 -9 9.6 -9.6"/></g><g fill="currentColor"><ellipse cx="-6.2" cy="-5" rx="4.6" ry="3.3"/><ellipse cx="-.4" cy="-4.6" rx="2.5" ry="1.7"/><circle cx="4.1" cy="-5" r="2.3"/></g><circle class="ad" cx="8.4" cy="-3.6" r="2.7" fill="#13B5EA"/></svg>';
     floor.insertBefore(antEl, WM.lit.nextSibling); if (reduce) antEl.style.display = 'none';
     function antBuild(c) {
       var S = 3, w = Math.ceil(W / S), h = Math.ceil(H / S), t = document.createElement('canvas'); t.width = w; t.height = h; var x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, w, h);
@@ -669,11 +669,15 @@
       for (var i = 0; i < n; i++) chunks.push({ x: b.x + cw * (i + 0.5), y: b.y + b.h / 2, w: cw - 2, h: b.h - (Math.random() * 4), vx: (i - (n - 1) / 2) * (90 + Math.random() * 110) + bvx * 0.18, vy: -(140 + Math.random() * 200) + bvy * 0.14, r: 0, vr: (Math.random() - 0.5) * 14, c: b.c, l: 1 });
     }
     function chipOff(b, ball) { chunks.push({ x: b.x + b.w * (0.2 + Math.random() * 0.6), y: b.y + b.h / 2, w: 10 + Math.random() * 10, h: 6 + Math.random() * 6, vx: (Math.random() - 0.5) * 220, vy: -(120 + Math.random() * 120), r: 0, vr: (Math.random() - 0.5) * 18, c: b.c, l: 0.8 }); }
-    // ---- 천장 돌파: 공이 벽돌 위로 넘어간 순간 ----
+    // ---- 천장 돌파: 공이 벽돌 사이 틈을 뚫고 위로 넘어간 순간 (빈 곳으로 지나가면 돌파가 아님) ----
+    function inGap(b) {   // 같은 줄에서 양옆이 벽돌(한쪽은 옆벽도 됨)이고, 틈이 벽돌 세 장 폭 이하인지
+      var l = -1, r = W + 1, cw = bricks.length ? bricks[0].w + GAP : 0; for (var i = 0; i < bricks.length; i++) { var q = bricks[i]; if (!q.alive || b.y < q.y - GAPY / 2 || b.y > q.y + q.h + GAPY / 2) continue; if (q.x + q.w / 2 < b.x) l = Math.max(l, q.x + q.w); else r = Math.min(r, q.x); }
+      return (l >= 0 || r <= W) && Math.min(r, W) - Math.max(l, 0) <= cw * 3 + GAP * 1.5;
+    }
     function breakThrough(b) {
       var t0 = tAll - lastBrk > 5; lastBrk = tAll;
       S.brk(); ring(b.x, b.y, '#FFFFFF', mob ? 120 : 200, 4); ring(b.x, b.y, CY, mob ? 80 : 130, 3); burst(b.x, b.y, '#FFFFFF', mob ? 16 : 40, 420);
-      if (!t0) { pop('×2 CEILING', CY, '', 800); return; }
+      if (!t0) return;   // 5초 안에 이어진 돌파는 글자 없이 천장 빛으로만
       slowMo = 0.38; doFlash('#FFFFFF', 0.45, 520); shake(9); bulbBoost = 2.4; zoomLines(mob ? 24 : 60, '#fff');
       pop('BREAK THROUGH!<small>천장 위 점수 ×2</small>', null, 'big rb', 1500);
     }
@@ -1023,7 +1027,8 @@
           b.x += b.vx * h; b.y += b.vy * h;
           if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx); } if (b.x > W - R) { b.x = W - R; b.vx = -Math.abs(b.vx); }
           if (b.y < R + TOP - 4) { b.y = R + TOP - 4; b.vy = Math.abs(b.vy); if (!b.ceil) { b.ceil = 1; ring(b.x, TOP - 4, CY, b.up ? 46 : 22, b.up ? 2.4 : 1.2); if (b.up) { S.ceil(); burst(b.x, TOP - 4, '#FFFFFF', mob ? 6 : 14, 260); shake(2.5); } } } else if (b.y > TOP + CEIL) b.ceil = 0;
-          if (!b.up && b.vy < 0 && b.y + R < brTop - 2 && alive > 4) { b.up = 1; upN++; breakThrough(b); } else if (b.up && b.vy > 0 && b.y - R > brBot + 2) { b.up = 0; upN = Math.max(0, upN - 1); }
+          if (b.vy < 0 && b.y > brTop && b.y < brBot && inGap(b)) b.gap = tAll;
+          if (!b.up && b.vy < 0 && b.y + R < brTop - 2 && alive > 4 && b.gap != null && tAll - b.gap < 0.6) { b.gap = null; b.up = 1; upN++; breakThrough(b); } else if (b.up && b.vy > 0 && b.y - R > brBot + 2) { b.up = 0; upN = Math.max(0, upN - 1); }
           var py = padY();
           if (b.vy > 0 && b.y + R >= py && b.y + R <= py + PADH + 12 && b.x >= padX - padW / 2 - R && b.x <= padX + padW / 2 + R) {
             var off = Math.max(-1, Math.min(1, (b.x - padX) / (padW / 2))), a = (-90 + off * 62) * Math.PI / 180;
