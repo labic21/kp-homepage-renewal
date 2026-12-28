@@ -182,7 +182,9 @@
       '.bg-pad.wide{box-shadow:0 0 22px rgba(255,255,255,.95)}.bg-pad.hitf{background:#FFFFFF}' +
       '.bg-gauge{position:absolute;left:0;bottom:10px;height:1.5px;border-radius:2px;opacity:0;transition:opacity .2s;z-index:3}' +
       '.bg-ball{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8FE0FA,' + CY + ' 55%,#0E86B0);box-shadow:0 0 8px 1px rgba(19,181,234,.75),0 0 18px 3px rgba(19,181,234,.3);will-change:transform;z-index:5}' +
-      '.fever .bg-ball{box-shadow:0 0 10px 3px rgba(255,255,255,.95),0 0 26px 6px rgba(19,181,234,.7)}' +
+      '.bg-ball.gem{background:none;box-shadow:0 0 12px 4px rgba(255,255,255,.55),0 0 30px 9px rgba(19,181,234,.6)}.bg-ball.gem .bd{animation:bgCry .45s cubic-bezier(.2,1.5,.4,1)}@keyframes bgCry{0%{transform:scale(.4);filter:brightness(3)}100%{transform:none;filter:none}}' +
+      '.bg-ball .bs{position:absolute;left:50%;top:50%;width:' + (mob ? 34 : 46) + 'px;height:' + (mob ? 34 : 46) + 'px;margin:' + (mob ? -17 : -23) + 'px 0 0 ' + (mob ? -17 : -23) + 'px;background:#FFFFFF;clip-path:polygon(50% 0,51.6% 48.4%,100% 50%,51.6% 51.6%,50% 100%,48.4% 51.6%,0 50%,48.4% 48.4%);animation:bgBs 1.1s ease-in-out infinite}@keyframes bgBs{0%,100%{transform:scale(.62) rotate(0);opacity:.5}50%{transform:scale(1) rotate(18deg);opacity:.95}}' +
+      '.fever .bg-ball{box-shadow:0 0 14px 6px rgba(255,255,255,.95),0 0 34px 10px rgba(255,178,30,.75)}' +
       '.bg-cv{position:absolute;pointer-events:none;z-index:4}' +
       // 팝업: 골드 레터링
       '.bg-pop{position:absolute;left:50%;top:58%;font:800 ' + (mob ? 36 : 60) + 'px/1 Pretendard,system-ui,sans-serif;letter-spacing:-.02em;' + GT + ';filter:drop-shadow(0 2px 0 rgba(0,0,0,.35)) drop-shadow(0 8px 22px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(19,181,234,.35));white-space:nowrap;pointer-events:none;z-index:8;opacity:0;will-change:transform,opacity}' +
@@ -527,11 +529,28 @@
       lvBox.querySelectorAll('i').forEach(function (e) { e.remove(); }); var n = Math.max(3, lives);
       for (var i = 0; i < n; i++) { var e = document.createElement('i'); if (i >= lives) e.className = 'off'; lvBox.appendChild(e); }
     }
+    // ---- 공: 라운드 브릴리언트 컷 다이아몬드. 빛은 그대로 두고 돌만 돌린 24장을 미리 그려, 구르는 동안 면마다 반짝임이 바뀜 ----
+    var VD = Math.round(D * 1.6), BFN = 24, BPD = 3, BCS = VD + BPD * 2, ballArt = (function () {
+      var Q = 3, c = document.createElement('canvas'), x = c.getContext('2d'), sd = 77, rnd = function () { sd = (sd * 16807 + 11) % 2147483647; return sd / 2147483647; }, r0 = VD / 2, NZ = [], i, f; c.width = BCS * BFN * Q; c.height = BCS * Q; for (i = 0; i < 64; i++) NZ.push(rnd());
+      var PZ = [[255, 150, 214], [255, 226, 130], [130, 246, 226], [150, 176, 255]];
+      for (f = 0; f < BFN; f++) { x.setTransform(Q, 0, 0, Q, (f * BCS + BCS / 2) * Q, BCS / 2 * Q); var th = f / BFN * 6.2832, P = function (k, r, o) { var a = th + (k + (o || 0)) * 0.7854; return [Math.cos(a) * r0 * r, Math.sin(a) * r0 * r]; };
+        var face = function (p, id, base) { var mx = 0, my = 0; p.forEach(function (v) { mx += v[0]; my += v[1]; }); var a = Math.atan2(my, mx), L = base + 0.34 * Math.cos(a + 2.2) + 0.5 * Math.pow(Math.max(0, Math.cos((a + 2.2) * 2 + NZ[id] * 6)), 6) - 0.34 * NZ[(id * 3 + 5) % 64]; L = Math.max(0, Math.min(1, L));
+          var d = [16, 74, 128], m = [96, 206, 246], w = [255, 255, 255], C = L < 0.5 ? d.map(function (v, z) { return v + (m[z] - v) * L * 2; }) : m.map(function (v, z) { return v + (w[z] - v) * (L - 0.5) * 2; }); if (NZ[(id + 11) % 64] > 0.74 && L > 0.35) { var z0 = PZ[id % 4]; C = C.map(function (v, z) { return v * 0.45 + z0[z] * 0.55; }); }
+          x.beginPath(); p.forEach(function (v, z) { x[z ? 'lineTo' : 'moveTo'](v[0], v[1]); }); x.closePath(); x.fillStyle = 'rgb(' + C.map(Math.round).join(',') + ')'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.34)'; x.lineWidth = 0.35; x.stroke(); };
+        for (i = 0; i < 8; i++) { face([P(i, 1), P(i, 1, 0.5), P(i, 0.78, 0.5)], i, 0.42); face([P(i + 1, 1), P(i, 1, 0.5), P(i, 0.78, 0.5)], 8 + i, 0.5);   // 거들
+          face([P(i, 1), P(i, 0.78, 0.5), P(i, 0.56), P(i - 1, 0.78, 0.5)], 16 + i, 0.6);   // 연 모양 면
+          face([P(i, 0.56), P(i, 0.78, 0.5), P(i + 1, 0.56)], 24 + i, 0.74); face([P(i, 0.56), P(i + 1, 0.56), [0, 0]], 32 + i, 0.56); }   // 별 면, 테이블
+        x.beginPath(); for (i = 0; i < 8; i++) { var q = P(i, 0.56); x[i ? 'lineTo' : 'moveTo'](q[0], q[1]); } x.closePath(); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 0.6; x.stroke(); x.beginPath(); x.arc(0, 0, r0 - 0.2, 0, 6.2832); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 0.9; x.stroke();
+        x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(-r0 * 0.36, -r0 * 0.42, 0, -r0 * 0.36, -r0 * 0.42, r0 * 0.6); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.35, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r0, 0, 6.2832); x.fill(); x.globalCompositeOperation = 'source-over'; }
+      return c.toDataURL();
+    })();
+    var bst = document.createElement('style'); bst.textContent = '.bg-ball .bd{position:absolute;left:50%;top:50%;width:' + BCS + 'px;height:' + BCS + 'px;margin:' + (-BCS / 2) + 'px 0 0 ' + (-BCS / 2) + 'px;background:url(' + ballArt + ') 0 0/' + BCS * BFN + 'px ' + BCS + 'px no-repeat}.bg-lv i{background:url(' + ballArt + ') 0 0/' + 14 * BFN + 'px 14px no-repeat;width:14px;height:14px;margin:0 -2.5px}'; document.head.appendChild(bst);
+    function gemBall(b) { if (b.gem) return; b.gem = true; b.el.classList.add('gem'); b.bd = document.createElement('i'); b.bd.className = 'bd'; b.el.appendChild(b.bd); var st = document.createElement('i'); st.className = 'bs'; b.el.appendChild(st); }
     function mkBall(x, y, vx, vy) {
       var el = document.createElement('div'); el.className = 'bg-ball'; el.style.width = el.style.height = D + 'px'; floor.appendChild(el);
       var b = { x: x, y: y, vx: vx, vy: vy, el: el, onPad: false, hist: [] }; balls.push(b); return b;
     }
-    function putBall(b) { b.el.style.transform = 'translate(' + (b.x - R).toFixed(1) + 'px,' + (b.y - R).toFixed(1) + 'px)'; }
+    function putBall(b) { b.el.style.transform = 'translate(' + (b.x - R).toFixed(1) + 'px,' + (b.y - R - (b.gem && b.onPad ? (VD - D) / 2 : 0)).toFixed(1) + 'px)'; if (b.gem) { var fr = Math.floor(performance.now() / (b.onPad ? 110 : 34)) % BFN; b.bd.style.backgroundPositionX = -((b.vx < 0 ? BFN - 1 - fr : fr) * BCS) + 'px'; } }
     function killBall(b) { b.el.remove(); var i = balls.indexOf(b); if (i >= 0) balls.splice(i, 1); }
     function padY() { return H - PADH; }
     function putPad() { pad.style.width = padW + 'px'; pad.style.transform = 'translateX(' + (padX - padW / 2).toFixed(1) + 'px)'; }
@@ -575,6 +594,7 @@
     function starPath(x, cx, cy, r) { x.beginPath(); x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r); x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill(); }
 
     // ---- 캔버스 그리기 (빛망울 전구 · 빛꼬리 · 유리 파편 · 링 · 점수 · 별가루 · 불꽃 · 스피드 라인) ----
+    var twk = [];
     function draw(dt) {
       wmDraw(dt);
       var x = cx2; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W + 2 * M, H + 2 * M); x.translate(M, M);
@@ -618,10 +638,15 @@
       var sp = speedMul * (eff.slow > 0 ? 0.68 : 1), tl = Math.round(8 + sp * 10);
       balls.forEach(function (b) {
         var hh = b.hist; if (hh.length < 3) return;
-        for (var j = 1; j < hh.length - 1 && j < tl; j++) { var k = 1 - j / tl, p0 = hh[hh.length - j], p1 = hh[hh.length - j - 1], p2 = hh[hh.length - j - 2] || p1;
-          x.globalAlpha = k * k * 0.6; x.strokeStyle = j < 3 ? '#FFFFFF' : (fv ? GL : GD); x.lineWidth = Math.max(0.6, D * 0.9 * k); x.beginPath();
-          x.moveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2); x.quadraticCurveTo(p1[0], p1[1], (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); x.stroke(); }
+        if (!b.gem) tl = 10; x.lineCap = 'butt'; var PC = fv ? ['#FFB21E', '#FF6FB0'] : ['#FF5FB4', '#35F0C8'];
+        for (var j = 1; j < hh.length - 1 && j < tl; j++) { var k = 1 - j / tl, p0 = hh[hh.length - j], p1 = hh[hh.length - j - 1], p2 = hh[hh.length - j - 2] || p1, dx = p0[0] - p1[0], dy = p0[1] - p1[1], dl = Math.hypot(dx, dy) || 1, sprd = b.gem ? (1 - k) * D * 0.62 : 0;
+          for (var pz = 0; pz < (b.gem ? 3 : 1); pz++) { var of = pz ? (pz === 1 ? sprd : -sprd) : 0, ox = -dy / dl * of, oy = dx / dl * of; x.globalAlpha = k * k * (pz ? 0.62 : 0.8); x.strokeStyle = pz ? PC[pz - 1] : j < 3 ? '#FFFFFF' : (fv ? GL : GD); x.lineWidth = Math.max(0.6, D * (pz ? 0.42 : 0.9) * k); x.beginPath();
+            x.moveTo((p0[0] + p1[0]) / 2 + ox, (p0[1] + p1[1]) / 2 + oy); x.quadraticCurveTo(p1[0] + ox, p1[1] + oy, (p1[0] + p2[0]) / 2 + ox, (p1[1] + p2[1]) / 2 + oy); x.stroke(); } }
+        x.lineCap = 'round';
+        if (b.gem && !b.onPad && mode === 'play' && twk.length < 36 && Math.random() < dt * 22) twk.push({ x: b.x + (Math.random() - 0.5) * D * 1.6, y: b.y + (Math.random() - 0.5) * D * 1.6, l: 1, s: 2.5 + Math.random() * 3.5, c: ['#FFFFFF', '#FFFFFF', '#FFC1E4', '#B6FFF0'][Math.floor(Math.random() * 4)] });
       });
+      // 지나간 자리에 남는 작은 반짝임
+      for (i = twk.length - 1; i >= 0; i--) { var tw = twk[i]; tw.l -= dt * 1.9; tw.y += 14 * dt; if (tw.l <= 0) { twk.splice(i, 1); continue; } var ts = tw.s * Math.sin(Math.PI * Math.min(1, tw.l * 1.15)); x.globalAlpha = 0.95; x.fillStyle = tw.c; x.beginPath(); for (var ta = 0; ta < 8; ta++) { var tr = ta % 2 ? ts * 0.16 : ts, tq = ta * 0.7854; x[ta ? 'lineTo' : 'moveTo'](tw.x + Math.cos(tq) * tr, tw.y + Math.sin(tq) * tr); } x.closePath(); x.fill(); }
       // 바 플레어
       for (i = flares.length - 1; i >= 0; i--) { var fl = flares[i]; fl.l -= dt * 3; if (fl.l <= 0) { flares.splice(i, 1); continue; } var fw = (mob ? 90 : 130) * (1.3 - fl.l * 0.3); x.globalAlpha = fl.l * 0.8; x.drawImage(SPR.warm, fl.x - fw / 2, fl.y - 9, fw, 18); x.globalAlpha = fl.l; x.drawImage(SPR.ivory, fl.x - 14, fl.y - 14, 28, 28); }
       // 링
@@ -693,7 +718,7 @@
         var src = balls.filter(function (b) { return !b.onPad; }); if (!src.length) src = balls.slice(0, 1);
         src.slice(0, 3).forEach(function (b) {
           var sp = Math.hypot(b.vx, b.vy) || BASE, a = Math.atan2(b.vy, b.vx);
-          [-0.5, 0.5].forEach(function (da) { if (balls.length >= 8) return; var nb = mkBall(b.x, b.y, Math.cos(a + da) * sp, Math.sin(a + da) * sp); putBall(nb); });
+          [-0.5, 0.5].forEach(function (da) { if (balls.length >= 8) return; var nb = mkBall(b.x, b.y, Math.cos(a + da) * sp, Math.sin(a + da) * sp); gemBall(nb); putBall(nb); });
         });
       }
     }
@@ -761,7 +786,8 @@
     // ---- 시작 / 진행 ----
     var raf = 0, last = 0, tStart = 0;
     function slotLocal() { var s = slot.getBoundingClientRect(), f = floor.getBoundingClientRect(); return { x: s.left + s.width / 2 - f.left, y: s.top + s.height / 2 - f.top }; }
-    function ready() { mode = 'ready'; chain = 0; setMult(1); var b = balls[0] || mkBall(padX, padY() - R, 0, 0); b.onPad = true; b.vx = b.vy = 0; b.hist = []; say(HINT); }
+    var lives0 = 0;
+    function ready() { mode = 'ready'; chain = 0; setMult(1); var b = balls[0] || mkBall(padX, padY() - R, 0, 0); b.onPad = true; b.vx = b.vy = 0; b.hist = []; if (!b.gem) { if (!lives0) { lives0 = 1; ring(b.x, b.y, '#FFFFFF', 46); burst(b.x, b.y, '#BDEBFA', 14, 160); } gemBall(b); } putBall(b); say(HINT); }
     function launch() {
       if (mode !== 'ready') return; S.launch();
       balls.forEach(function (b) { if (b.onPad) { var a = (-90 + (Math.random() * 30 - 15)) * Math.PI / 180, sp = BASE * speedMul * STAGES[stage].spd; b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.onPad = false; } });
@@ -1021,6 +1047,7 @@
         return;
       }
       if (!keep) { slot.classList.add('on'); return; }
+      if (keep.gem) { keep.gem = false; keep.el.classList.remove('gem'); keep.el.textContent = ''; }   // 로고로 돌아갈 땐 다시 시안닷
       var s = slotLocal(), x0 = keep.x, y0 = keep.y, T = 0.9, st0 = performance.now(), apex = Math.min(y0, s.y) - 120, yc = 2 * apex - 0.5 * (y0 + s.y);
       (function fly(now) { var t = Math.min(1, (now - st0) / 1000 / T), u = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         keep.x = x0 + (s.x - x0) * u; keep.y = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * yc + t * t * s.y; putBall(keep); keep.hist.push([keep.x, keep.y]); if (keep.hist.length > 30) keep.hist.shift();
