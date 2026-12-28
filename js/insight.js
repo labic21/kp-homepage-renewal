@@ -20,8 +20,14 @@ class Page {
       document.getElementById('i-f').onsubmit = (e) => { e.preventDefault(); st.cat = document.getElementById('i-cat').value; st.q = document.getElementById('i-q').value.trim(); st.pg = 1; list(); };
       document.getElementById('i-cat').onchange = (e) => { st.cat = e.target.value; st.q = document.getElementById('i-q').value.trim(); st.pg = 1; list(); };
       app.querySelectorAll('.i-pg button[data-pg]').forEach((b) => { b.onclick = () => { st.pg = +b.getAttribute('data-pg'); list(); try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) {} }; });
-      app.querySelectorAll('tr[data-no]').forEach((tr) => { tr.onclick = () => detail(+tr.getAttribute('data-no')); });
+      app.querySelectorAll('tr[data-no]').forEach((tr) => { tr.onclick = () => open(+tr.getAttribute('data-no')); });
     };
+    // 글마다 주소(#a번호)와 방문 기록을 남김 → 뒤로가기를 누르면 목록으로, 글 주소를 복사해 공유할 수도 있음
+    let listY = 0; const open = (no) => { listY = window.scrollY; try { history.pushState({ kpDetail: 1 }, '', '#a' + no); } catch (e) {} detail(no); };
+    const swap = (no) => { try { history.replaceState(history.state, '', '#a' + no); } catch (e) {} detail(no); };
+    const toTop = (y) => { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } };
+    const fromHash = () => { const m = /^#a(\d+)$/.exec(location.hash); return m && P.some((p) => p.no === +m[1]) ? +m[1] : 0; };
+    window.addEventListener('popstate', () => { const n = fromHash(); if (n) detail(n); else { list(); toTop(listY); requestAnimationFrame(() => toTop(listY)); } });
     const detail = (no) => {
       const i = P.findIndex((p) => p.no === no), p = P[i], nx = P[i - 1], pv = P[i + 1];
       app.innerHTML = '<article class="i-art"><button class="i-back" id="i-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>목록으로</button>'
@@ -43,12 +49,12 @@ class Page {
         + '<p>자세한 구축 사례와 도입 문의는 아래 문의하기를 통해 남겨 주세요. 담당자가 영업일 기준 1일 안에 회신드립니다.</p>')
         + '</div>'
         + '<div class="i-pn"><button id="i-pv"' + (pv ? '' : ' disabled') + '><span class="f-mono">← Prev</span><b>' + (pv ? esc(pv.title) : '이전 글이 없습니다') + '</b></button><button id="i-ls" class="ls"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button><button id="i-nx"' + (nx ? '' : ' disabled') + '><span class="f-mono">Next →</span><b>' + (nx ? esc(nx.title) : '다음 글이 없습니다') + '</b></button></div></article>';
-      const back = () => { list(); try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }; document.getElementById('i-back').onclick = back; document.getElementById('i-ls').onclick = back;
-      if (pv) document.getElementById('i-pv').onclick = () => detail(pv.no);
-      if (nx) document.getElementById('i-nx').onclick = () => detail(nx.no);
+      const back = () => { if (history.state && history.state.kpDetail) { history.back(); return; } try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} list(); try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }; document.getElementById('i-back').onclick = back; document.getElementById('i-ls').onclick = back;
+      if (pv) document.getElementById('i-pv').onclick = () => swap(pv.no);
+      if (nx) document.getElementById('i-nx').onclick = () => swap(nx.no);
       try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) {}
     };
-    list();
+    if (fromHash()) detail(fromHash()); else list();
   }
 }
   var page = new Page();

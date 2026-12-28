@@ -41,8 +41,12 @@ try { const pc = document.querySelector('.pwc'); if (pc) { const go = () => { pc
         pl.querySelectorAll('.pl-pg button[data-pg]').forEach((b) => { b.onclick = () => { st.pg = +b.getAttribute('data-pg'); list(true); }; });
         pl.querySelectorAll('tr[data-id]').forEach((tr) => { tr.onclick = () => go(tr.getAttribute('data-id')); });
         if (scroll) { const y = pl.getBoundingClientRect().top + window.scrollY - 120; window.scrollTo(0, y); } };
-      const toList = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} root.classList.remove('det'); window.scrollTo(0, 0); };
-      const go = (id) => { try { history.replaceState(null, '', '#' + id); } catch (e) {} show(id); };
+      // 상세를 열 때 방문 기록을 남김 → 휴대폰·브라우저 뒤로가기를 누르면 목록의 보던 위치로 (이전 · 다음 프로젝트 이동은 기록을 늘리지 않음)
+      let listY = 0; const jump = (y) => { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } };
+      const closeDet = (y) => { root.classList.remove('det'); jump(y); requestAnimationFrame(() => jump(y)); };
+      const toList = () => { if (history.state && history.state.kpDetail) { history.back(); return; } try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} closeDet(0); };
+      const go = (id) => { const inDet = root.classList.contains('det'); if (!inDet) listY = window.scrollY; try { if (inDet) history.replaceState(history.state, '', '#' + id); else history.pushState({ kpDetail: 1 }, '', '#' + id); } catch (e) {} show(id); };
+      window.addEventListener('popstate', () => { if (/^#p\d+/.test(location.hash)) show(location.hash.slice(1)); else closeDet(listY); });
       const show = (id) => { const i = ALL.findIndex((x) => x.id === id); if (i < 0) { root.classList.remove('det'); return; } const p = ALL[i], pv = ALL[(i - 1 + ALL.length) % ALL.length], nx = ALL[(i + 1) % ALL.length]; const tags = TAGS[p.title] || STACK[p.cat] || ['기획', '설계', '개발', '운영'];
         det.innerHTML = '<button class="pd-back" data-list><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>목록으로</button>'
           + '<div class="pd-hd"><div><div class="pd-meta f-mono"><span>NO. ' + p.no + '</span><span>' + esc(p.client) + '</span><span>' + (YRT[p.title] || p.year) + '</span></div><h1>' + esc(p.title) + '</h1></div><p>' + esc(p.desc) + '</p></div>'
