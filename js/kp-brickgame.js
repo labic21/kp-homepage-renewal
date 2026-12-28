@@ -176,7 +176,7 @@
       '.bg-g{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;border:1px dashed rgba(19,181,234,.4);border-radius:6px;color:' + GL + ';font:600 ' + (mob ? 10 : 12.5) + 'px/1 Pretendard,system-ui,sans-serif;text-decoration:none;white-space:nowrap;opacity:0;transition:opacity .4s,background-color .2s,color .2s;z-index:1}' +
       '.bg-g.on{opacity:1}.bg-g:hover{color:#0B0F1A;background:' + GB + ';border-style:solid;border-color:#FFFFFF}' +
       // 바 · 공
-      '.bg-logo{position:absolute;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;filter:brightness(0) invert(1);opacity:.06;-webkit-user-drag:none;user-select:none}' +
+      '.bg-wm{position:absolute;left:0;top:0;pointer-events:none;z-index:0}canvas.bg-wm:first-child{opacity:.075}.bg-b:not(.t2){background-color:#10162A!important}.bg-ant{position:absolute;left:0;top:0;width:26px;height:16px;transform-origin:13px 12px;pointer-events:none;z-index:0;color:#A9B4C8;will-change:transform}.bg-ant svg{display:block;overflow:visible}.bg-ant.walk .la,.bg-ant.run .la{animation:bgLeg .22s linear infinite alternate}.bg-ant.walk .lb,.bg-ant.run .lb{animation:bgLeg .22s linear infinite alternate-reverse}.bg-ant.run .la,.bg-ant.run .lb{animation-duration:.08s}.bg-ant.hop .lg{transform:rotate(-24deg)}@keyframes bgLeg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}' +
       '.bg-line{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(19,181,234,.3),transparent)}' +
       '.bg-pad{position:absolute;left:0;bottom:0;height:4px;background:' + GB + ';border-radius:3px;box-shadow:0 0 14px rgba(19,181,234,.6);will-change:transform,width;z-index:3;transition:width .25s cubic-bezier(.3,.7,.3,1),box-shadow .25s}' +
       '.bg-pad.wide{box-shadow:0 0 22px rgba(255,255,255,.95)}.bg-pad.hitf{background:#FFFFFF}' +
@@ -321,8 +321,86 @@
     var flash = document.createElement('div'); flash.className = 'bg-fl'; document.body.appendChild(flash);
     var hb = document.createElement('div'); hb.className = 'bg-hb'; document.body.appendChild(hb);
     var lineEl = document.createElement('div'); lineEl.className = 'bg-line'; floor.appendChild(lineEl);
-    // 벽돌 뒤 배경: 날리지포인트 로고(모노톤, 은은하게)
-    var bgLogo = document.createElement('img'); bgLogo.className = 'bg-logo'; bgLogo.alt = ''; bgLogo.src = logo.currentSrc || logo.src; floor.insertBefore(bgLogo, floor.firstChild);
+    // 벽돌 뒤 배경: 회사소개 맨 아래처럼 어두운 '날리지포인트' 글자. 공이 지나가는 자리만 빛에 드러나고, 개미가 글자 위를 걸어 다님
+    var WM = { txt: mob ? ['날리지', '포인트'] : ['날리지포인트'], lx: null, ly: 0, ok: false, LR: mob ? 170 : 330 };
+    WM.dim = document.createElement('canvas'); WM.lit = document.createElement('canvas'); WM.dim.className = WM.lit.className = 'bg-wm'; floor.insertBefore(WM.lit, floor.firstChild); floor.insertBefore(WM.dim, floor.firstChild);
+    function wmBuild() {
+      if (!W || !H) return; var q = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'), x = c.getContext('2d'), n = WM.txt.length, F = function (z) { x.font = '800 ' + z + 'px Pretendard, sans-serif'; if ('letterSpacing' in x) x.letterSpacing = (-0.065 * z) + 'px'; };
+      F(200); var mw = 0; WM.txt.forEach(function (t) { var m = x.measureText(t); mw = Math.max(mw, m.actualBoundingBoxRight + m.actualBoundingBoxLeft); }); var fs = 200 * (W - 4) / mw;
+      c.width = Math.round(W * q); c.height = Math.round(H * q); x.setTransform(q, 0, 0, q, 0, 0); F(fs); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+      WM.txt.forEach(function (t, k) { var m = x.measureText(t); x.fillText(t, 2 + m.actualBoundingBoxLeft + (W - 4 - m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, H - (mob ? 34 : 30) - fs * 0.075 - (n - 1 - k) * fs * 0.98); });
+      var bb = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY), g0 = x.createLinearGradient(0, bb - 90, 0, bb + 30); g0.addColorStop(0, 'rgba(0,0,0,.38)'); g0.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = g0; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';   // 벽돌 자리에서는 옅게
+      WM.src = c; WM.q = q; WM.fs = fs; WM.dim.width = c.width; WM.dim.height = c.height; WM.dim.style.width = W + 'px'; WM.dim.style.height = H + 'px'; WM.dim.getContext('2d').drawImage(c, 0, 0);
+      var L = WM.LR * 2; WM.lit.width = WM.lit.height = Math.round(L); WM.lit.style.width = WM.lit.style.height = L + 'px'; WM.ok = true; antBuild(c);
+    }
+    function wmDraw(dt) {   // 공을 따라가는 빛 — 공 둘레만 다시 그려서 가벼움
+      if (!WM.ok) return; var b = balls[0]; if (!b) { WM.lit.style.opacity = 0; antStep(dt); return; } WM.lit.style.opacity = 1; var L = WM.LR, k = 1 - Math.exp(-dt * 14); if (WM.lx == null) { WM.lx = b.x; WM.ly = b.y; } WM.lx += (b.x - WM.lx) * k; WM.ly += (b.y - WM.ly) * k;
+      var x = WM.lit.getContext('2d'), ox = WM.lx - L, oy = WM.ly - L, g = x.createRadialGradient(L, L, 0, L, L, L); g.addColorStop(0, 'rgba(170,226,244,.46)'); g.addColorStop(0.22, 'rgba(74,172,208,.36)'); g.addColorStop(0.55, 'rgba(34,122,158,.18)'); g.addColorStop(1, 'rgba(19,80,110,0)');
+      x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 2 * L, 2 * L); x.fillStyle = g; x.fillRect(0, 0, 2 * L, 2 * L); x.globalCompositeOperation = 'destination-in'; x.drawImage(WM.src, -ox, -oy, W, H);
+      WM.lit.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)'; antStep(dt);
+    }
+    // 개미: 왼쪽 밖에서 들어와 글자를 차례로 건너 오른쪽으로 나가고, 잠시 뒤 반대로 돌아옴. 글자 안에서 도는 길은 매번 다름
+    // 벽돌에 가린 곳은 피하고(깨지면 그만큼 위로도 감), 공이 다가오면 놀라 반대로 달아났다가 가던 길로, 판을 깨면 폴짝폴짝
+    var AN = { L: null }, antEl = document.createElement('div'); antEl.className = 'bg-ant'; antEl.style.opacity = 0;
+    antEl.innerHTML = '<svg width="26" height="16" viewBox="-13 -12 26 16"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g class="lg la" style="transform-origin:-1px -4px"><path d="M-1 -4 L-4 -2 L-6 0"/><path d="M1 -4 L2.5 -2 L4.5 0"/></g><g class="lg lb" style="transform-origin:0 -4px"><path d="M0 -4 L-1 -2 L-1.5 0"/><path d="M-1.5 -4 L-6.5 -2.4 L-9 0" opacity=".55"/><path d="M1.5 -4 L4 -2.2 L6.5 0" opacity=".55"/></g><path d="M5.4 -5.6 Q7 -9 9.6 -9.6"/></g><g fill="currentColor"><ellipse cx="-6.2" cy="-5" rx="4.6" ry="3.3"/><ellipse cx="-.4" cy="-4.6" rx="2.5" ry="1.7"/><circle cx="4.1" cy="-5" r="2.3"/></g></svg>';
+    floor.insertBefore(antEl, WM.lit.nextSibling); if (reduce) antEl.style.display = 'none';
+    function antBuild(c) {
+      var S = 3, w = Math.ceil(W / S), h = Math.ceil(H / S), t = document.createElement('canvas'); t.width = w; t.height = h; var x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h), i, L = [], X = [0, 1, 1, 1, 0, -1, -1, -1], Y = [-1, -1, 0, 1, 1, 1, 0, -1]; for (i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] > 40 ? 1 : 0;
+      var at = function (a, b) { return a >= 0 && b >= 0 && a < w && b < h && m[b * w + a] > 0; };
+      for (i = 0; i < w * h; i++) { if (m[i] !== 1) continue; var sx = i % w, sy = (i / w) | 0, px = sx, py = sy, dr = 6, P = [], g = 0;   // 바깥 외곽선을 시계 방향으로 따라감
+        do { P.push([px * S + S / 2, py * S + S / 2]); var k, nd = -1; for (k = 1; k <= 8; k++) { var q = (dr + k) % 8; if (at(px + X[q], py + Y[q])) { nd = q; break; } } if (nd < 0) break; px += X[nd]; py += Y[nd]; dr = (nd + 4) % 8; } while ((px !== sx || py !== sy) && ++g < 20000);
+        var st = [i]; m[i] = 2; while (st.length) { var e = st.pop(), ex = e % w, ey = (e / w) | 0; for (k = 0; k < 8; k++) { var a = ex + X[k], b = ey + Y[k]; if (at(a, b) && m[b * w + a] === 1) { m[b * w + a] = 2; st.push(b * w + a); } } }
+        if (P.length < 40) continue; var n = P.length, Q = P.map(function (_, z) { var u = 0, v = 0; for (var o = -2; o <= 2; o++) { u += P[(z + o + n) % n][0]; v += P[(z + o + n) % n][1]; } return [u / 5, v / 5]; }); L.push(Q); }
+      AN.L = L; AN.q = []; AN.on = false; AN.to = null; AN.cel = 0; if (!L.length) return;
+      // 길 찾기용 점: 외곽선 12px마다 하나, 외곽선끼리 가까운 곳은 폴짝 건널 수 있게 이음
+      var nd = [], per = WM.txt[WM.txt.length - 1].length, cw = W / per, y0 = WM.txt.length > 1 ? H - WM.fs * 1.06 : 0, STP = 4, nL = L.length;
+      L.forEach(function (Q, c) { var mx = 0, my = 0; Q.forEach(function (p) { mx += p[0]; my += p[1]; }); mx /= Q.length; my /= Q.length; if (my < y0) return; var g = Math.max(0, Math.min(per - 1, Math.floor(mx / cw))), f = nd.length, k = Math.floor(Q.length / STP);
+        for (var z = 0; z < k; z++) nd.push({ c: c, i: z * STP, x: Q[z * STP][0], y: Q[z * STP][1], g: g, e: [], nx: f + (z + 1) % k, pv: f + (z + k - 1) % k }); });
+      for (var a = 0; a < nL; a++) for (var b = 0; b < nL; b++) { if (a === b) continue; var cand = []; nd.forEach(function (p, pi) { if (p.c !== a) return; var bd = 1e9, bi = -1; nd.forEach(function (r, ri) { if (r.c !== b || Math.abs(r.x - p.x) > 120 || Math.abs(r.y - p.y) > 120) return; var dd = Math.hypot(r.x - p.x, r.y - p.y); if (dd < bd) { bd = dd; bi = ri; } }); if (bi >= 0) cand.push([bd, pi, bi]); });
+        cand.sort(function (u, v) { return u[0] - v[0]; }); var got = []; cand.some(function (q) { if (q[0] > cand[0][0] * 1.7 + 14) return true; if (got.every(function (o) { return Math.abs(nd[o[1]].x - nd[q[1]].x) + Math.abs(nd[o[1]].y - nd[q[1]].y) > 40; })) { got.push(q); nd[q[1]].e.push([q[2], q[0]]); } return got.length > 5; }); }
+      AN.nd = nd; AN.per = per; if (AN.way == null) { AN.way = 1; AN.rest = 5; }
+    }
+    function antHid(x, y) { for (var i = 0; i < bricks.length; i++) { var b = bricks[i]; if (b.alive && x > b.x - 12 && x < b.x + b.w + 12 && y < b.y + b.h + 5) return true; } return false; }
+    function antRoute(from, to) {   // 매번 조금씩 다른 길: 구간마다 무게를 흔들어 줌
+      var nd = AN.nd, n = nd.length, D = new Float64Array(n).fill(1e12), P = new Int32Array(n).fill(-1), V = new Uint8Array(n), wt = nd.map(function (p, i) { return i % 9 ? 0 : 0.5 + Math.random() * 1.8; }), hid = nd.map(function (p) { return antHid(p.x, p.y) ? 60 : 1; }); D[from] = 0;
+      for (var it = 0; it < n; it++) { var u = -1, m = 1e12; for (var i = 0; i < n; i++) if (!V[i] && D[i] < m) { m = D[i]; u = i; } if (u < 0 || u === to) break; V[u] = 1; var w = wt[u - u % 9]; [nd[u].nx, nd[u].pv].forEach(function (v) { var c = D[u] + 12 * w * hid[v]; if (c < D[v]) { D[v] = c; P[v] = u; } }); nd[u].e.forEach(function (e) { var c = D[u] + (60 + e[1] * 2) * hid[e[0]]; if (c < D[e[0]]) { D[e[0]] = c; P[e[0]] = u; } }); }
+      var out = [], z = to; while (z >= 0 && z !== from) { out.push(z); z = P[z]; } return z === from ? out.reverse() : [];
+    }
+    function antPick(g, low) { var L = [], i; AN.nd.forEach(function (p, k) { if (p.g === g && !antHid(p.x, p.y)) L.push(k); }); if (!L.length) return -1; if (low) return L.reduce(function (a, k) { return AN.nd[k].y > AN.nd[a].y + 1 || (Math.abs(AN.nd[k].y - AN.nd[a].y) <= 1 && AN.way * (AN.nd[k].x - AN.nd[a].x) * (low === 1 ? -1 : 1) > 0) ? k : a; }, L[0]); return L[Math.floor(Math.random() * L.length)]; }
+    function antHop(x1, y1, a1, h) { var ds = Math.hypot(x1 - AN.x, y1 - AN.y); AN.hop = { t: 0, d: Math.max(0.18, ds / 260), x0: AN.x, y0: AN.y, x1: x1, y1: y1, h: h || Math.min(26, 7 + ds * 0.3), a0: AN.a || 0, a1: a1 == null ? AN.a || 0 : a1 }; }
+    function antAng(p, dir) { var Q = AN.L[p.c], n = Q.length, a = Q[(p.i + 4) % n], b = Q[(p.i - 4 + n) % n]; return Math.atan2(a[1] - b[1], a[0] - b[0]); }
+    function antNext() {   // 다음 할 일: 글자 하나에 1~2곳 들르고 다음 글자로, 끝나면 밖으로
+      if (AN.out) { AN.on = false; AN.way *= -1; AN.rest = 9 + Math.random() * 3; AN.out = false; antEl.style.opacity = 0; return; }
+      if (AN.visit > 0) { AN.visit--; } else { AN.g += AN.way; AN.visit = Math.random() < 0.25 ? 1 : 0; }
+      if (AN.g < 0 || AN.g >= AN.per) { if (AN.at < 0 || AN.leave) { AN.out = true; AN.leave = false; AN.gx = AN.way > 0 ? W + 34 : -34; if (AN.y < H - 2) antHop(Math.max(10, Math.min(W - 10, AN.x + AN.way * 26)), H, 0); AN.at = -1; return; } AN.leave = true; AN.g -= AN.way; AN.visit = 0; var e = antPick(AN.g, 2); if (e >= 0) AN.q = antRoute(AN.at, e); AN.g += AN.way; AN.visit = 1; return; }
+      var t = antPick(AN.g); if (t < 0) return; if (AN.at < 0) { t = antPick(AN.g, 1); AN.gx = AN.nd[t].x - AN.way * 24; AN.up = t; return; }
+      AN.q = antRoute(AN.at, t); AN.goal = t;
+    }
+    function antStep(dt) {
+      if (reduce || !AN.nd || !AN.nd.length) return; var nd = AN.nd, sz = mob ? 0.85 : 1.2, X, Y, ang, hopd = 0;
+      if (!AN.on) { if (mode === 'play') AN.rest -= dt; if (AN.rest > 0 || mode !== 'play') return; AN.on = true; AN.x = AN.way > 0 ? -30 : W + 30; AN.y = H; AN.a = 0; AN.f = AN.way; AN.at = -1; AN.g = AN.way > 0 ? -1 : AN.per; AN.visit = 0; AN.q = []; AN.gx = null; AN.up = -1; AN.out = AN.leave = false; AN.sc = AN.wait = AN.cel = 0; AN.hop = null; AN.flee = null; antNext(); }
+      if (alive === 0 && !AN.won) { AN.won = true; AN.cel = 6; } else if (alive > 0) AN.won = false;
+      if (AN.sc > 0) AN.sc -= dt; var v = (mob ? 50 : 92) * (AN.sc > 0 ? 3 : 1);
+      if (AN.hop) { var h = AN.hop; h.t += dt / h.d; var u = Math.min(1, h.t); X = h.x0 + (h.x1 - h.x0) * u; Y = h.y0 + (h.y1 - h.y0) * u; hopd = Math.sin(Math.PI * u) * h.h; ang = h.a0 + Math.atan2(Math.sin(h.a1 - h.a0), Math.cos(h.a1 - h.a0)) * u; AN.x = X; AN.y = Y; if (u >= 1) { AN.hop = null; AN.a = ang; } }
+      else if (AN.cel > 0) { AN.cel--; antHop(AN.x, AN.y, AN.a, 16 + Math.random() * 8); AN.hop.d = 0.3; X = AN.x; Y = AN.y; ang = AN.a; }
+      else if (AN.wait > 0) { AN.wait -= dt; X = AN.x; Y = AN.y; ang = AN.a; }
+      else if (AN.at < 0) {   // 바닥선 위
+        var dx = AN.gx - AN.x, st = Math.min(Math.abs(dx), v * dt); AN.x += (dx < 0 ? -1 : 1) * st; AN.f = dx < 0 ? -1 : 1; ang = 0; X = AN.x; Y = AN.y;
+        if (Math.abs(dx) < 1) { if (AN.out) antNext(); else if (AN.up >= 0) { var p = nd[AN.up]; antHop(p.x, p.y, antAng(p)); AN.at = AN.up; AN.up = -1; } } }
+      else {
+        var Q = AN.flee || AN.q; if (!Q.length) { if (AN.flee) { AN.flee = null; if (AN.goal != null && AN.goal !== AN.at) AN.q = antRoute(AN.at, AN.goal); } else { if (Math.random() < 0.35) AN.wait = 0.4 + Math.random() * 0.8; antNext(); } X = AN.x; Y = AN.y; ang = AN.a; }
+        else { var c0 = nd[AN.at], c1 = nd[Q[0]], near1 = c0.nx === Q[0] || c0.pv === Q[0];
+          if (!near1) { antHop(c1.x, c1.y, antAng(c1)); AN.at = Q.shift(); X = AN.x; Y = AN.y; ang = AN.a; }
+          else { var ex = c1.x - AN.x, ey = c1.y - AN.y, l = Math.hypot(ex, ey), go = Math.min(l, v * dt); if (l > 0.01) { AN.x += ex / l * go; AN.y += ey / l * go; } AN.f = c0.nx === Q[0] ? 1 : -1; if (l - go < 0.6) AN.at = Q.shift(); X = AN.x; Y = AN.y; ang = antAng(c1); } } }
+      if (!AN.hop && AN.a != null) { var da = Math.atan2(Math.sin(ang - AN.a), Math.cos(ang - AN.a)); ang = AN.a + da * (1 - Math.exp(-dt * 13)); AN.a = ang; }
+      var nb = null, nr = mob ? 70 : 115; balls.forEach(function (b) { if (b.onPad) return; var d = Math.hypot(b.x - X, b.y - Y); if (d < nr) { nr = d; nb = b; } });
+      if (nb && AN.sc <= 0 && !AN.hop && !AN.cel) { AN.sc = 1.2; AN.wait = 0; if (AN.at >= 0) { var A = nd[AN.at], best = null; [1, -1].forEach(function (o) { var L = [], k = AN.at; for (var z = 0; z < 11; z++) { k = o > 0 ? nd[k].nx : nd[k].pv; if (antHid(nd[k].x, nd[k].y)) break; L.push(k); } if (!L.length) return; var e = nd[L[L.length - 1]], d = Math.hypot(e.x - nb.x, e.y - nb.y); if (!best || d > best.d) best = { d: d, L: L }; }); if (best) AN.flee = best.L; }
+        antHop(X, Y, AN.a, 14); AN.hop.d = 0.24; }
+      var lit = WM.lx == null ? 0 : Math.max(0, 1 - Math.hypot(WM.lx - X, WM.ly - Y) / WM.LR), Hx = X + Math.sin(ang) * hopd, Hy = Y - Math.cos(ang) * hopd; if (AN.cel > 0 || (AN.hop && AN.hop.h > 0 && Math.hypot(AN.hop.x1 - AN.hop.x0, AN.hop.y1 - AN.hop.y0) > 4)) { Hx = X; Hy = Y - hopd; }
+      antEl.style.opacity = (0.62 + 0.38 * lit).toFixed(2); antEl.className = 'bg-ant' + (AN.hop ? ' hop' : AN.wait > 0 ? '' : AN.sc > 0 ? ' run' : ' walk');
+      antEl.style.transform = 'translate(' + (Hx - 13).toFixed(1) + 'px,' + (Hy - 12).toFixed(1) + 'px) rotate(' + (ang * 57.2958).toFixed(1) + 'deg) scale(' + (sz * AN.f) + ',' + sz + ')';
+    }
 
     // ---- 기하 ----
     var W = 0, H = 0, bricks = [], D = mob ? 10 : Math.max(10, Math.min(13, slot.getBoundingClientRect().width - 2 || 12)), R = D / 2;
@@ -335,7 +413,7 @@
       var r = floor.getBoundingClientRect(); W = r.width; H = r.height;
       cv.style.left = cv.style.top = -M + 'px'; cv.style.width = (W + 2 * M) + 'px'; cv.style.height = (H + 2 * M) + 'px';
       cv.width = Math.round((W + 2 * M) * DPR); cv.height = Math.round((H + 2 * M) * DPR);
-      var bb = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY); bgLogo.style.width = Math.round(Math.min(W * (mob ? 0.86 : 0.56), 760)) + 'px'; bgLogo.style.top = Math.round((TOP + CEIL + bb) / 2) + 'px'; msgEl.style.top = Math.round(bb + (H - bb) * 0.28) + 'px'; if (typeof cmb !== 'undefined') cmb.style.top = Math.round(bb + (mob ? 22 : 30)) + 'px';
+      var bb = TOP + CEIL + Math.ceil(LIST.length / COLS) * (BH + GAPY); if (WM.w !== W || WM.h !== H) { WM.w = W; WM.h = H; wmBuild(); } msgEl.style.top = Math.round(bb + (H - bb) * 0.28) + 'px'; if (typeof cmb !== 'undefined') cmb.style.top = Math.round(bb + (mob ? 22 : 30)) + 'px';
       var bw = (W - GAP * (COLS - 1)) / COLS;
       bricks.forEach(function (b, i) {
         i = b.gi != null ? b.gi : i; var row = Math.floor(i / COLS), col = i % COLS, c = ROWC[row % ROWC.length];
@@ -456,6 +534,7 @@
 
     // ---- 캔버스 그리기 (빛망울 전구 · 빛꼬리 · 유리 파편 · 링 · 점수 · 별가루 · 불꽃 · 스피드 라인) ----
     function draw(dt) {
+      wmDraw(dt);
       var x = cx2; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W + 2 * M, H + 2 * M); x.translate(M, M);
       // 전구: 부드럽게 번지는 빛망울이 천천히 돔
       var ins = mob ? -9 : -16, pw = W - 2 * ins, ph = H - 2 * ins, cr = mob ? 30 : 46, sx = pw - 2 * cr, sy = ph - 2 * cr, qa = Math.PI * cr / 2, per = 2 * (sx + sy) + 4 * qa, gapB = mob ? 18 : 22, nb = Math.floor(per / gapB);
