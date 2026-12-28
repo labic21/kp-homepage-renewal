@@ -359,9 +359,9 @@
         if (P.length < 40) continue; var n = P.length, Q = P.map(function (_, z) { var u = 0, v = 0; for (var o = -2; o <= 2; o++) { u += P[(z + o + n) % n][0]; v += P[(z + o + n) % n][1]; } return [u / 5, v / 5]; }); L.push(Q); }
       AN.L = L; AN.q = []; AN.on = false; AN.to = null; AN.cel = 0; if (!L.length) return;
       // 길 찾기용 점: 외곽선 12px마다 하나, 외곽선끼리 가까운 곳은 폴짝 건널 수 있게 이음
-      var nd = [], per = WM.txt[WM.txt.length - 1].length, cw = W / per, y0 = WM.txt.length > 1 ? H - WM.fs * 1.06 : 0, STP = 4, nL = L.length;
-      L.forEach(function (Q, c) { var mx = 0, my = 0; Q.forEach(function (p) { mx += p[0]; my += p[1]; }); mx /= Q.length; my /= Q.length; if (my < y0) return; var g = Math.max(0, Math.min(per - 1, Math.floor(mx / cw))), f = nd.length, k = Math.floor(Q.length / STP);
-        for (var z = 0; z < k; z++) nd.push({ c: c, i: z * STP, x: Q[z * STP][0], y: Q[z * STP][1], g: g, e: [], nx: f + (z + 1) % k, pv: f + (z + k - 1) % k }); });
+      var nd = [], per = WM.txt[WM.txt.length - 1].length, cw = W / per, y1 = WM.txt.length > 1 ? H - WM.fs * 1.06 : 0, STP = 4, nL = L.length;
+      L.forEach(function (Q, c) { var mx = 0, my = 0; Q.forEach(function (p) { mx += p[0]; my += p[1]; }); mx /= Q.length; my /= Q.length; var g = Math.max(0, Math.min(per - 1, Math.floor(mx / cw))), f = nd.length, k = Math.floor(Q.length / STP);
+        for (var z = 0; z < k; z++) nd.push({ c: c, i: z * STP, x: Q[z * STP][0], y: Q[z * STP][1], g: g, r: my < y1 ? 0 : 1, e: [], nx: f + (z + 1) % k, pv: f + (z + k - 1) % k }); });
       for (var a = 0; a < nL; a++) for (var b = 0; b < nL; b++) { if (a === b) continue; var cand = []; nd.forEach(function (p, pi) { if (p.c !== a) return; var bd = 1e9, bi = -1; nd.forEach(function (r, ri) { if (r.c !== b || Math.abs(r.x - p.x) > 120 || Math.abs(r.y - p.y) > 120) return; var dd = Math.hypot(r.x - p.x, r.y - p.y); if (dd < bd) { bd = dd; bi = ri; } }); if (bi >= 0) cand.push([bd, pi, bi]); });
         cand.sort(function (u, v) { return u[0] - v[0]; }); var got = []; cand.some(function (q) { if (q[0] > cand[0][0] * 1.7 + 14) return true; if (got.every(function (o) { return Math.abs(nd[o[1]].x - nd[q[1]].x) + Math.abs(nd[o[1]].y - nd[q[1]].y) > 40; })) { got.push(q); nd[q[1]].e.push([q[2], q[0]]); } return got.length > 5; }); }
       AN.nd = nd; AN.per = per; if (AN.way == null) { AN.way = 1; AN.rest = 5; }
@@ -372,14 +372,16 @@
       for (var it = 0; it < n; it++) { var u = -1, m = 1e12; for (var i = 0; i < n; i++) if (!V[i] && D[i] < m) { m = D[i]; u = i; } if (u < 0 || u === to) break; V[u] = 1; var w = wt[u - u % 9]; [nd[u].nx, nd[u].pv].forEach(function (v) { var c = D[u] + 12 * w * hid[v]; if (c < D[v]) { D[v] = c; P[v] = u; } }); nd[u].e.forEach(function (e) { var c = D[u] + (60 + e[1] * 2) * hid[e[0]]; if (c < D[e[0]]) { D[e[0]] = c; P[e[0]] = u; } }); }
       var out = [], z = to; while (z >= 0 && z !== from) { out.push(z); z = P[z]; } return z === from ? out.reverse() : [];
     }
-    function antPick(g, low) { var L = [], i; AN.nd.forEach(function (p, k) { if (p.g === g && !antHid(p.x, p.y)) L.push(k); }); if (!L.length) return -1; if (low) return L.reduce(function (a, k) { return AN.nd[k].y > AN.nd[a].y + 1 || (Math.abs(AN.nd[k].y - AN.nd[a].y) <= 1 && AN.way * (AN.nd[k].x - AN.nd[a].x) * (low === 1 ? -1 : 1) > 0) ? k : a; }, L[0]); return L[Math.floor(Math.random() * L.length)]; }
+    function antPick(g, low, row) { var L = [], i; AN.nd.forEach(function (p, k) { if (p.g === g && (row == null || p.r === row) && !antHid(p.x, p.y)) L.push(k); }); if (!L.length) return -1; if (low) return L.reduce(function (a, k) { return AN.nd[k].y > AN.nd[a].y + 1 || (Math.abs(AN.nd[k].y - AN.nd[a].y) <= 1 && AN.way * (AN.nd[k].x - AN.nd[a].x) * (low === 1 ? -1 : 1) > 0) ? k : a; }, L[0]); return L[Math.floor(Math.random() * L.length)]; }
     function antHop(x1, y1, a1, h) { var ds = Math.hypot(x1 - AN.x, y1 - AN.y); AN.hop = { t: 0, d: Math.max(0.18, ds / 260), x0: AN.x, y0: AN.y, x1: x1, y1: y1, h: h || Math.min(26, 7 + ds * 0.3), a0: AN.a || 0, a1: a1 == null ? AN.a || 0 : a1 }; }
     function antAng(p, dir) { var Q = AN.L[p.c], n = Q.length, a = Q[(p.i + 4) % n], b = Q[(p.i - 4 + n) % n]; return Math.atan2(a[1] - b[1], a[0] - b[0]); }
     function antNext() {   // 다음 할 일: 글자 하나에 1~2곳 들르고 다음 글자로, 끝나면 밖으로
       if (AN.out) { AN.on = false; AN.way *= -1; AN.rest = 9 + Math.random() * 3; AN.out = false; antEl.style.opacity = 0; return; }
       if (AN.visit > 0) { AN.visit--; } else { AN.g += AN.way; AN.visit = Math.random() < 0.25 ? 1 : 0; }
       if (AN.g < 0 || AN.g >= AN.per) { if (AN.at < 0 || AN.leave) { AN.out = true; AN.leave = false; AN.gx = AN.way > 0 ? W + 34 : -34; if (AN.y < H - 2) antHop(Math.max(10, Math.min(W - 10, AN.x + AN.way * 26)), H, 0); AN.at = -1; return; } AN.leave = true; AN.g -= AN.way; AN.visit = 0; var e = antPick(AN.g, 2); if (e >= 0) AN.q = antRoute(AN.at, e); AN.g += AN.way; AN.visit = 1; return; }
-      var t = antPick(AN.g); if (t < 0) return; if (AN.at < 0) { t = antPick(AN.g, 1); AN.gx = AN.nd[t].x - AN.way * 24; AN.up = t; return; }
+      if (AN.at >= 0 && WM.txt.length > 1 && Math.random() < 0.6) {   // 두 줄(모바일): 벽돌이 깨져 보이는 만큼 윗줄 '날리지'에도 올라감
+        var tu = antPick(AN.g, 0, 0), ru = tu < 0 ? [] : antRoute(AN.at, tu); if (ru.length && ru.every(function (k) { return !antHid(AN.nd[k].x, AN.nd[k].y); })) { AN.q = ru; AN.goal = tu; return; } }
+      var t = antPick(AN.g, 0, 1); if (t < 0) return; if (AN.at < 0) { t = antPick(AN.g, 1); AN.gx = AN.nd[t].x - AN.way * 24; AN.up = t; return; }
       AN.q = antRoute(AN.at, t); AN.goal = t;
     }
     function antStep(dt) {
