@@ -31,6 +31,9 @@
     '#kp-mn .mn-ct{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;font-size:13.5px;line-height:1.7;color:#3A4252}' +
     '#kp-mn .mn-ct a{color:inherit;text-decoration:none}' +
     '#kp-mn .mn-cp{font:500 10.5px/1.6 "JetBrains Mono",ui-monospace,monospace;color:#9AA2B1;margin-top:18px}' +
+    '#kp-mn .mn-gm{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;height:44px;margin:0 0 -11px;padding:0 0 0 16px;font:600 12px/1 "JetBrains Mono","Pretendard",monospace;letter-spacing:.02em;color:#0B0F1A;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '#kp-mn .mn-gm i{width:8px;height:8px;border-radius:50%;background:#13B5EA}#kp-mn.on .mn-gm i{animation:mnHop 3.2s 1.2s cubic-bezier(.3,0,.4,1) infinite}#kp-mn .mn-gm:active{color:#13B5EA}#kp-mn .mn-gm:focus-visible{outline:2px solid #13B5EA;outline-offset:-6px}' +
+    '@keyframes mnHop{0%,24%,100%{transform:none}4%{transform:scale(1.15,.8)}11%{transform:translateY(-9px) scale(.95,1.08)}18%{transform:scale(1.15,.82)}}@media (prefers-reduced-motion:reduce){#kp-mn.on .mn-gm i{animation:none}}' +
     'html.kp-mn-lock,html.kp-mn-lock body{overflow:hidden!important}';
   var st = document.createElement('style'); st.id = 'kp-mn-css'; st.textContent = css; document.head.appendChild(st);
 
@@ -45,10 +48,11 @@
     el.innerHTML = '<div class="mn-top"><a href="index.html" aria-label="홈"><img src="assets/c470db06e874de8f847ecbe11722fb43.png" alt="KnowledgePoint"></a><button class="mn-x" type="button" aria-label="메뉴 닫기"><i></i><i></i></button></div>' +
       '<ul class="mn-list">' + li + '</ul>' +
       '<div class="mn-foot"><a class="mn-cta" href="contact.html">프로젝트 문의<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' +
-      '<div class="mn-ct"><div><a href="tel:070-4325-4033">070-4325-4033</a><br><a href="mailto:maverick@knowledgepoint.co.kr">maverick@knowledgepoint.co.kr</a></div></div>' +
+      '<div class="mn-ct"><div><a href="tel:070-4325-4033">070-4325-4033</a><br><a href="mailto:maverick@knowledgepoint.co.kr">maverick@knowledgepoint.co.kr</a></div>' + (window.__kpgOpen ? '<button class="mn-gm" type="button" aria-label="숨은 게임 시작"><i></i>Game start?</button>' : '') + '</div>' +
       '<div class="mn-cp">© 2026 KnowledgePoint Inc.</div></div>';
     document.body.appendChild(el);
     el.querySelector('.mn-x').addEventListener('click', close);
+    var gm = el.querySelector('.mn-gm'); if (gm) gm.addEventListener('click', function () { window.__kpgOpen(); setTimeout(function () { close(true); }, 320); });
     el.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a'); if (a && (a.getAttribute('href') || '').indexOf('.html') > -1) close(true); });
   }
   function open(btn) {

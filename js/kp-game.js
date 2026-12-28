@@ -1,6 +1,6 @@
 /* 날리지포인트 F — 숨은 게임: 로고 'K'의 시안 점 → 벽돌깨기
    - PC: 로고의 시안 점에 마우스를 올리면 작게 "Game start?" → 점을 클릭하면 게임 (로고의 나머지 부분은 그대로 홈으로)
-   - 모바일: 시안 점을 길게(0.6초) 누르면 게임 · 짧게 탭하면 원래대로 홈으로
+   - 모바일: 전체 메뉴 맨 아래 'Game start?' 버튼(kp-menu.js), 또는 로고를 길게(0.5초) 누르기 · 짧게 탭하면 원래대로 홈으로
    - 게임은 전체 화면(404 페이지의 벽돌깨기를 게임 모드로 띄움) · 나가기: 오른쪽 위 큰 X · Esc · 게임 화면의 로고 클릭
    - <script src="js/kp-game.js" data-game="404.html"> — data-game: 게임 페이지 주소 */
 (function () {
@@ -14,7 +14,7 @@
     '.kpg-tip{position:absolute;left:0;top:calc(100% + 8px);transform:translate(0,-4px);white-space:nowrap;padding:5px 10px;border-radius:999px;background:#0B0F1A;color:#fff;font:600 11px/1 "JetBrains Mono","Pretendard",monospace;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}' +
     '.kpg-tip b{color:#13B5EA;font-weight:600}' +
     '.kpg-hot:hover .kpg-tip,.kpg-hot.hold .kpg-tip{opacity:1;transform:translate(0,0)}' +
-    '.kpg-hot.hold::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #13B5EA;animation:kpgHold .6s linear forwards}' +
+    '.kpg-hot.hold::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #13B5EA;animation:kpgHold .5s linear forwards}' +
     '@keyframes kpgHold{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1)}}' +
     'a.kpg-logo,a.kpg-logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}' +
     '.kpg-ov{position:fixed;inset:0;z-index:99990;background:#0B0F1A;opacity:0;transition:opacity .28s ease}' +
@@ -37,6 +37,7 @@
     ov.querySelector('.kpg-x').addEventListener('click', close);
     setTimeout(function () { try { ov.querySelector('iframe').focus(); } catch (e) {} }, 300);
   }
+  window.__kpgOpen = open;   // 모바일 메뉴의 게임 버튼에서 사용
   function close() {
     if (!ov) return; var o = ov; ov = null; o.classList.remove('on'); document.documentElement.classList.remove('kpg-lock');
     setTimeout(function () { o.remove(); }, 300);
@@ -58,7 +59,7 @@
     hot.innerHTML = '<span class="kpg-tip"><b>●</b> Game start?</span>';
     host.appendChild(hot); var tip = hot.querySelector('.kpg-tip');
     var place = function () {   // 시안 점 위에, 누르기 쉽게 최소 22px
-      var w = img.offsetWidth, h = img.offsetHeight, cx = w * (DOT.x0 + DOT.x1) / 2, cy = h * (DOT.y0 + DOT.y1) / 2, d = Math.min(w * (DOT.x1 - DOT.x0), h * (DOT.y1 - DOT.y0)), s = FINE ? d + 2 : Math.max(26, d * 1.8);   // 마우스는 점 크기 그대로, 터치는 손가락 크기
+      var w = img.offsetWidth, h = img.offsetHeight, cx = w * (DOT.x0 + DOT.x1) / 2, cy = h * (DOT.y0 + DOT.y1) / 2, d = Math.min(w * (DOT.x1 - DOT.x0), h * (DOT.y1 - DOT.y0)), s = FINE ? w * 0.23 : Math.max(26, d * 1.8);   // 마우스는 점을 중심으로 K 심볼 대부분 (로고 글자 앞까지), 터치는 손가락 크기
       var ir = img.getBoundingClientRect(), hr = host.getBoundingClientRect(); hot.style.width = hot.style.height = s + 'px'; hot.style.left = (ir.left - hr.left + cx - s / 2) + 'px'; hot.style.top = (ir.top - hr.top + cy - s / 2) + 'px';
       tip.style.top = (h - (cy - s / 2) + 10) + 'px';   // 안내는 로고 글자를 가리지 않게 로고 아래로
     };
@@ -71,7 +72,7 @@
     var timer = 0, fired = false;
     // 누르고 있는 동안은 로고 링크의 href를 잠시 빼 둠 → 길게 누를 때 브라우저 링크 메뉴(열기 · 링크 복사)가 게임 위로 뜨지 않음
     var moved = false;
-    hot.addEventListener('touchstart', function () { fired = false; moved = false; hot.classList.add('hold'); timer = setTimeout(function () { fired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600); }, { passive: true });
+    hot.addEventListener('touchstart', function () { fired = false; moved = false; hot.classList.add('hold'); timer = setTimeout(function () { fired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 500); }, { passive: true });
     var cancel = function () { clearTimeout(timer); hot.classList.remove('hold'); };
     hot.addEventListener('touchend', function (e) { cancel(); e.preventDefault(); hot.__fromTouch = true; if (!fired && !moved && a.href) location.href = a.href; }, { passive: false });   // 짧은 탭은 로고처럼 홈으로
     hot.addEventListener('touchmove', function () { moved = true; cancel(); }, { passive: true }); hot.addEventListener('touchcancel', cancel, { passive: true });
@@ -86,7 +87,7 @@
       var lCancel = function () { clearTimeout(lt); hot.classList.remove('hold'); };
       a.addEventListener('touchstart', function () {
         href0 = a.getAttribute('href') || href0; a.removeAttribute('href'); lFired = false; lMoved = false; hot.classList.add('hold');
-        lt = setTimeout(function () { lFired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 600);
+        lt = setTimeout(function () { lFired = true; hot.classList.remove('hold'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} open(); }, 500);
       }, { passive: true });
       a.addEventListener('touchmove', function () { lMoved = true; lCancel(); restore(); }, { passive: true });
       a.addEventListener('touchcancel', function () { lCancel(); restore(); }, { passive: true });
