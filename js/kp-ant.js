@@ -4,8 +4,8 @@
 (function () {
   if (window.__kpAnt) return; window.__kpAnt = true;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var PC = window.innerWidth > 640, EGG = /[?&]egg=1/.test(location.search);
-  if (PC) window.__kpAntPC = true;   // PC: 워드마크는 30%로만 켜지고, 개미가 점을 가져다 놓아야 100%
+  var MOB = window.innerWidth <= 640, PC = true, EGG = /[?&]egg=1/.test(location.search);   // 모바일은 같은 장면을 '날리지 / 포인트' 두 줄로
+  if (PC) window.__kpAntPC = true;   // 워드마크는 30%로만 켜지고, 개미가 점을 가져다 놓아야 100%
 
   var HOLD = 1400;          // 밴드가 밝아진 뒤 등장까지 (ms) — 점등(0.8s) 끝나고 0.6s 뒤
   var WALK = 46;            // 걷기 속도 px/s (scale 곱)
@@ -38,7 +38,7 @@
     '.kp-sp{position:absolute;z-index:4;width:7px;height:2px;margin-top:-1px;border-radius:1px;transform-origin:0 50%;pointer-events:none}' +
     '.kp-cf{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60}' +
     '.kp-ant.push .ant-dot{display:none}' +
-'@media (max-width:640px){.kp-ant{color:#2A3140}}@media (min-width:641px){.kp-ant{color:#8C95A8}}';
+'.kp-ant{color:#8C95A8}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var SVG = '<svg width="26" height="16" viewBox="-13 -12 26 16">' +
@@ -79,31 +79,25 @@
     function postEnd(ms) { if (window.__kpEggEnd) return; window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, ms); }   // 발표용: 모션 끝 알림
     var landed = false, state = 'idle', holdUntil = 0, pauseUntil = 0, nextPause = 0, runUntil = 0, wasLit = false, mx = -1e4, my = -1e4, jumpWait = -1;
 
-    function build() {
-      var img = wmt.querySelector('.k2-wk'), span = wmt.querySelector('.k2-wt');
-      var useImg = img && img.offsetWidth > 0, wr = wm.getBoundingClientRect();
-      var cv = document.createElement('canvas'), cx = cv.getContext('2d'), W, H, ox, oy, fs = 300;
-      if (useImg) {
-        if (!img.complete || !img.naturalWidth) return false;
-        var ir = img.getBoundingClientRect(); W = Math.ceil(ir.width); H = Math.ceil(ir.height);
-        cv.width = W; cv.height = H; cx.drawImage(img, 0, 0, W, H); ox = ir.left - wr.left; oy = ir.top - wr.top; scale = 0.8;
-      } else {
-        if (!span || !span.offsetWidth) return false;
-        fs = parseFloat(getComputedStyle(wmt).fontSize); var ls = -0.065 * fs, sr = span.getBoundingClientRect();
-        var mk = document.createElement('i'); mk.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
-        span.appendChild(mk); var base = mk.getBoundingClientRect().top; span.removeChild(mk);
-        W = Math.ceil(sr.width) + 20; H = Math.ceil(fs * 1.1); cv.width = W; cv.height = H;
-        cx.font = '800 ' + fs + 'px Pretendard, system-ui, sans-serif'; cx.textBaseline = 'alphabetic';
-        var B = Math.round(fs * 0.95), x0 = 0, txt = span.textContent; var chX = [];
-        for (var i = 0; i < txt.length; i++) { cx.fillText(txt[i], x0, B); var cw = cx.measureText(txt[i]).width; chX.push([x0, x0 + cw]); x0 += cw + ls; }
-        ox = sr.left - wr.left; oy = base - wr.top - B; scale = Math.max(0.8, Math.min(1.25, fs / 340));
-      }
+    var seenW = {}; function sameW(k) { var w = window.innerWidth, same = (seenW[k] || w0) === w; seenW[k] = w; return same; } var w0 = window.innerWidth;   // 휴대폰 주소창이 접히며 생기는 resize는 무시
+    function build(line) {
+      var span = wmt.querySelector('.k2-wt'), wr = wm.getBoundingClientRect(), txtAll = span ? span.textContent : '', LN = MOB ? [txtAll.slice(0, 3), txtAll.slice(3)] : [txtAll], li = line == null ? LN.length - 1 : line;
+      var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), W, H, ox, oy, fs;
+      if (!span || !span.offsetWidth) return false;
+      fs = parseFloat(getComputedStyle(wmt).fontSize); var ls = -0.065 * fs, sr = span.getBoundingClientRect(), lh = parseFloat(getComputedStyle(wmt).lineHeight) || fs;
+      var mk = document.createElement('i'); mk.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      span.appendChild(mk); var base = mk.getBoundingClientRect().top - (LN.length - 1 - li) * lh; span.removeChild(mk);
+      W = Math.ceil(sr.width) + 20; H = Math.ceil(fs * 1.1); cv.width = W; cv.height = H;
+      cx.font = '800 ' + fs + 'px Pretendard, system-ui, sans-serif'; cx.textBaseline = 'alphabetic';
+      var B = Math.round(fs * 0.95), x0 = 0, txt = LN[li], chX = [];
+      for (var i = 0; i < txt.length; i++) { cx.fillText(txt[i], x0, B); var cw = cx.measureText(txt[i]).width; chX.push([x0, x0 + cw]); x0 += cw + ls; }
+      ox = sr.left - wr.left; oy = base - wr.top - B; scale = MOB ? 0.92 : Math.max(0.8, Math.min(1.25, fs / 340));
       var data = cx.getImageData(0, 0, W, H).data, C = 2, gw = Math.ceil(W / C), gh = Math.ceil(H / C), ink = new Uint8Array(gw * gh);
       var vw = wm.clientWidth, vh = wm.clientHeight;
       var gxMin = Math.max(0, Math.floor((3 - ox) / C)), gxMax = Math.min(gw - 1, Math.floor((vw - 3 - ox) / C)), gyMax = Math.min(gh - 1, Math.floor((vh - 3 - oy) / C));
       for (var gy = 0; gy <= gyMax; gy++) for (var gx = gxMin; gx <= gxMax; gx++) { var px = Math.min(W - 1, gx * C + 1), py = Math.min(H - 1, gy * C + 1); ink[gy * gw + gx] = data[(py * W + px) * 4 + 3] > 120 ? 1 : 0; }
       var I = function (x, y) { return x >= 0 && y >= 0 && x < gw && y < gh && ink[y * gw + x] === 1; };
-      G = { ink: ink, gw: gw, gh: gh, C: C, ox: ox, oy: oy, gyMax: gyMax, vw: vw, vh: vh, img: useImg };
+      if (li === LN.length - 1) G = { ink: ink, gw: gw, gh: gh, C: C, ox: ox, oy: oy, gyMax: gyMax, vw: vw, vh: vh };
       // 1) connected components
       var lab = new Int32Array(gw * gh), comps = [], stack = [];
       for (var q = 0; q < gw * gh; q++) {
@@ -126,32 +120,6 @@
         } while (!(x === sx && y === sy) && ++guard < 20000);
         c.b = b;
       });
-      if (useImg) { // ---- mobile K: hand-planned route (normalized to the symbol box) ----
-        var toPxM = function (p, f) { return [ox + p[0] * C + C / 2, oy + p[1] * C + C / 2, f, 1, 1]; };
-        var cs = comps.slice().sort(function (x, y) { return x.minX - y.minX; }), cA = cs[0], rest = cs.slice(1).sort(function (x, y) { return x.minY - y.minY || x.n - y.n; }), cB = rest[0], cD = rest[1] || rest[0];
-        var nearIn = function (c, xn, yn) { var gx0 = xn * W / C, gy0 = yn * H / C, best = null;
-          c.b.forEach(function (p, i) { var d = (p[0] - gx0) * (p[0] - gx0) + (p[1] - gy0) * (p[1] - gy0); if (!best || d < best.d) best = { c: c, i: i, d: d }; }); return best; };
-        var o = [], hopsM = [];
-        var walkM = function (a, b) { var c = a.c, n = c.b.length, i = a.i, k = 0, seg = []; while (k++ <= n) { seg.push(toPxM(c.b[i], 0)); if (i === b.i) break; i = (i + 1) % n; }
-          for (var it = 0; it < 3; it++) for (var q2 = 1; q2 < seg.length - 1; q2++) { seg[q2][0] = (seg[q2 - 1][0] + seg[q2][0] * 2 + seg[q2 + 1][0]) / 4; seg[q2][1] = (seg[q2 - 1][1] + seg[q2][1] * 2 + seg[q2 + 1][1]) / 4; }
-          o = o.concat(seg); };
-        var jumpM = function (A, B, fade, lift) { var dd = Math.hypot(B[0] - A[0], B[1] - A[1]), h = (lift || Math.max(5, Math.min(16, dd * 0.4))) * scale, mxp = (A[0] + B[0]) / 2, myp = Math.min(A[1], B[1]) - h, ns = Math.max(6, Math.round(dd / 3));
-          for (var m = 1; m < ns; m++) { var u = m / ns, al = fade === 'in' ? u : (fade === 'out' ? 1 - u : 1); o.push([(1 - u) * (1 - u) * A[0] + 2 * (1 - u) * u * mxp + u * u * B[0], (1 - u) * (1 - u) * A[1] + 2 * (1 - u) * u * myp + u * u * B[1], 1, 1, al]); } };
-        var ptN = function (xn, yn, al) { return [ox + xn * W, oy + yn * H, 0, 1, al]; };
-        var aIn = nearIn(cA, -0.003, 0.057), aOut = nearIn(cA, 0.351, 0.578), d1In = nearIn(cD, 0.419, 0.573), d1Out = nearIn(cD, 0.581, 0.482);
-        var bOut = (function () { var bi = 0; cB.b.forEach(function (p, i) { if (p[1] > cB.b[bi][1]) bi = i; }); return { c: cB, i: bi }; })(), bIn = { c: cB, i: (bOut.i + 2) % cB.b.length }, d2In = nearIn(cD, 0.62, 0.482), d2Out = nearIn(cD, 0.99, 0.769);
-        var S = ptN(-0.351, -0.272, 0), E = ptN(1.526, 1.174, 0);
-        o.push(S); jumpM(S, toPxM(aIn.c.b[aIn.i], 0), 'in', 26);
-        walkM(aIn, aOut); jumpM(o[o.length - 1], toPxM(d1In.c.b[d1In.i], 0));
-        walkM(d1In, d1Out); jumpM(o[o.length - 1], toPxM(bIn.c.b[bIn.i], 0));
-        walkM(bIn, bOut); jumpM(o[o.length - 1], toPxM(d2In.c.b[d2In.i], 0));
-        walkM(d2In, d2Out); jumpM(o[o.length - 1], E, 'out', 24); o.push(E);
-        var LM = [0]; for (var a3 = 1; a3 < o.length; a3++) LM.push(LM[a3 - 1] + Math.hypot(o[a3][0] - o[a3 - 1][0], o[a3][1] - o[a3 - 1][1]));
-        var firstWalk = 1; while (firstWalk < o.length && o[firstWalk][2]) firstWalk++;
-        for (var hJ = Math.max(1, firstWalk + 1); hJ < o.length; hJ++) if (o[hJ][2] && !o[hJ - 1][2]) hopsM.push(LM[hJ - 1]);
-        path = { p: o, L: LM, hops: hopsM, mobile: true, landAt: LM[Math.min(firstWalk, LM.length - 1)] }; total = LM[LM.length - 1];
-        return o.length > 10;
-      }
       var dist2 = function (a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return dx * dx + dy * dy; };
       var closest = function (A, B) { var best = 1e18, ia = 0, ib = 0, sa = Math.max(1, (A.b.length / 300) | 0), sb = Math.max(1, (B.b.length / 300) | 0);
         for (var i = 0; i < A.b.length; i += sa) for (var j = 0; j < B.b.length; j += sb) { var dd = dist2(A.b[i], B.b[j]); if (dd < best) { best = dd; ia = i; ib = j; } }
@@ -163,7 +131,7 @@
       var startC = comps[0]; for (var cc = 0; cc < comps.length; cc++) if (comps[cc].minX <= comps[0].minX + 4 && comps[cc].minY < startC.minY) startC = comps[cc];
       var seq = [startC], used = {}; used[startC.id] = 1;
       // the lower half of the first syllable (e.g. 날's ㄹ) is skipped: the ant goes ㄴ → ㅏ
-      if (!useImg) comps.forEach(function (c) { if (c !== startC && c.minX < startC.maxX && c.minY > startC.minY + 0.45 * gyMax) used[c.id] = 1; });
+      comps.forEach(function (c) { if (c !== startC && c.minX < startC.maxX && c.minY > startC.minY + 0.45 * gyMax) used[c.id] = 1; });
       while (true) { var cur0 = seq[seq.length - 1], best0 = null;
         comps.forEach(function (c) { if (used[c.id] || c.maxX <= cur0.maxX + 4) return; var r0 = closest(cur0, c); if (!best0 || r0.d < best0.r.d) best0 = { c: c, r: r0 }; });
         if (!best0) break; cur0.exit = best0.r.ia; best0.c.entry = best0.r.ib; seq.push(best0.c); used[best0.c.id] = 1; }
@@ -269,14 +237,14 @@
         hide(); if (!isLit) return; state = 'wait'; holdUntil = now + (strolls ? 15000 : 6000); path = null; s = 0; return;
       }
       // every time the band lights up → schedule a new entrance
-      if (isLit && !wasLit && !(PC && (busy() || finDone))) { state = 'wait'; holdUntil = now + (EGG ? 600 : HOLD); path = null; s = 0; }
+      if (isLit && !wasLit && !(PC && (busy() || finDone))) { state = 'wait'; holdUntil = now + (EGG ? 600 : MOB ? 1000 : HOLD); path = null; s = 0; }
       if (!isLit && wasLit && state !== 'idle') { state = 'idle'; }
       wasLit = isLit;
       if (state === 'idle' || state === 'done') { hide(); return; }
-      if (state === 'wait') { hide(); if (now < holdUntil) return; if (!path && !build()) return; if (PC && !finDone) { state = 'finale'; fin = null; finT = 0; return; } state = 'walk'; s = 0; ant.style.zIndex = 4; nextPause = now + 4000 + Math.random() * 2500; jumpWait = -1; landed = false; }
+      if (state === 'wait') { hide(); if (now < holdUntil) return; if (!path && !build(MOB && finDone && strolls % 2 === 0 ? 0 : null)) return; if (PC && !finDone) { state = 'finale'; fin = null; finT = 0; return; } state = 'walk'; s = 0; ant.style.zIndex = 4; nextPause = now + 4000 + Math.random() * 2500; jumpWait = -1; landed = false; }
       if (path.skip && s > path.skip[0] && s < path.skip[1]) s = path.skip[1];
       var cur = at(s), cls = 'walk', v = WALK * scale;
-      var near = !path.mobile && Math.hypot(mx - cur.x, my - (cur.y - 6)) < 90 * scale;
+      var near = Math.hypot(mx - cur.x, my - (cur.y - 6)) < 90 * scale;
       if (near && !wasNear && now > sweatAt) {                   // 마우스에 놀라 후다닥 — 땀 두 방울
         sweatAt = now + 700; var ca = Math.cos(cur.a), sa = Math.sin(cur.a), lx = 5 * scale, ly = -7 * scale * cur.side, hx0 = cur.x + lx * ca - ly * sa, hy0 = cur.y + lx * sa + ly * ca;
         sweat(hx0, hy0); setTimeout(function () { sweat(hx0 + 2, hy0 - 1); }, 140);
@@ -296,14 +264,14 @@
       ant.className = 'kp-ant ' + cls;
       ant.style.opacity = String(lit * cur.al);
       ant.style.transform = 'translate(' + (cur.x - 13).toFixed(1) + 'px,' + (cur.y - 12).toFixed(1) + 'px) rotate(' + cur.a.toFixed(3) + 'rad) scale(' + scale + ',' + (scale * cur.side) + ')';
-      if (s >= total) { hide(); if (path.mobile) { state = 'wait'; holdUntil = now + 10000; s = 0; if (EGG && !window.__kpEggEnd) { window.__kpEggEnd = 1; setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 800); } } else { state = 'done'; strolls++; } }
+      if (s >= total) { hide(); state = 'done'; strolls++; }
     }
     // ---------- PC 피날레 ----------
     // 퇴장한 개미가 큰 시안닷을 낑낑 뒷걸음으로 끌고 나와 '트' 위에 놓고 → 한숨 돌리고 → 톡: 간판처럼 트→날 흰색 점등
     // → 한 번 더 톡: 시안 점등 + 폭죽 → 뿌듯하게 퇴장 → 점과 시안이 서서히 빠지며 흰 '날리지포인트'로 마무리
     function spot() {
-      var vw = wm.clientWidth, vh = wm.clientHeight, D = Math.round(Math.max(36, Math.min(64, vw * 0.036))), cx = Math.round(vw * 0.905), top = vh - 30;
-      if (G && !G.img) { var gx = Math.floor((cx - G.ox) / G.C), y1 = -1, y0 = -1;
+      var vw = wm.clientWidth, vh = wm.clientHeight, D = MOB ? Math.round(vw * 0.098) : Math.round(Math.max(36, Math.min(64, vw * 0.036))), cx = Math.round(vw * (MOB ? 0.835 : 0.905)), top = vh - 30;
+      if (G) { var gx = Math.floor((cx - G.ox) / G.C), y1 = -1, y0 = -1;
         for (var gy = G.gyMax; gy >= 0; gy--) { var on = G.ink[gy * G.gw + gx] === 1; if (on && y1 < 0) y1 = gy; if (y1 >= 0 && !on) { y0 = gy + 1; break; } }
         if (y0 > 0) top = G.oy + y0 * G.C; }
       return { D: D, R: D / 2, x: cx, y: top - D / 2, floor: top, vw: vw };
@@ -329,7 +297,7 @@
       var cs = getComputedStyle(wmt); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'whiteSpace', 'display', 'alignItems', 'justifyContent', 'boxSizing', 'padding'].forEach(function (k) { wl.style[k] = cs[k]; });
       wl.style.left = wmt.offsetLeft + 'px'; wl.style.top = wmt.offsetTop + 'px'; wl.style.width = wmt.offsetWidth + 'px'; wl.style.height = wmt.offsetHeight + 'px'; wl.style.margin = '0'; wl.style.opacity = '1';
       var t = wl.querySelector('.k2-wt'), chars = (t.textContent || '').split(''); t.textContent = '';
-      var cs2 = chars.map(function (ch) { var c = document.createElement('span'); c.className = 'kp-ch'; c.textContent = ch; t.appendChild(c); return c; });
+      var cs2 = chars.map(function (ch) { var c = document.createElement('span'); c.className = 'kp-ch'; c.textContent = ch; if (MOB && t.childNodes.length === 3) { var br = document.createElement('br'); t.appendChild(br); } t.appendChild(c); return c; });
       wm.insertBefore(wl, wmt.nextSibling); return { el: wl, ch: cs2 };
     }
     function light1() {                                         // 간판 불 들어오듯: 트 → 날, 한 글자씩 깜빡이며
@@ -402,7 +370,7 @@
     var T = null;
     function torchLayer(color) {
       var box = document.createElement('div'); box.className = 'kp-tl';
-      var w = wmt.cloneNode(true); w.removeAttribute('id'); w.querySelectorAll('.kp-ant,.k2-wk').forEach(function (n) { n.remove(); });
+      var w = wmt.cloneNode(true); w.removeAttribute('id'); w.querySelectorAll('.kp-ant').forEach(function (n) { n.remove(); });
       var cs = getComputedStyle(wmt); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'whiteSpace', 'display', 'alignItems', 'justifyContent', 'boxSizing', 'padding'].forEach(function (k) { w.style[k] = cs[k]; });
       w.style.position = 'absolute'; w.style.left = wmt.offsetLeft + 'px'; w.style.top = wmt.offsetTop + 'px'; w.style.width = wmt.offsetWidth + 'px'; w.style.height = wmt.offsetHeight + 'px'; w.style.margin = '0'; w.style.opacity = '1'; w.style.color = color;
       box.appendChild(w); wm.insertBefore(box, bd); return box;
@@ -421,7 +389,7 @@
       var floor = document.createElement('div'); floor.className = 'kp-mf'; floor.innerHTML = '<i></i><i></i>'; wm.appendChild(floor);
       var mb = document.createElement('div'); mb.className = 'kp-mb'; mb.style.transformOrigin = '50% 100%'; wm.appendChild(mb);
       var lens = document.createElement('i'), glass = document.createElement('i');
-      var w = wmt.cloneNode(true); w.removeAttribute('id'); w.querySelectorAll('.kp-ant,.k2-wk').forEach(function (n) { n.remove(); });
+      var w = wmt.cloneNode(true); w.removeAttribute('id'); w.querySelectorAll('.kp-ant').forEach(function (n) { n.remove(); });
       var cs = getComputedStyle(wmt); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'whiteSpace', 'display', 'alignItems', 'justifyContent', 'boxSizing', 'padding'].forEach(function (k) { w.style[k] = cs[k]; });
       w.style.position = 'absolute'; w.style.margin = '0'; w.style.opacity = '1'; w.style.width = wmt.offsetWidth + 'px'; w.style.height = wmt.offsetHeight + 'px';
       lens.appendChild(w); mb.appendChild(lens); mb.appendChild(glass);
@@ -455,7 +423,7 @@
       put(ca, D * 1.5, D * 0.24, P.x - ux * D * 0.85, 'radial-gradient(closest-side,rgba(19,181,234,' + (0.75 * lum).toFixed(2) + '),rgba(19,181,234,.2) 60%,transparent)');
     }
     function torchPaint() {
-      var R = Math.max(150, wm.clientWidth * 0.17), at_ = ' at ' + T.x.toFixed(1) + 'px ' + T.y.toFixed(1) + 'px,';
+      var R = MOB ? wm.clientWidth * 0.34 : Math.max(150, wm.clientWidth * 0.17), at_ = ' at ' + T.x.toFixed(1) + 'px ' + T.y.toFixed(1) + 'px,';
       var P3 = spot(), lit = Math.max(0, 1 - Math.hypot(T.x - P3.x, T.y - P3.y) / (R * 1.4)) * (T.vis ? T.f : 0);
       marble(R, T.x, T.y, mix(DIMC, LITC, lit));
       T.layers[0].style.background = 'radial-gradient(circle ' + (R * 1.9).toFixed(0) + 'px' + at_ + 'rgba(19,181,234,.11),rgba(19,181,234,.04) 45%,transparent 100%)';
@@ -481,6 +449,7 @@
         T.f = Math.min(1, (now - T.t0) / 1800); if (T.f < 1) T.px = -1e4;      // 빛이 켜지는 동안 구슬 속 글자도 같이 밝아짐
         var P2 = spot(), tx = P2.x, ty = P2.y, k = 3, t = (now - T.t0 - 1300) / 4200;
         if (T.mouse) { tx = T.mouse.x; ty = T.mouse.y; k = 7; T.touched = true; }
+        else if (MOB) { var tm = Math.max(0, (now - T.t0 - 1300) / 1000), gk = Math.min(1, tm / 1.5); tx = P2.x + (wm.clientWidth * (0.5 + 0.4 * Math.cos(tm * 0.42)) - P2.x) * gk; ty = P2.y + (wm.clientHeight * (0.5 + 0.34 * Math.cos(tm * 0.67 + 0.5)) - P2.y) * gk; k = 2.4; }
         else if (!T.touched && t > 0 && t < 1) {                      // 처음 한 번: 점 → 첫 글자까지 훑고 돌아옴
           var u = (1 - Math.cos(t * Math.PI * 2)) / 2; tx = P2.x + (wm.clientWidth * 0.1 - P2.x) * u; ty = P2.y + (wm.clientHeight * 0.55 - P2.y) * u; k = 9; }
         var a = 1 - Math.exp(-k * dt); T.x += (tx - T.x) * a; T.y += (ty - T.y) * a;
@@ -489,35 +458,40 @@
       if (instant) start(); else setTimeout(start, 500);
     }
     function torchPoint(e) { if (!T) return; var r = wm.getBoundingClientRect(); T.mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; }
-    wm.addEventListener('mousemove', torchPoint);
-    wm.addEventListener('mouseleave', function () { if (T) T.mouse = null; });
-    wm.addEventListener('touchmove', function (e) { if (e.touches[0]) torchPoint(e.touches[0]); }, { passive: true });
-    window.addEventListener('resize', function () { if (T && T.layers) setTimeout(function () { T.layers.concat([M.floor, M.mb]).forEach(function (l) { l.remove(); }); M = null; torchBuild(); }, 120); });
+    if (!MOB) { wm.addEventListener('mousemove', torchPoint); wm.addEventListener('mouseleave', function () { if (T) T.mouse = null; }); }
+    var tT = 0; ['touchstart', 'touchmove'].forEach(function (ev) { wm.addEventListener(ev, function (e) { if (!e.touches[0]) return; clearTimeout(tT); torchPoint(e.touches[0]); var r = wm.getBoundingClientRect(); mx = e.touches[0].clientX - r.left; my = e.touches[0].clientY - r.top; }, { passive: true }); });
+    ['touchend', 'touchcancel'].forEach(function (ev) { wm.addEventListener(ev, function () { mx = my = -1e4; clearTimeout(tT); tT = setTimeout(function () { if (T) T.mouse = null; }, 1600); }, { passive: true }); });
+    window.addEventListener('resize', function () { if (sameW('a')) return; if (T && T.layers) setTimeout(function () { T.layers.concat([M.floor, M.mb]).forEach(function (l) { l.remove(); }); M = null; torchBuild(); }, 120); });
     function placeDot() {                                       // the dot stays on '트' for good
       var P = spot(); if (!bd) { bd = document.createElement('div'); bd.className = 'kp-bd'; bd.innerHTML = '<i></i>'; wm.appendChild(bd); }
       bd.style.width = bd.style.height = P.D + 'px'; bd.style.opacity = 1; bd.style.transform = 'translate(' + (P.x - P.R).toFixed(1) + 'px,' + (P.y - P.R).toFixed(1) + 'px)';
     }
-    window.addEventListener('resize', function () { if (finDone && bd) setTimeout(function () { path = null; build(); placeDot(); }, 60); });
+    window.addEventListener('resize', function () { if (sameW('b')) return; if (finDone && bd) setTimeout(function () { path = null; build(); placeDot(); }, 60); });
     function finishNow() { settle(); state = 'done'; finDone = true; fin = null; hide(); }
     function finale(now, dt) {
       finT += dt;
       if (!fin) {
         var P = spot(), SC = scale, start = P.vw + P.R + 6, L = start - P.x;
         bd = document.createElement('div'); bd.className = 'kp-bd'; bd.innerHTML = '<i></i>'; bd.style.width = bd.style.height = P.D + 'px'; bd.style.opacity = 0; bd.style.transformOrigin = '50% 100%'; wm.appendChild(bd);
-        var plan = [
+        var plan = MOB ? [                                       // 모바일: 7초쯤에 불이 켜지도록 앞부분을 짧게
+          { k: 'tug', to: start - L * 0.45, d: 0.9 }, { k: 'pant', d: 0.35 }, { k: 'tug', to: P.x - 10, d: 0.95 },
+          { k: 'bonk', d: 0.35 }, { k: 'flail', d: 0.7 }, { k: 'getup', d: 0.35 }, { k: 'rest', d: 0.6 },
+          { k: 'near', d: 0.45 }, { k: 'sniff', d: 0.4 }
+        ] : [
           { k: 'tug', to: start - L * 0.22, d: 0.95 }, { k: 'pant', d: 0.5 },
           { k: 'tug', to: start - L * 0.48, d: 1.0 }, { k: 'slip', to: start - L * 0.33, d: 0.5 }, { k: 'shake', d: 0.85 },
           { k: 'tug', to: start - L * 0.72, d: 1.05 }, { k: 'pant', d: 0.45 },
           { k: 'tug', to: P.x - 10, d: 1.0 },                 // 너무 세게 당겨서 점이 굴러와 개미를 덮친다
           { k: 'bonk', d: 0.35 }, { k: 'flail', d: 0.9 }, { k: 'getup', d: 0.4 },
           { k: 'rest', d: 1.5 },
-          { k: 'near', d: 0.55 }, { k: 'sniff', d: 0.7 }, { k: 'rear', d: 0.3 }, { k: 'poke', d: 0.18 }, { k: 'recoil', d: 0.45 },
+          { k: 'near', d: 0.55 }, { k: 'sniff', d: 0.7 }
+        ];
+        plan.push({ k: 'rear', d: 0.3 }, { k: 'poke', d: 0.18 }, { k: 'recoil', d: 0.45 },
           { k: 'look', d: 2.3 },
           { k: 'back', d: 0.45 }, { k: 'crouch', d: 0.3 }, { k: 'leap', d: 0.5 },
           { k: 'topjoy', d: 1.0 }, { k: 'toppose', d: 2.6 }, { k: 'hopdown', d: 0.5 },
-          { k: 'exit' }, { k: 'edge', d: 0.9 }, { k: 'exit2' }
-        ];
-        fin = { P: P, SC: SC, plan: plan, i: -1, tp: 0, dx: start, rot: 0, ax: 0, ay: P.floor, aa: 0, sx: 1, sy: 1, face: 1, cls: 'walk push', reach: P.R + 8.5 * SC, wait: EGG ? 0.4 : 1.0, from: 0, afrom: 0, ayfrom: P.floor, z: 3, sqA: 0, sqT: 0, dust: 0 };
+          { k: 'exit' }, { k: 'edge', d: 0.9 }, { k: 'exit2' });
+        fin = { P: P, SC: SC, plan: plan, i: -1, tp: 0, dx: start, rot: 0, ax: 0, ay: P.floor, aa: 0, sx: 1, sy: 1, face: 1, cls: 'walk push', reach: P.R + 8.5 * SC, wait: EGG ? 0.4 : MOB ? 0.3 : 1.0, from: 0, afrom: 0, ayfrom: P.floor, z: 3, sqA: 0, sqT: 0, dust: 0 };
         fin.ax = start - fin.reach;
       }
       var F = fin, P = F.P, SC = F.SC;
@@ -607,9 +581,9 @@
     }
     function startLoop() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
     function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-    wm.addEventListener('mousemove', function (e) { var r = wm.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+    if (!MOB) wm.addEventListener('mousemove', function (e) { var r = wm.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
     wm.addEventListener('mouseleave', function () { mx = my = -1e4; });
-    window.addEventListener('resize', function () { path = null; if (state === 'walk') { state = 'wait'; holdUntil = 0; } });
+    window.addEventListener('resize', function () { if (sameW('c')) return; path = null; if (state === 'walk') { state = 'wait'; holdUntil = 0; } });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) startLoop(); else { stopLoop(); if (PC) { if (busy()) freeze(); } else { if (state === 'finale') finishNow(); else state = 'idle'; } wasLit = false; if (!PC) hide(); } }); }, { threshold: 0.3 }).observe(wm);
     } else startLoop();
