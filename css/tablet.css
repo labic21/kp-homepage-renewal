@@ -56,7 +56,7 @@ h1,h2{word-break:keep-all}
 /* 세로로 든 태블릿: 인트로 4컷은 모바일용 세로 사진으로 (가로형 사진은 사람만 크게 잘려 제품 화면이 안 보임) */
 @media (min-width:641px) and (max-width:1023px) and (orientation:portrait){
 .sx-ov .sx-sc,.sx-ov .sx-sc[data-k="1"],.sx-ov img#sx-v2{left:0;right:0;top:0;bottom:auto;width:100%;height:min(101vw,74vh);background-size:cover;background-position:50% 0;background-repeat:no-repeat;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent);mask-image:linear-gradient(180deg,#000 66%,transparent)}
-.sx-sc[data-k="1"]{background-image:url(../assets/main_04_dms_m.jpg?v=5)!important}
+.sx-sc[data-k="1"]{background-image:url(../assets/main_04_dms_m.jpg?v=6)!important}
 .sx-sc[data-k="2"]{background-image:url(../assets/main_03_ota_m.jpg)!important}
 .sx-sc[data-k="3"]{background-image:url(../assets/main_02_rcs_m.jpg?v=15)!important}
 .sx-tint{background:linear-gradient(180deg,rgba(246,247,249,.88) 0%,rgba(246,247,249,.7) 9%,rgba(246,247,249,0) 17%),linear-gradient(0deg,rgba(246,247,249,.98) 0%,rgba(246,247,249,.92) 38%,rgba(246,247,249,.3) 60%,rgba(246,247,249,0) 76%)!important}
