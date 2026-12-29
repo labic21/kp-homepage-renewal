@@ -11,7 +11,7 @@ class Page {
       wa = wmt.animate(fr, { duration: flash ? d : Math.max(300, Math.round(900 * Math.abs(0.9 - cur) / 0.7)), easing: flash ? 'linear' : 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }); }
     else { const d = Math.max(300, Math.round(2400 * Math.min(1, Math.max(0, cur - 0.2) / 0.7))); wa = wmt.animate([{ opacity: cur }, { opacity: 0.2 }], { duration: d, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }); } };
   const scrub = (t) => { if (!wmt || !wmt.animate) return; const cur = op(); if (wa) { wa.cancel(); wa = null; } wa = wmt.animate([{ opacity: cur }, { opacity: t }], { duration: 220, easing: 'ease-out', fill: 'forwards' }); };
-  const maxY = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - (document.documentElement.clientHeight || window.innerHeight);
+  const maxY = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);   // 휴대폰은 주소창이 숨으면 innerHeight만 커짐
   this.k2Sc = () => { if (!wm) return; const y = window.scrollY || 0; if (Math.abs(y - lastY) >= 2) { dir = y > lastY ? 1 : -1; lastY = y; }
     const toEnd = maxY() - y;
     if (toEnd <= 4) { if (!on) { on = true; anim(true); } } else if (on) { const k = Math.min(1, toEnd / 260); scrub(PEAK() - (PEAK() - 0.2) * k); if (k >= 1) { on = false; anim(false); } }
@@ -20,6 +20,7 @@ class Page {
   const snap = () => { clearTimeout(snT); if (snapping) { snT = setTimeout(snap, 150); return; } const H = wm.offsetHeight, m = maxY(), te = m - (window.scrollY || 0);
     if (te > 2 && te < H - 2) { snapping = true; window.scrollTo({ top: dir > 0 ? m : m - H, behavior: 'smooth' }); setTimeout(() => { snapping = false; clearTimeout(snT); snT = setTimeout(snap, 220); }, 700); } };
   window.addEventListener('scroll', this.k2Sc, { passive: true });
+  window.addEventListener('resize', this.k2Sc, { passive: true });   // 다 내린 뒤에 주소창이 숨는 경우
 } catch (e) {}
 try { const k2 = document.querySelector('.k2'), dot = document.getElementById('k2-dot'), svg = document.querySelector('.k2-svg');
   // PC: 선이 바뀌는 단어(잇는·담는·여는)를 한 바퀴 감고 시안닷으로 — 위쪽은 글자 뒤, 아래쪽은 글자 앞으로 지나감
