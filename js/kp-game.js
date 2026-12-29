@@ -27,6 +27,14 @@
   document.head.appendChild(css);
 
   var ov = null;
+  // 낮은 휴대폰 화면(주소창·아래 버튼이 있을 때): 게임 한 판이 696px라 위가 잘리므로, 화면 높이에 맞춰 통째로 축소 (벽돌 배치·난이도는 그대로)
+  function fitFrame() {
+    var f = ov && ov.querySelector('iframe'); if (!f) return;
+    f.style.width = f.style.height = f.style.transform = '';
+    var w = f.offsetWidth, h = f.offsetHeight, k = w <= 640 ? Math.max(0.7, Math.min(1, h / 696)) : 1; if (k >= 1) return;
+    f.style.transformOrigin = '0 0'; f.style.width = Math.ceil(w / k) + 'px'; f.style.height = Math.ceil(h / k) + 'px'; f.style.transform = 'scale(' + k.toFixed(4) + ')';
+  }
+  var fitW = window.innerWidth; window.addEventListener('resize', function () { if (window.innerWidth === fitW) return; fitW = window.innerWidth; fitFrame(); });   // 주소창 접힘(높이만 바뀜)에는 다시 맞추지 않음
   function open() {
     if (ov) return;
     ov = document.createElement('div'); ov.className = 'kpg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '게임: 벽돌깨기');
@@ -34,6 +42,7 @@
       '<button class="kpg-x" type="button" aria-label="게임 나가기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     ov.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
     document.body.appendChild(ov); document.documentElement.classList.add('kpg-lock');
+    fitFrame();
     requestAnimationFrame(function () { ov.classList.add('on'); });
     ov.querySelector('.kpg-x').addEventListener('click', close);
     setTimeout(function () { try { ov.querySelector('iframe').focus(); } catch (e) {} }, 300);
