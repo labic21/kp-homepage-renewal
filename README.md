@@ -65,7 +65,7 @@ kp-site/
 |---|---|---|
 | `kp-menu.js` | 전체 | 모바일 전체화면 메뉴 (목록은 파일 안 `ITEMS`) |
 | `kp-game.js` | 전체 | 숨은 게임 진입: 로고 시안닷을 클릭하면 `404.html?game=1`을 전체화면으로 띄움. 모바일은 전체 메뉴 아래 'Game start?' 버튼(`kp-menu.js`)이나 로고 길게 누르기 |
-| `kp-gamemode.js` → `kp-brickgame.js` | 404 | 숨은 벽돌깨기. 3단계(PLAN → BUILD → MAINTENANCE)이고 단계마다 공 속도↑, 바 길이↓, 단단한 벽돌·벽이 추가됨. 디지털 타이머 시간 보상(1초 = 2,500점), 남은 공 보너스(3D 큐빅 회전 그림 `assets/game-gem.webp`), 천장 돌파(BREAK THROUGH, ×2), 콤보·랠리 정산 |
+| `kp-gamemode.js` → `kp-brickgame.js` | 404 | 숨은 벽돌깨기. 3단계(PLAN → BUILD → MAINTENANCE)이고 단계마다 공 속도↑, 바 길이↓, 단단한 벽돌·벽이 추가됨. 디지털 타이머 시간 보상(1초 = 2,500점), 남은 공 보너스(3D 큐빅 회전 그림 `assets/game-gem.webp`), 천장 돌파(BREAK THROUGH, ×2), 콤보·랠리 정산. 결과 화면에서는 빛이 배경 '날리지포인트'를 좌우로 비추고, 개미가 글자 위를 무작위로 돌아다님 |
 | `kp-titlefx.js` | 인사이트, 포트폴리오 | 제목 시안닷 모션 |
 | `kp-devbounce.js` | 개발자센터 | 제목 시안닷 모션 |
 | `kp-dotdrop.js` | 문의 | 제목 '?' 시안닷 모션, 접수 완료 연출 |
