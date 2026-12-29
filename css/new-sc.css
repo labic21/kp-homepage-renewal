@@ -1,11 +1,10 @@
 /* 본안 메인 02·03·04 배경 (new-sc.css, index.css 다음에 로드)
    이미지에 화면 글자가 있어서 좌우 반전 금지 */
-.sx-sc,.sx-sc[data-k="1"]{transform:scale(1.06);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
-.sx-sc.on,.sx-sc[data-k="1"].on{transform:scale(1)}
-/* 03 장면만 반대로: 01 커짐 · 02 작아짐 · 03 커짐 · 04 작아짐 */
-.sx-sc[data-k="2"]{transform:scale(1)}
-.sx-sc[data-k="2"].on{transform:scale(1.06)}
+.sx-sc,.sx-sc[data-k="1"],.sx-sc.on,.sx-sc[data-k="1"].on{transform:none;transition:opacity .9s ease}   /* 확대·축소는 js/index.js의 sxZoom이 4컷 모두 같은 속도로 */
+.sx-sc,.sx-sc[data-k="1"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+
+/* 02~04가 나오면 01 영상은 같은 0.9초로 사라짐 — PC에서 왼쪽 연한 부분에 01 화면(화분 등)이 비치던 것 방지 */
+.sx-ov:has(.sx-sc.on) video.sx-vid{opacity:0!important}
 
 /* PC·태블릿: 배경을 전체 폭으로 깔고 왼쪽 타이포 뒤로 연하게 겹침 */
 @media (min-width:641px){

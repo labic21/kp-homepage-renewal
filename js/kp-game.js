@@ -18,7 +18,7 @@
     '@keyframes kpgHold{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1)}}' +
     'a.kpg-logo,a.kpg-logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}' +
     '.kpg-ov{position:fixed;inset:0;z-index:99990;background:#0B0F1A;opacity:0;transition:opacity .28s ease}' +
-    '.kpg-ov.on{opacity:1}.kpg-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0B0F1A}' +
+    '.kpg-ov.on{opacity:1}.kpg-ov{touch-action:none;overscroll-behavior:none}.kpg-ov iframe{position:absolute;left:0;top:0;width:100%;height:100%;height:100svh;border:0;background:#0B0F1A}' +
     '.kpg-x{position:absolute;top:24px;right:40px;z-index:2;width:64px;height:64px;border:1.5px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:none;transition:background-color .25s ease,color .25s ease,transform .2s ease}' +
     '.kpg-x:hover{background:#13B5EA;color:#0B0F1A;transform:rotate(90deg)}.kpg-x:focus-visible{outline:3px solid #13B5EA;outline-offset:3px}' +
     '.kpg-x span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 11px/1 "Pretendard",system-ui,sans-serif;color:rgba(255,255,255,.7);white-space:nowrap}' +
@@ -32,6 +32,7 @@
     ov = document.createElement('div'); ov.className = 'kpg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '게임: 벽돌깨기');
     ov.innerHTML = '<iframe src="' + GAME + (GAME.indexOf('?') < 0 ? '?' : '&') + 'game=1&t=' + Date.now() + '" title="벽돌깨기"></iframe>' +
       '<button class="kpg-x" type="button" aria-label="게임 나가기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    ov.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
     document.body.appendChild(ov); document.documentElement.classList.add('kpg-lock');
     requestAnimationFrame(function () { ov.classList.add('on'); });
     ov.querySelector('.kpg-x').addEventListener('click', close);
