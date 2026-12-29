@@ -31,11 +31,11 @@
   var FXTXT = { wide: 'WIDE BAR!', slow: 'SLOW~', multi: 'MULTI BALL!', fever: 'FEVER ×2', bonus: 'BONUS +1' };
   var FXC = { wide: GL, slow: GL, multi: GL, fever: GL, bonus: GL };
   var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TLIM = 200, TPT = 2500, SMAX = 8999990;
-  // 판 구성: PLAN → BUILD → MAINTENANCE (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 [PC, 모바일] · 빈칸 · 효과 벽돌 줄이기)
+  // 판 구성: PLAN → BUILD → MAINTENANCE (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 · 빈칸 · 효과 벽돌 줄이기)
   var STAGES = [
-    { name: 'PLAN', spd: 0.94, pad: 1.13, t: 200, hard: [3, 2], holes: false, wall: false, dropFx: [] },
-    { name: 'BUILD', spd: 1.11, pad: 0.96, t: 190, hard: [6, 4], holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
-    { name: 'MAINTENANCE', spd: 1.14, pad: 0.92, t: 180, hard: [2, 2], holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
+    { name: 'PLAN', spd: 0.94, pad: 1.13, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
+    { name: 'BUILD', spd: 1.11, pad: 0.96, t: 190, hard: 3, holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
+    { name: 'MAINTENANCE', spd: 1.14, pad: 0.92, t: 180, hard: 2, holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
   ];   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -505,8 +505,8 @@
       arr.forEach(function (d) { if (d.fx && st.dropFx.indexOf(d.fx) >= 0 && !dropped[d.fx]) { dropped[d.fx] = 1; delete d.fx; } });
       var row = function (d) { return Math.floor(d.gi / COLS); }, col = function (d) { return d.gi % COLS; };
       if (st.wall) arr.forEach(function (d) { if (row(d) === rows - 1) { d.hp = 2; delete d.fx; } });
-      var pool = arr.filter(function (d) { return row(d) >= 2 && row(d) <= rows - 2 && !d.fx && !d.href && !d.hp && !(st.holes && (row(d) + col(d)) % 4 === 1); });
-      for (var k = 0; k < st.hard[mob ? 1 : 0] && pool.length; k++) { var j = Math.floor(Math.random() * pool.length), d = pool.splice(j, 1)[0]; d.hp = st.wall ? 3 : 2; }
+      var pool = arr.filter(function (d) { return row(d) >= 2 && row(d) <= rows - 2 && !d.fx && !d.href && !d.hp; });
+      for (var k = 0; k < st.hard && pool.length; k++) { var j = Math.floor(Math.random() * pool.length), d = pool.splice(j, 1)[0]; d.hp = st.wall ? 3 : 2; }
       if (st.holes) arr = arr.filter(function (d) { return row(d) === 0 || (row(d) + col(d)) % 4 !== 1 || d.fx; });
       return arr;
     }
