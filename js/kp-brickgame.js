@@ -1076,7 +1076,7 @@
         for (var li = 0; li < nL; li++) (function (k) { setTimeout(function () { flyLife(k, k === nL - 1); }, t0 + 180 + k * gapL); })(li); }
         tEnd = Math.max(3200, t0 + 180 + nL * gapL + 900); }
       if (nL <= 0) tEnd = t0;
-      // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 500점씩 숫자판으로
+      // 남은 시간 환산: 보너스 공 다음, TIME이 0까지 줄며 1초당 2,500점씩 숫자판으로
       if (tb > 0) { var dStart = tEnd; tEnd = dStart + Math.max(1300, Math.min(3000, remT * 0.016)) + 650 + 280 + 1600 + 100; setTimeout(function () { timeBonus(remT, tb); }, dStart); }
       setTimeout(function () { if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' }); scw.classList.add('hot'); setTimeout(function () { scw.classList.remove('hot'); }, 1400); S.mul(5); if (!fin) { stageCard(stage + 1, nextStage); return; }
         say('<span class="w-t">ALL CLEAR</span><span class="w-s">FROM BUILD TO MAINTENANCE</span><span class="w-r"><span class="w-l">SCORE</span><span class="w-n">' + fmt(total) + '</span>' + (nb ? '<span class="w-b">최고 기록!</span>' : '') + '</span><button type="button">다시 하기</button>'); msgEl.className = 'bg-msg win'; msgEl.querySelector('button').onclick = restart; bulbBoost = 2; if (nb) { showBest(); record(); } if (!reduce) fwStart('grand'); }, tEnd);
