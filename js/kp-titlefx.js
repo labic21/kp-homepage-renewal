@@ -15,7 +15,7 @@
   st.textContent =
     'html.kpx-wait h1.i-h1>i,html.kpx-wait h1.p-h1>i{visibility:hidden}' +
     '.kpx-c{transition:color .55s ease}.kpx-c.on{color:#13B5EA;transition:color .08s ease}' +
-    '.kpx-fx{position:absolute;left:0;top:0;z-index:40;pointer-events:none;will-change:transform,opacity}';
+    '.kpx-fx{position:absolute;left:0;top:0;z-index:9;pointer-events:none;will-change:transform,opacity}';
   document.head.appendChild(st);
   root.classList.add('kpx-wait');
   var finished = false, seen = false, cut = false, away = false, again = false, gen = 0, tm = 0;   // seen: 끝까지 재생됨 · cut: 중간에 끊김 · away: 상세에 다녀옴
@@ -258,24 +258,27 @@
     return function () { stop(); fly.remove(); finish(); };
   }
 
-  function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.5; }   // 타이틀이 절반 이상 화면 밖(상단바 포함)이면 true
+  // 제목이 조금이라도 보이면 false. 한 번 시작한 모션은 스크롤과 상관없이 끝까지 재생함
+  function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.15; }
+  // 폭이 바뀔 때만 cb (모바일은 스크롤로 주소창이 접혀도 resize가 옴 — 그때 모션이 끊기던 것 방지)
+  function onWidth(cb) { var w0 = window.innerWidth, f = function () { if (window.innerWidth === w0) return; window.removeEventListener('resize', f); cb(); }; window.addEventListener('resize', f); }
   function run() {
     if (finished) return;
     var h1 = H1(), dot = h1 && h1.querySelector(':scope > i');
     if (!h1 || !dot) return drop();
     var shown = function () { return h1.getClientRects().length > 0 && h1.getBoundingClientRect().height > 0; };
     if (!shown()) return drop();                     // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 끝 → 목록에 오면 재생
-    if (kpOff(h1)) { tm = setTimeout(run, 350); return; }   // 재생 전에 스크롤로 벗어났으면 제목이 다시 보일 때까지 대기 후 한 번 재생     // 모션 전에 이미 스크롤로 벗어났으면 건너뜀                   // 상세 화면이 먼저 열려 있으면(제목이 안 보임) 모션 없이 바로 끝
+    if (kpOff(h1)) { tm = setTimeout(run, 350); return; }   // 재생 전에 스크롤로 벗어났으면 제목이 다시 보일 때까지 대기 후 한 번 재생
     root.classList.remove('kpl-wait');                // 대기 축소(scale .55)를 풀고 재야 정확 (점은 kpx-wait로 숨김)
     var raw; try { raw = MODE === 'insight' ? insight(h1, dot) : portfolio(h1, dot); } catch (e) { drop(); return; }
     if (typeof raw === 'function') {
       var me = ++gen, abort = function () { if (me !== gen || finished) return; cut = true; raw(); };
-      window.addEventListener('resize', abort, { once: true });
+      onWidth(abort);
       document.addEventListener('visibilitychange', function () { if (document.hidden) abort(); }, { once: true });
       // 목록에서 썸네일을 눌러 상세로 넘어가면(제목이 가려지거나 주소가 바뀌면) 공을 바로 치움
       var stopped = false, stopAll = function () { if (stopped) return; stopped = true; clearInterval(watch); abort(); };
       window.addEventListener('hashchange', stopAll, { once: true }); window.addEventListener('popstate', stopAll, { once: true });
-      var watch = setInterval(function () { if (finished) { clearInterval(watch); return; } if (!shown() || kpOff(h1)) stopAll(); }, 80);   // 모션 중 스크롤로 벗어나면 바로 최종 상태
+      var watch = setInterval(function () { if (finished) { clearInterval(watch); return; } if (!shown()) stopAll(); }, 80);   // 상세 화면으로 넘어갔을 때만 치움
     }
   }
   var go = function () { clearTimeout(tm); tm = setTimeout(run, MODE === 'insight' ? 1150 : 1050); };     // 타이틀 등장(1s)이 끝난 뒤

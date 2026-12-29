@@ -17,6 +17,7 @@
   }
   var BG = '#0B0F1A', CY = '#13B5EA', GD = '#13B5EA', GL = '#FFFFFF', IV = '#FFFFFF', MG = '#E6EBF2', YE = '#E6EBF2', LI = '#E6EBF2', PU = '#E6EBF2', OR = '#E6EBF2', SA = '#E6EBF2', AQ = '#E6EBF2', RED = '#E0435E';
   var ROWC = ['#FF4F9A', '#A25BFF', '#3D74FF', '#12B4FF', '#0FD8D0', '#19DB84', '#0FD8D0', '#12B4FF'], GOLD = '#FFB21E', ICE = '#A9DFFF';   // 보석: 핑크 투어멀린 · 자수정 · 사파이어 · 아쿠아마린 · 터키석 · 에메랄드 / 효과 = 토파즈 / 두 번 = 다이아몬드
+  var GEMURL = (document.currentScript && document.currentScript.src || 'js/x').replace(/js\/[^\/]*$/, 'assets/game-gem.webp');
   var RAIN = ['#FFFFFF', '#BDEBFA', '#13B5EA', '#7FD8F5'];
   var LIST = [
     { t: 'DEVELOPER', m: 'DEV', href: 'developer.html' }, { t: 'INSIGHT', href: 'insight.html' }, { t: 'PORTFOLIO', m: 'WORKS', href: 'portfolio.html' }, { t: 'COMPANY', href: 'company.html' },
@@ -30,11 +31,11 @@
   var FXTXT = { wide: 'WIDE BAR!', slow: 'SLOW~', multi: 'MULTI BALL!', fever: 'FEVER ×2', bonus: 'BONUS +1' };
   var FXC = { wide: GL, slow: GL, multi: GL, fever: GL, bonus: GL };
   var KEY = 'kpgame:score', SKEY = 'kpgame:sound', TLIM = 200, TPT = 2500, SMAX = 8999990;
-  // 판 구성: PLAN → BUILD → MAINTENANCE (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 · 빈칸 · 효과 벽돌 줄이기)
+  // 판 구성: PLAN → BUILD → MAINTENANCE (공 속도 · 바 길이 · 제한 시간 · 단단한 벽돌 [PC, 모바일] · 빈칸 · 효과 벽돌 줄이기)
   var STAGES = [
-    { name: 'PLAN', spd: 0.94, pad: 1.13, t: 200, hard: 0, holes: false, wall: false, dropFx: [] },
-    { name: 'BUILD', spd: 1.11, pad: 0.96, t: 190, hard: 3, holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
-    { name: 'MAINTENANCE', spd: 1.14, pad: 0.92, t: 180, hard: 2, holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
+    { name: 'PLAN', spd: 0.94, pad: 1.13, t: 200, hard: [3, 2], holes: false, wall: false, dropFx: [] },
+    { name: 'BUILD', spd: 1.11, pad: 0.96, t: 190, hard: [6, 4], holes: true, wall: false, dropFx: [], note: '공 속도 ↑ · 바 길이 ↓ · 단단한 벽돌 ↑' },
+    { name: 'MAINTENANCE', spd: 1.14, pad: 0.92, t: 180, hard: [2, 2], holes: false, wall: true, dropFx: ['multi'], note: '공 속도 ↑↑ · 바 길이 ↓↓ · 단단한 벽 등장' }
   ];   // 제한 시간(초) · 남은 1초당 점수
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -504,8 +505,8 @@
       arr.forEach(function (d) { if (d.fx && st.dropFx.indexOf(d.fx) >= 0 && !dropped[d.fx]) { dropped[d.fx] = 1; delete d.fx; } });
       var row = function (d) { return Math.floor(d.gi / COLS); }, col = function (d) { return d.gi % COLS; };
       if (st.wall) arr.forEach(function (d) { if (row(d) === rows - 1) { d.hp = 2; delete d.fx; } });
-      var pool = arr.filter(function (d) { return row(d) >= 2 && row(d) <= rows - 2 && !d.fx && !d.href && !d.hp; });
-      for (var k = 0; k < st.hard && pool.length; k++) { var j = Math.floor(Math.random() * pool.length), d = pool.splice(j, 1)[0]; d.hp = st.wall ? 3 : 2; }
+      var pool = arr.filter(function (d) { return row(d) >= 2 && row(d) <= rows - 2 && !d.fx && !d.href && !d.hp && !(st.holes && (row(d) + col(d)) % 4 === 1); });
+      for (var k = 0; k < st.hard[mob ? 1 : 0] && pool.length; k++) { var j = Math.floor(Math.random() * pool.length), d = pool.splice(j, 1)[0]; d.hp = st.wall ? 3 : 2; }
       if (st.holes) arr = arr.filter(function (d) { return row(d) === 0 || (row(d) + col(d)) % 4 !== 1 || d.fx; });
       return arr;
     }
@@ -548,26 +549,18 @@
         x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(-r0 * 0.36, -r0 * 0.42, 0, -r0 * 0.36, -r0 * 0.42, r0 * 0.6); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.35, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r0, 0, 6.2832); x.fill(); x.globalCompositeOperation = 'source-over'; }
       return c.toDataURL();
     })();
-    // 채점 때 크게 나오는 다이아몬드 (면을 두 배로 잘게)
-    var BD = 74, bigArt = null;
-    function bigDia() {
-      if (bigArt) return bigArt; var Q = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1)), S = BD, c = document.createElement('canvas'), x = c.getContext('2d'), sd = 4211, rnd = function () { sd = (sd * 16807 + 11) % 2147483647; return sd / 2147483647; }, r0 = S / 2 - 1.5, NZ = [], i, f; c.width = Math.round(S * Q) * BFN; c.height = Math.round(S * Q); for (i = 0; i < 160; i++) NZ.push(rnd());
-      var PZ = [[255, 128, 206], [255, 214, 104], [104, 246, 214], [140, 150, 255]], cw = Math.round(S * Q), A = 0.7854;
-      for (f = 0; f < BFN; f++) { x.setTransform(Q, 0, 0, Q, f * cw + cw / 2, cw / 2); var th = f / BFN * 6.2832, P = function (k, r) { var a = th + k * A; return [Math.cos(a) * r0 * r, Math.sin(a) * r0 * r]; };
-        var face = function (p, id, base, amp) { var mx = 0, my = 0; p.forEach(function (v) { mx += v[0]; my += v[1]; }); var a = Math.atan2(my, mx), n = NZ[id % 160], L = base + (amp || 0.3) * Math.cos(a + 2.2) + 0.55 * Math.pow(Math.max(0, Math.cos((a + 2.2) * 1.5 + n * 6.28)), 8) - 0.4 * NZ[(id * 7 + 3) % 160]; L = Math.max(0, Math.min(1, L));
-          var d = [10, 52, 104], m = [84, 194, 242], w = [255, 255, 255], C = L < 0.5 ? d.map(function (v, z) { return v + (m[z] - v) * L * 2; }) : m.map(function (v, z) { return v + (w[z] - v) * (L - 0.5) * 2; }); if (NZ[(id * 5 + 11) % 160] > 0.8 && L > 0.3) { var z0 = PZ[id % 4]; C = C.map(function (v, z) { return v * 0.42 + z0[z] * 0.58; }); }
-          x.beginPath(); p.forEach(function (v, z) { x[z ? 'lineTo' : 'moveTo'](v[0], v[1]); }); x.closePath(); x.fillStyle = 'rgb(' + C.map(Math.round).join(',') + ')'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 0.5; x.stroke(); };
-        x.beginPath(); x.arc(0, 0, r0, 0, 6.2832); x.fillStyle = '#5CC3EE'; x.fill();
-        for (i = 0; i < 8; i++) { [0, 0.25, 0.5, 0.75].forEach(function (o, z) { face([P(i + o, 1), P(i + o + 0.25, 1), P(i + 0.5, 0.74)], i * 4 + z, 0.5); });   // 거들 면
-          face([P(i, 1), P(i + 0.5, 0.74), P(i, 0.55)], 40 + i, 0.66); face([P(i, 1), P(i - 0.5, 0.74), P(i, 0.55)], 48 + i, 0.56);   // 연 모양 면을 반으로
-          face([P(i, 0.55), P(i + 0.5, 0.74), P(i + 1, 0.55)], 56 + i, 0.8);   // 별 면
-          face([P(i, 0.55), P(i + 0.5, 0.508), P(i + 0.25, 0.3)], 64 + i, 0.62); face([P(i + 1, 0.55), P(i + 0.5, 0.508), P(i + 0.75, 0.3)], 72 + i, 0.5);   // 테이블 너머로 비치는 바닥 면
-          face([P(i, 0.55), P(i + 0.25, 0.3), [0, 0], P(i - 0.25, 0.3)], 80 + i, i % 2 ? 0.34 : 0.74); face([P(i + 0.25, 0.3), P(i + 0.5, 0.508), P(i + 0.75, 0.3), [0, 0]], 88 + i, i % 2 ? 0.8 : 0.42); }
-        x.beginPath(); for (i = 0; i < 8; i++) { var q = P(i, 0.55); x[i ? 'lineTo' : 'moveTo'](q[0], q[1]); } x.closePath(); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 1.1; x.stroke(); x.beginPath(); x.arc(0, 0, r0, 0, 6.2832); x.strokeStyle = '#FFFFFF'; x.lineWidth = 1.5; x.stroke();
-        x.globalCompositeOperation = 'lighter'; var g = x.createRadialGradient(-r0 * 0.4, -r0 * 0.46, 0, -r0 * 0.4, -r0 * 0.46, r0 * 0.5); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(0.3, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r0, 0, 6.2832); x.fill(); x.globalCompositeOperation = 'source-over'; }
-      return bigArt = c.toDataURL();
+    // 채점 때 크게 나오는 3D 큐빅: 브릴리언트 컷을 실제로 굴절·반사 계산해 미리 그린 회전 장면 24장 (assets/game-gem.webp, 한 장 224px)
+    // size = 상자 크기(보석 폭은 그 91%), glow = 뒤에 퍼지는 빛의 배율
+    var GEMF = 24, gemImg = new Image(); setTimeout(function () { gemImg.src = GEMURL; }, 1200);
+    function gemDress(o, size, glow) {
+      var h = '<i style="position:absolute;left:50%;top:50%;width:' + size * glow + 'px;height:' + size * glow * 0.86 + 'px;margin:' + (-size * glow * 0.43) + 'px 0 0 ' + (-size * glow / 2) + 'px;background:radial-gradient(closest-side,rgba(127,216,245,.5),rgba(19,181,234,.24) 45%,rgba(19,181,234,0))"></i>' +
+        '<i data-gem style="position:absolute;left:50%;top:50%;width:' + size + 'px;height:' + size + 'px;margin:' + (-size * 0.473) + 'px 0 0 ' + (-size / 2) + 'px;background:url(' + GEMURL + ') 0 0/' + size * GEMF + 'px ' + size + 'px no-repeat;filter:drop-shadow(0 ' + size * 0.05 + 'px ' + size * 0.07 + 'px rgba(0,10,26,.6))"></i>';
+      // 면 모서리에서 짧게 번쩍이는 빛 3곳
+      [[-0.27, -0.12, 0.42, 0], [0.24, -0.02, 0.3, 520], [0.02, 0.13, 0.36, 980]].forEach(function (g) { var w = size * g[2]; h += '<i data-gl="' + g[3] + '" style="position:absolute;opacity:0;left:50%;top:50%;width:' + w + 'px;height:' + w + 'px;margin:' + (size * g[1] - w / 2) + 'px 0 0 ' + (size * g[0] - w / 2) + 'px;background:radial-gradient(circle,#FFFFFF 0 4%,rgba(255,255,255,.55) 9%,rgba(189,235,250,0) 26%),#FFFFFF;clip-path:polygon(50% 0,52.5% 47.5%,100% 50%,52.5% 52.5%,50% 100%,47.5% 52.5%,0 50%,47.5% 47.5%)"></i>'; });
+      o.innerHTML = h; var d = o.querySelector('[data-gem]'); if (!d.animate) return;
+      d.animate([{ backgroundPositionX: '0px' }, { backgroundPositionX: -size * GEMF + 'px' }], { duration: 1500, delay: -Math.random() * 1500, iterations: Infinity, easing: 'steps(' + GEMF + ')' });
+      [].slice.call(o.querySelectorAll('[data-gl]')).forEach(function (e) { e.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1) rotate(8deg)', opacity: 1, offset: 0.12 }, { transform: 'scale(.3) rotate(14deg)', opacity: 0, offset: 0.3 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 1500, delay: +e.getAttribute('data-gl') - Math.random() * 500, iterations: Infinity, easing: 'ease-out' }); });
     }
-    setTimeout(bigDia, 2600);
     // 요소를 도는 다이아몬드로: art 그림을 size 크기로
     function dress(o, size, art, star) { o.style.background = 'none'; var d = document.createElement('i'); d.style.cssText = 'position:absolute;left:50%;top:50%;width:' + size + 'px;height:' + size + 'px;margin:' + (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px;background:url(' + art + ') 0 0/' + size * BFN + 'px ' + size + 'px no-repeat'; o.appendChild(d); if (d.animate) d.animate([{ backgroundPositionX: '0px' }, { backgroundPositionX: -size * BFN + 'px' }], { duration: size > 40 ? 2600 : 900, iterations: Infinity, easing: 'steps(' + BFN + ')' });
       if (star) { var t = document.createElement('i'); t.style.cssText = 'position:absolute;left:50%;top:50%;width:' + star + 'px;height:' + star + 'px;margin:' + (-star / 2) + 'px 0 0 ' + (-star / 2) + 'px;background:#FFFFFF;clip-path:polygon(50% 0,51% 49%,100% 50%,51% 51%,50% 100%,49% 51%,0 50%,49% 49%)'; o.appendChild(t); t.animate([{ transform: 'scale(.55) rotate(0)', opacity: 0.35 }, { transform: 'scale(1) rotate(16deg)', opacity: 0.95 }, { transform: 'scale(.55) rotate(0)', opacity: 0.35 }], { duration: 1300, delay: -Math.random() * 1300, iterations: Infinity, easing: 'ease-in-out' }); } }
@@ -852,17 +845,17 @@
     }
     // PC 보너스 무대: 남은 공을 화면 가운데로 크게 불러내 하나씩 터뜨리며 점수판에 꽂음
     function bonusStage(n, gap) {
-      var fr = floor.getBoundingClientRect(), dots = [].slice.call(lvBox.querySelectorAll('i:not(.off)')).slice(-n), SZ = 70, sp = 130;
+      var fr = floor.getBoundingClientRect(), dots = [].slice.call(lvBox.querySelectorAll('i:not(.off)')).slice(-n), SZ = 132, sp = Math.min(142, (W - 60) / n);
       var cy = fr.top + H * 0.71, cx0 = fr.left + W / 2 - (n - 1) * sp / 2, t = reelEl.getBoundingClientRect();
       var lab = document.createElement('div'); lab.innerHTML = 'BONUS <b></b>';
-      lab.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (fr.left + W / 2) + 'px;top:' + (cy + SZ / 2 + 26) + 'px;transform:translateX(-50%);font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.32em;color:#13B5EA;white-space:nowrap;text-shadow:0 0 14px rgba(19,181,234,.7)';
+      lab.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (fr.left + W / 2) + 'px;top:' + (cy + 76) + 'px;transform:translateX(-50%);font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.32em;color:#13B5EA;white-space:nowrap;text-shadow:0 0 14px rgba(19,181,234,.7)';
       document.body.appendChild(lab); var lb = lab.querySelector('b'); lb.style.cssText = 'display:inline-block;margin-left:8px;letter-spacing:0;font:800 30px/1 Pretendard,system-ui,sans-serif;color:#FFFFFF';
       lab.animate([{ opacity: 0, transform: 'translate(-50%,10px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 400, fill: 'forwards' });
       var orbs = dots.map(function (d, k) {
         var a = d.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = cx0 + k * sp, o = document.createElement('div');
-        o.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (x1 - SZ / 2) + 'px;top:' + (cy - SZ / 2) + 'px;width:' + SZ + 'px;height:' + SZ + 'px;border-radius:50%;box-shadow:0 0 26px 6px rgba(255,255,255,.42),0 0 70px 14px rgba(19,181,234,.55)'; dress(o, BD, bigDia(), 170);
+        o.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (x1 - SZ / 2) + 'px;top:' + (cy - SZ / 2) + 'px;width:' + SZ + 'px;height:' + SZ + 'px'; gemDress(o, SZ, 1.75);
         document.body.appendChild(o); setTimeout(function () { d.classList.add('off'); }, k * 90);
-        o.animate([{ transform: 'translate(' + (x0 - x1) + 'px,' + (y0 - cy) + 'px) scale(.22)', opacity: 0.9 }, { transform: 'translate(0,-24px) scale(1.15)', offset: 0.75 }, { transform: 'translate(0,0) scale(1)' }], { duration: 640, delay: k * 90, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+        o.animate([{ transform: 'translate(' + (x0 - x1) + 'px,' + (y0 - cy) + 'px) scale(.16)', opacity: 0.9 }, { transform: 'translate(0,-24px) scale(1.15)', offset: 0.75 }, { transform: 'translate(0,0) scale(1)' }], { duration: 640, delay: k * 90, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
         o.__float = o.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 1100, delay: 640 + k * 90, iterations: Infinity, easing: 'ease-in-out' });
         return { el: o, x: x1 };
       });
@@ -893,13 +886,13 @@
       var lit = lvBox.querySelectorAll('i:not(.off)'), dot = lit[lit.length - 1];
       var land = function () { addScore(50000, null); S.bonus(k); bulbBoost = Math.max(bulbBoost, 1.4); if (scw.animate && !reduce) scw.animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); };
       if (!dot || reduce || !document.body.animate) { if (dot) dot.classList.add('off'); land(); return; }
-      var a = dot.getBoundingClientRect(), t = reelEl.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = t.left + t.width * (0.55 + Math.random() * 0.3), y1 = t.top + t.height / 2, dx = x1 - x0, dy = y1 - y0, sz = mob ? 18 : 22;
+      var a = dot.getBoundingClientRect(), t = reelEl.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = t.left + t.width * (0.55 + Math.random() * 0.3), y1 = t.top + t.height / 2, dx = x1 - x0, dy = y1 - y0, sz = mob ? 46 : 52;
       if (dot.animate) dot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.9)' }, { transform: 'scale(1)' }], { duration: 220 });
       setTimeout(function () { dot.classList.add('off'); }, 120);
-      var o = document.createElement('div'); o.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (x0 - sz / 2) + 'px;top:' + (y0 - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;box-shadow:0 0 16px 5px rgba(255,255,255,.6),0 0 30px 8px rgba(19,181,234,.7)'; dress(o, sz + 6, ballArt, 56);
+      var o = document.createElement('div'); o.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (x0 - sz / 2) + 'px;top:' + (y0 - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;'; gemDress(o, sz, 1.7);
       document.body.appendChild(o); S.launch();
       var lift = -Math.max(60, Math.abs(dx) * 0.35);
-      o.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx * 0.35 + 'px,' + (dy * 0.2 + lift) + 'px) scale(1.5)', offset: 0.45 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)', opacity: 1 }],
+      o.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx * 0.35 + 'px,' + (dy * 0.2 + lift) + 'px) scale(1.7)', offset: 0.45 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)', opacity: 1 }],
         { duration: 520, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' }).onfinish = function () {
         o.remove(); land();
         var f = document.createElement('div'); f.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (x1 - 30) + 'px;top:' + (y1 - 30) + 'px;width:60px;height:60px;border-radius:50%;border:2px solid #BDEBFA;box-shadow:0 0 20px rgba(19,181,234,.8)';

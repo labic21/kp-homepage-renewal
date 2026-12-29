@@ -8,7 +8,7 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var DELAY = 1600, NAVY = '#0B0F1A', CYAN = '#13B5EA';
-  var css = '.kpd-stage{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:40}' +
+  var css = '.kpd-stage{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:9}' +
     '.kpd-dot{position:absolute;left:0;top:0;border-radius:50%;background:' + CYAN + ';will-change:transform,opacity}' +
     '.kpd-line{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}' +
     '.kpd-ring{position:absolute;border-radius:50%;border:1.5px solid ' + CYAN + ';opacity:0}';
@@ -121,7 +121,10 @@
     var go = function (e) { if (e && e.target && e.target.closest && e.target.closest('a')) return; if (missing) { pend = true; setTimeout(tryBack, 250); } else if (running) wantBack = true; };   // plays when the title is on screen
     form.addEventListener('focusin', go); form.addEventListener('pointerdown', go); form.addEventListener('change', go);
   }
-  function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.5; }   // 타이틀이 절반 이상 화면 밖(상단바 포함)이면 true
+  // 제목이 조금이라도 보이면 false. 한 번 시작한 모션은 스크롤과 상관없이 끝까지 재생함
+  function kpOff(el) { var r = el.getBoundingClientRect(); if (!r.height) return true; var sk = document.querySelector('.f-stick'), top = sk ? Math.max(0, sk.getBoundingClientRect().bottom) : 0; return Math.min(r.bottom, innerHeight) - Math.max(r.top, top) < r.height * 0.15; }
+  // 폭이 바뀔 때만 cb (모바일은 스크롤로 주소창이 접혀도 resize가 옴 — 그때 모션이 끊기던 것 방지)
+  function onWidth(cb) { var w0 = window.innerWidth, f = function () { if (window.innerWidth === w0) return; window.removeEventListener('resize', f); cb(); }; window.addEventListener('resize', f); }
   function play() {
     if (running || back) return;
     if (missing) { comeBack(); return; }
@@ -185,7 +188,6 @@
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; acc += dt;
       while (acc >= 1 / 240) { step(1 / 240); acc -= 1 / 240; }
       if (ended) return;
-      if (kpOff(tg.h1)) { stage.style.display = 'none'; finish(); return; }   // 모션 중 스크롤로 벗어나면 점을 '?'에 바로 되돌림
       line.style.transform = 'rotate(' + lineAng.toFixed(5) + 'rad)';
       dot.style.opacity = op; dot.style.transform = 'translate(' + (x - D.w / 2).toFixed(2) + 'px,' + (y - D.h / 2).toFixed(2) + 'px)';
       hl.style.opacity = onLine ? 0.5 : 0; hl.style.transform = 'rotate(' + roll.toFixed(3) + 'rad)';
@@ -208,7 +210,7 @@
     }
     function finish() { if (ended) return; ended = true; if (!/[?&]done=1/.test(location.search)) setTimeout(function () { try { if (window.parent !== window) parent.postMessage({ kpEnd: 1 }, '*'); } catch (e) {} }, 1500);   // 발표용: 모션 끝 알림
     cancelAnimationFrame(raf); hideOrig(tg, false); L.el.style.borderTopColor = prevBorder; setTimeout(function () { if (stage.parentNode) stage.parentNode.removeChild(stage); running = false; }, 900); }
-    window.addEventListener('resize', function () { if (!ended) leave(); }, { once: true });
+    onWidth(function () { if (!ended) leave(); });
     raf = requestAnimationFrame(frame);
   }
 
@@ -248,7 +250,6 @@
     }
     function frame(now) {
       if (ended) return; if (!t0) t0 = now; var t = (now - t0) / 1000;
-      if (kpOff(tg.h1)) { finish(true); return; }
       var a1 = D.cx + (mob ? 3 : 24), a2 = D.cx + (mob ? 6 : 44), a3 = D.cx + (mob ? 8 : 56), back = D.cx + (mob ? 4 : 30), x, going = false, returning = false, onFloor = false;   // 튈 때마다 조금씩 오른쪽으로
       var T1 = FALL, T2 = T1 + B1, T3 = T2 + B2, T4 = T3 + GO, T5 = T4 + WAIT, T6 = T5 + RET, T7 = T6 + UP;
       if (t < T1) { var u = t / T1; x = mix(D.cx, a1, u); hop(D.cx, D.cy, a1, floor, u * u * 0.35 + u * 0.65, mob ? 12 : 24); }
@@ -270,7 +271,7 @@
       });
       raf = requestAnimationFrame(frame);
     }
-    window.addEventListener('resize', function () { finish(true); }, { once: true });
+    onWidth(function () { finish(true); });
     raf = requestAnimationFrame(frame);
   }
 
