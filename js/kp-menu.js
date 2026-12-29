@@ -66,6 +66,6 @@
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.f-menu'); if (b) { e.preventDefault(); open(b); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el && el.classList.contains('on')) close(); });
-  window.addEventListener('resize', function () { if (el && el.classList.contains('on') && window.innerWidth > 640) close(); });
+  window.addEventListener('resize', function () { if (el && el.classList.contains('on') && window.innerWidth > 1023) close(); });
   window.addEventListener('pageshow', function () { if (el) close(true); });
 })();

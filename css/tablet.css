@@ -1,0 +1,63 @@
+/* 태블릿 (641~1023px) — 모든 페이지에서 마지막에 로드
+   상단은 모바일과 같은 메뉴 버튼, 제목과 설명은 위아래로 쌓음. 640px 이하 · 1024px 이상에는 영향 없음 */
+@media (min-width:641px) and (max-width:1023px){
+/* 상단 메뉴 (버튼 모양은 menu.css의 모바일과 같음) */
+.f-nav,.f-top-r .f-sign{display:none!important}
+.f-top-r .f-menu{all:unset;display:block!important;position:relative;width:44px;height:40px;margin:-4px -9px -4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.f-menu i,.f-menu b{position:absolute;display:block;transition:width .4s cubic-bezier(.16,1,.3,1),right .4s cubic-bezier(.16,1,.3,1),opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+.f-menu i{right:9px;height:2px;border-radius:2px;background:#0B0F1A}
+.f-menu i:nth-child(1){top:14px;width:26px}
+.f-menu i:nth-child(2){top:24px;width:15px;right:20px}
+.f-menu b{right:9px;top:23px;width:4px;height:4px;border-radius:50%;background:#13B5EA}
+.f-menu:hover i:nth-child(2),.f-menu:focus-visible i:nth-child(2){width:26px;right:9px}
+.f-menu:hover b,.f-menu:focus-visible b{opacity:0;transform:scale(0)}
+/* 머리말: 제목 → 설명 순서로 쌓기 */
+h1,h2{word-break:keep-all}
+.dv-hd,.i-head,.p-head,.ct-hd{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:20px!important}
+.dv-h,.ct-h,.p-h1,.i-head h1{font-size:64px!important}
+/* 문의 · 라이선스: 폼 아래로 안내 */
+.ct-grid{display:block!important}
+.ct-aside{position:static!important;padding-top:48px!important}
+.ct-send,.f-cta,.i-btn{white-space:nowrap}
+/* 포트폴리오 하단 */
+.p-end{grid-template-columns:minmax(0,1fr)!important;gap:36px!important}
+.p-end-r{flex-direction:row!important;justify-content:flex-start!important;justify-self:stretch!important;width:auto!important}
+.p-end-r .f-cta{flex:0 1 240px}
+.p-end h2 br{display:none}
+/* 메인 하단 */
+.pf-hd{grid-template-columns:minmax(0,1fr)!important;gap:36px!important}
+.pf-close{grid-template-columns:minmax(0,1fr)!important;gap:36px!important}
+.pf-cl-h{font-size:52px!important}
+.pf-ft{flex-direction:column;align-items:flex-start!important;gap:24px}
+.pf-aw{flex-wrap:wrap;gap:12px 32px!important}
+.pf-aw li{white-space:nowrap}
+.pf-copy{width:100%;display:flex;justify-content:space-between}
+.f-bot{grid-template-columns:repeat(4,auto) auto!important;justify-content:space-between}
+/* 개인정보처리방침 */
+.lg-body{grid-template-columns:minmax(0,1fr)!important}
+.lg-toc{display:none!important}
+/* 전체 화면 메뉴: 페이지와 같은 좌우 여백 */
+#kp-mn{padding:32px 56px 40px!important}
+#kp-mn .mn-top img{height:32px}
+}
+@media (min-width:641px) and (max-width:767px){
+.f-bot{grid-template-columns:repeat(4,auto)!important}
+.f-info{display:none!important}
+.f-h1{font-size:60px!important}
+.f-side .f-cta{padding:0 16px}
+.sx-card{width:auto;right:56px}
+}
+/* 1024~1240px: 메인 맨 아래 수상 내역이 두 줄로 꺾이지 않게 */
+@media (min-width:1024px) and (max-width:1240px){
+.pf-ft{flex-direction:column;align-items:flex-start!important;gap:20px}
+.pf-aw li{white-space:nowrap}
+.pf-copy{width:100%;display:flex;justify-content:space-between}
+}
+/* 세로로 든 태블릿: 인트로 4컷은 모바일용 세로 사진으로 (가로형 사진은 사람만 크게 잘려 제품 화면이 안 보임) */
+@media (min-width:641px) and (max-width:1023px) and (orientation:portrait){
+.sx-ov .sx-sc,.sx-ov .sx-sc[data-k="1"],.sx-ov img#sx-v2{left:0;right:0;top:0;bottom:auto;width:100%;height:min(101vw,74vh);background-size:cover;background-position:50% 0;background-repeat:no-repeat;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent);mask-image:linear-gradient(180deg,#000 66%,transparent)}
+.sx-sc[data-k="1"]{background-image:url(../assets/main_04_dms_m.jpg?v=5)!important}
+.sx-sc[data-k="2"]{background-image:url(../assets/main_03_ota_m.jpg)!important}
+.sx-sc[data-k="3"]{background-image:url(../assets/main_02_rcs_m.jpg?v=15)!important}
+.sx-tint{background:linear-gradient(180deg,rgba(246,247,249,.88) 0%,rgba(246,247,249,.7) 9%,rgba(246,247,249,0) 17%),linear-gradient(0deg,rgba(246,247,249,.98) 0%,rgba(246,247,249,.92) 38%,rgba(246,247,249,.3) 60%,rgba(246,247,249,0) 76%)!important}
+}

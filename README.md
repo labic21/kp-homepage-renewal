@@ -32,7 +32,7 @@ kp-site/
 ├─ privacy.html      개인정보처리방침
 ├─ careers.html      채용 (숨김: noindex, 사이트 안 링크 없음)
 ├─ 404.html          숨은 게임 화면 (로고 시안닷 → 404.html?game=1)
-├─ css/              common → sub → form → <페이지>.css 순서로 로드
+├─ css/              common → sub → form → <페이지>.css → tablet.css 순서로 로드 (tablet.css는 641~1023px 전용, 항상 마지막)
 ├─ js/               <페이지>.js + kp-*.js 모듈
 └─ assets/           이미지·폰트·파비콘 (실제 쓰는 파일만)
 ```

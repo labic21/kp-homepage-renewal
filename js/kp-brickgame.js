@@ -712,7 +712,7 @@
         x.moveTo(p.x + cr * ss, p.y + sr * ss); x.lineTo(p.x - sr * ss * 0.8 - cr * ss * 0.4, p.y + cr * ss * 0.8 - sr * ss * 0.4); x.lineTo(p.x + sr * ss * 0.7 - cr * ss * 0.5, p.y - cr * ss * 0.7 - sr * ss * 0.5); x.closePath(); x.fill();
         x.globalAlpha *= 0.6; x.strokeStyle = '#FFFFFF'; x.lineWidth = 0.6; x.stroke(); }
       // 벽돌 위로 스치는 빛
-      for (i = glints.length - 1; i >= 0; i--) { var gl = glints[i]; gl.t += dt / (gl.d || 0.24); if (gl.t >= 1) { glints.splice(i, 1); continue; }
+      for (i = glints.length - 1; i >= 0; i--) { var gl = glints[i]; gl.t += dt / (gl.d || 0.24); if (gl.t >= 1 || (gl.b && !gl.b.alive)) { glints.splice(i, 1); continue; }
         x.save(); x.beginPath(); x.rect(gl.x, gl.y, gl.w, gl.h); x.clip(); var gx = gl.x - gl.h + (gl.w + gl.h * 2) * gl.t, gg = x.createLinearGradient(gx - 18, 0, gx + 18, 0);
         gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(0.5, 'rgba(255,255,255,.85)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); x.globalAlpha = gl.a || 1; x.fillStyle = gg;
         x.beginPath(); x.moveTo(gx - 10, gl.y + gl.h); x.lineTo(gx + 4, gl.y); x.lineTo(gx + 16, gl.y); x.lineTo(gx + 2, gl.y + gl.h); x.fill(); x.restore(); }
@@ -799,7 +799,7 @@
     }
     // ---- 벽돌 맞음 ----
     function hitBrick(b, ball) {
-      var cx = b.x + b.w / 2, cy = b.y + b.h / 2; b.hp--; var busy = rush() >= (mob ? 3 : 8); if (!busy && (!mob || glints.length < 2)) glints.push({ x: b.x, y: b.y, w: b.w, h: b.h, t: 0 });
+      var cx = b.x + b.w / 2, cy = b.y + b.h / 2; b.hp--; var busy = rush() >= (mob ? 3 : 8); if (!busy && (!mob || glints.length < 5)) glints.push({ x: b.x, y: b.y, w: b.w, h: b.h, t: 0 });
       if (b.hp > 0) { b.el.classList.add('cr'); gemOf(b, b.gi); S.hard(); shake(4); burst(cx, cy, '#fff', 12, 240); ring(cx, cy, b.c, 56); addScore(2500 * mult, cx, b.y, '#fff'); rallyPts += 2500 * mult; hitStop(0.06); chipOff(b, ball); return; }
       b.alive = false; alive--; chain++; combo++; setMult(multOf(chain));
       var fv = eff.fever > 0, up = ball && ball.up, pts = (b.d.hp ? 12500 : b.d.fx ? 15000 : 5000) * mult * (fv ? 2 : 1) * (up ? 2 : 1) * PK; rallyPts += pts;
@@ -1110,11 +1110,20 @@
     }
 
     // ---- 타이머 (효과 · 심장 · 피버 틱 · 숫자판) ----
+    // 스치는 빛: 모든 벽돌에서 무작위로, PC 4곳 · 모바일 3곳까지 동시에. 효과·단단한 벽돌은 두 배 자주, 더 밝게
+    // 바로 옆 벽돌끼리는 같이 켜지지 않고, 방금 켜진 벽돌은 잠시 쉼
+    function sweep() {
+      var on = glints.filter(function (g) { return g.b; }), pool = []; if (on.length >= (LQ ? 1 : mob ? 3 : 4)) return;
+      bricks.forEach(function (b) { if (!b.alive || (b.swp && tAll - b.swp < 2.2)) return; var r = Math.floor(b.gi / COLS), c = b.gi % COLS;
+        if (on.some(function (g) { return Math.abs(Math.floor(g.b.gi / COLS) - r) <= 1 && Math.abs(g.b.gi % COLS - c) <= 1; })) return; pool.push(b); if (b.d.fx || b.d.hp) pool.push(b); });
+      if (!pool.length) return; var q = pool[Math.floor(Math.random() * pool.length)]; q.swp = tAll;
+      glints.push({ b: q, x: q.x, y: q.y, w: q.w, h: q.h, t: 0, d: 0.7 + Math.random() * 0.4, a: q.d.fx || q.d.hp ? 0.75 : 0.55 });
+    }
     var clkT = 0;
     function timers(dt) {
       tAll += dt;
-      if (mode !== 'intro' && !reduce && rush() < 2) {   // 한가할 때만: 효과·단단한 벽돌에 스치는 빛, 벽돌 위 별빛
-        if ((swT -= dt) <= 0) { swT = 0.55; var sq = bricks.filter(function (b) { return b.alive && (b.d.fx || b.hp > 1); }), q1 = sq[Math.floor(Math.random() * sq.length)]; if (q1 && glints.length < 3) glints.push({ x: q1.x, y: q1.y, w: q1.w, h: q1.h, t: 0, d: 0.8, a: 0.75 }); }
+      if (mode !== 'intro' && !reduce && rush() < 2) {   // 한가할 때만: 벽돌에 스치는 빛, 벽돌 위 별빛
+        if ((swT -= dt) <= 0) { swT = (mob ? 0.2 : 0.12) + Math.random() * (mob ? 0.3 : 0.24); sweep(); }
         if ((twT -= dt) <= 0) { twT = LQ ? 0.9 : 0.35; var q2 = bricks[Math.floor(Math.random() * bricks.length)]; if (q2 && q2.alive) twk.push({ x: q2.x + q2.w * (0.12 + Math.random() * 0.76), y: q2.y, l: 1, s: mob ? 5 : 7, c: '#FFFFFF' }); }
       }
       var tNow = performance.now(), tD = Math.min(100, tNow - (tmLast || tNow)); tmLast = tNow;
