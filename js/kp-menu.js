@@ -69,3 +69,19 @@
   window.addEventListener('resize', function () { if (el && el.classList.contains('on') && window.innerWidth > 1023) close(); });
   window.addEventListener('pageshow', function () { if (el) close(true); });
 })();
+
+// '회사소개서 받기': PDF 준비 전에는 누르면 안내만 (버튼 주소를 #download에서 PDF로 바꾸면 자동으로 안 뜸)
+(function () {
+  var t, el;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#download"]'); if (!a) return;
+    e.preventDefault();
+    if (!el) {
+      el = document.createElement('div'); el.setAttribute('role', 'status'); el.innerHTML = '<b style="color:#13B5EA;font-weight:600">회사소개서</b>는 준비 중입니다';
+      el.style.cssText = 'position:fixed;left:50%;bottom:40px;z-index:8000;transform:translate(-50%,12px);padding:14px 22px;border-radius:999px;background:#0B0F1A;color:#fff;font:500 14px/1.4 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)';
+      document.body.appendChild(el); void el.offsetWidth;
+    }
+    el.style.opacity = 1; el.style.transform = 'translate(-50%,0)'; clearTimeout(t);
+    t = setTimeout(function () { el.style.opacity = 0; el.style.transform = 'translate(-50%,12px)'; }, 2200);
+  });
+})();
