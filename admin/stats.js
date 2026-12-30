@@ -41,7 +41,7 @@ function draw(){
   $('pv').disabled=key(cur)<=key(FIRST);$('nx').disabled=today;
   var pk=chart(h,{name:function(i){return i+'시'},ax:p2,we:function(){return false},skip:function(i){return i%3}}),a=[];
   if(key(cur)>key(FIRST)){var p=hoursOf(day(cur,-1)).filter(function(_,i){return h[i]!=null}).reduce(add,0),d=t-p;a.push([today?'어제 같은 시간보다':'전날보다',(d>0?'+':d<0?'−':'')+f(Math.abs(d))+'명'])}
-  if(pk>=0)a.push(['가장 많은 시간',pk+'시 · '+f(h[pk])+'명']);kv(a);$('hp').textContent=today?'시간대별 접속자 수 (지금까지)':'시간대별 접속자 수 (0~23시)';
+  if(pk>=0)a.push(['가장 많은 시간',pk+'시 · '+f(h[pk])+'명']);kv(a);$('hp').textContent=today?'시간대별 접속자 수 (지금까지) · 오늘 숫자는 나중에 바뀔 수 있습니다':'시간대별 접속자 수 (0~23시)';
  }else{
   var L=new Date(y,m+1,0).getDate(),v=[];for(var i=1;i<=L;i++){var x=new Date(y,m,i);v.push(key(x)>key(n)?null:hoursOf(x).reduce(add,0))}
   var c=v.filter(function(x){return x!=null}).length,s=v.reduce(add,0);
