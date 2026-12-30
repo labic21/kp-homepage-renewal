@@ -23,10 +23,16 @@
     '.kpg-x:hover{background:#13B5EA;color:#0B0F1A;transform:rotate(90deg)}.kpg-x:focus-visible{outline:3px solid #13B5EA;outline-offset:3px}' +
     '.kpg-x span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 11px/1 "Pretendard",system-ui,sans-serif;color:rgba(255,255,255,.7);white-space:nowrap}' +
     '@media (max-width:640px){.kpg-x{top:12px;right:16px;width:56px;height:56px}}' +
-    'html.kpg-lock,html.kpg-lock body{overflow:hidden}';
+    'html.kpg-lock,html.kpg-lock body{overflow:hidden}html.kpg-only body>*:not(.kpg-ov){visibility:hidden!important}';
   document.head.appendChild(css);
 
-  var ov = null;
+  var ov = null, vids = [], onlyT = 0;
+  // 게임이 화면을 다 덮으면 뒤쪽 페이지는 그리지 않고 영상도 멈춤 (그래픽 부담을 줄임) · 닫으면 그대로 되돌림
+  function rest(on) {
+    document.documentElement.classList.toggle('kpg-only', on);
+    if (on) { vids = [].filter.call(document.querySelectorAll('video'), function (v) { return !v.paused; }); vids.forEach(function (v) { v.pause(); }); }
+    else { vids.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }); vids = []; }
+  }
   // 낮은 휴대폰 화면(주소창·아래 버튼이 있을 때): 게임 한 판이 696px라 위가 잘리므로, 화면 높이에 맞춰 통째로 축소 (벽돌 배치·난이도는 그대로)
   function fitFrame() {
     var f = ov && ov.querySelector('iframe'); if (!f) return;
@@ -43,13 +49,13 @@
     ov.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
     document.body.appendChild(ov); document.documentElement.classList.add('kpg-lock');
     fitFrame();
-    requestAnimationFrame(function () { ov.classList.add('on'); });
+    requestAnimationFrame(function () { if (ov) ov.classList.add('on'); }); onlyT = setTimeout(function () { if (ov) rest(true); }, 400);
     ov.querySelector('.kpg-x').addEventListener('click', close);
     setTimeout(function () { try { ov.querySelector('iframe').focus(); } catch (e) {} }, 300);
   }
   window.__kpgOpen = open;   // 모바일 메뉴의 게임 버튼에서 사용
   function close() {
-    if (!ov) return; var o = ov; ov = null; o.classList.remove('on'); document.documentElement.classList.remove('kpg-lock');
+    if (!ov) return; clearTimeout(onlyT); rest(false); var o = ov; ov = null; o.classList.remove('on'); document.documentElement.classList.remove('kpg-lock');
     setTimeout(function () { o.remove(); }, 300);
   }
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov) close(); });

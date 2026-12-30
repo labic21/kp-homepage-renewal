@@ -646,9 +646,12 @@
     }
     // 다이아몬드 공: 빛 번짐 · 돌 · 별빛을 미리 그린 그림으로 캔버스에 찍음 (공마다 그림자·배경을 매 프레임 다시 그리던 것이 버퍼링 원인 중 하나)
     var BIMG = new Image(), STAR = mob ? 34 : 46, GLR = 44; BIMG.src = ballArt;
-    function mkGlow(a, b) { var c = document.createElement('canvas'), S = GLR * 2, x = c.getContext('2d'); c.width = c.height = S * 2; x.scale(2, 2); [[b, 34, 10], [a, 14, 4]].forEach(function (v) { x.shadowColor = v[0]; x.shadowBlur = v[1] * 2; x.fillStyle = v[0]; x.beginPath(); x.arc(GLR, GLR, R + v[2] * 0.55, 0, 6.2832); x.fill(); }); return c; }
+    // 그래픽 메모리가 초기화되면 캔버스 그림은 지워지므로, 미리 그린 그림은 이미지로 바꿔 보관 (공의 빛 번짐·별빛이 사라지던 문제)
+    function keep(c) { var im = new Image(); im.src = c.toDataURL(); return im; }
+    function mkGlow(a, b) { var c = document.createElement('canvas'), S = GLR * 2, x = c.getContext('2d'); c.width = c.height = S * 2; x.scale(2, 2); [[b, 34, 10], [a, 14, 4]].forEach(function (v) { x.shadowColor = v[0]; x.shadowBlur = v[1] * 2; x.fillStyle = v[0]; x.beginPath(); x.arc(GLR, GLR, R + v[2] * 0.55, 0, 6.2832); x.fill(); }); return keep(c); }
     var GLOW = mkGlow('rgba(255,255,255,.62)', 'rgba(19,181,234,.72)'), GLOWF = mkGlow('rgba(255,255,255,.9)', 'rgba(255,178,30,.75)');
-    var SBS = (function () { var c = document.createElement('canvas'), S = STAR * 3, x = c.getContext('2d'); c.width = c.height = S; x.fillStyle = '#FFFFFF'; x.beginPath(); [[50, 0], [51.6, 48.4], [100, 50], [51.6, 51.6], [50, 100], [48.4, 51.6], [0, 50], [48.4, 48.4]].forEach(function (v, i) { x[i ? 'lineTo' : 'moveTo'](v[0] / 100 * S, v[1] / 100 * S); }); x.closePath(); x.fill(); return c; })();
+    var SBS = (function () { var c = document.createElement('canvas'), S = STAR * 3, x = c.getContext('2d'); c.width = c.height = S; x.fillStyle = '#FFFFFF'; x.beginPath(); [[50, 0], [51.6, 48.4], [100, 50], [51.6, 51.6], [50, 100], [48.4, 51.6], [0, 50], [48.4, 48.4]].forEach(function (v, i) { x[i ? 'lineTo' : 'moveTo'](v[0] / 100 * S, v[1] / 100 * S); }); x.closePath(); x.fill(); return keep(c); })();
+    cv.addEventListener('contextrestored', function () { TXS = {}; });   // 점수 글자 그림도 다시 그림
     function drawBalls(x, dt, fv) {
       var now = performance.now(), u = (now % 1100) / 1100, e = 0.5 - 0.5 * Math.cos(u * 6.2832);
       balls.forEach(function (b) { if (!b.gem) return; b.age = (b.age || 0) + dt; var y = b.y - (b.onPad ? (VD - D) / 2 : 0), k = b.age < 0.45 ? 1 - 0.6 * Math.pow(1 - b.age / 0.45, 3) : 1;
@@ -1121,7 +1124,7 @@
     // 스치는 빛: 모든 벽돌에서 무작위로, PC 4곳 · 모바일 3곳까지 동시에. 효과·단단한 벽돌은 두 배 자주, 더 밝게
     // 바로 옆 벽돌끼리는 같이 켜지지 않고, 방금 켜진 벽돌은 잠시 쉼
     function sweep() {
-      var on = glints.filter(function (g) { return g.b; }), pool = []; if (on.length >= (LQ ? 1 : mob ? 3 : 4)) return;
+      var on = glints.filter(function (g) { return g.b; }), pool = []; if (on.length >= (mob ? (LQ ? 1 : 3) : LQ ? 3 : 4)) return;   // PC는 느린 기기에서도 3곳까지 동시에
       bricks.forEach(function (b) { if (!b.alive || (b.swp && tAll - b.swp < 2.2)) return; var r = Math.floor(b.gi / COLS), c = b.gi % COLS;
         if (on.some(function (g) { return Math.abs(Math.floor(g.b.gi / COLS) - r) <= 1 && Math.abs(g.b.gi % COLS - c) <= 1; })) return; pool.push(b); if (b.d.fx || b.d.hp) pool.push(b); });
       if (!pool.length) return; var q = pool[Math.floor(Math.random() * pool.length)]; q.swp = tAll;
